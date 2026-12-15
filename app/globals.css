@@ -6,9 +6,15 @@
 
 html {
   scroll-behavior: smooth;
+  /* Navy canvas: overscroll / safe-area beyond the page (hero at top,
+     footer + bottom nav at bottom) is navy, never a white strip. */
+  background: #0F172A;
 }
 body {
-  @apply bg-mist text-ink font-sans antialiased;
+  @apply text-ink font-sans antialiased;
+  background: #0F172A;
+  margin-bottom: 0;
+  padding-bottom: 0;
 }
 ::selection {
   background: #1D4ED8;
@@ -114,7 +120,8 @@ h2{font-size:clamp(1.65rem,7vw,2.5rem);line-height:1.15}
   /* Nav sits flush at viewport bottom: safe-area inset is inside the
      navy nav surface (no transparent blank strip below it). Footer
      padding alone reserves clearance, so body needs no extra padding. */
-  body{padding-bottom:0}
+  body{padding-bottom:0;margin-bottom:0;background:#0F172A}
+  footer{margin-bottom:0}
   .bottom-nav{bottom:0;margin-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
   .bottom-nav a,.bottom-nav button{min-width:0}
   section[id],div[id="contact"]{scroll-margin-top:5.5rem}

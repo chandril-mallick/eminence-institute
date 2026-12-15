@@ -256,7 +256,7 @@ export default function Site() {
   }. Please share course details and batch information.`;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-mist">
       {showOnboarding && <Onboarding onDone={finishOnboarding} />}
 
       {/* Mobile: no top navbar items — centred floating brand logo only; bottom nav handles navigation */}
@@ -770,7 +770,10 @@ Real student success, powered by concept clarity and consistent practice.
       </section>
 
       {/* FOOTER (separate global element) */}
-      <footer className="bg-navy pb-[calc(7rem+env(safe-area-inset-bottom))] pt-14 text-white lg:pb-14">
+      {/* Footer navy runs flush to the fixed bottom nav: bottom padding is
+          only the nav clearance (72px bar + raised Enquire + safe-area),
+          no extra blank space below the footer content. */}
+      <footer className="mb-0 bg-navy pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-14 text-white lg:pb-14">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           <div>
             <Logo />
