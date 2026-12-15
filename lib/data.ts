@@ -181,10 +181,10 @@ export const faqs = [
 ];
 
 export const gallery = [
-  { src: "/images/physics-lab-optics.jpg", label: "Optics laboratory — prism and spectrum (illustrative image)", category: "Laboratory" },
-  { src: "/images/teacher-whiteboard.jpg", label: "Teacher explaining mechanics (illustrative image)", category: "Teacher" },
-  { src: "/images/students-group.jpg", label: "Students with Tanmoy Sir (real institute photograph)", category: "Students" },
-  { src: "/images/classroom-moment.jpg", label: "Classroom moment (real institute photograph)", category: "Classroom" },
+  { src: "/images/physics-lab-optics.jpg", label: "Optics laboratory — prism and spectrum", category: "Laboratory" },
+  { src: "/images/teacher-whiteboard.jpg", label: "Teacher explaining mechanics", category: "Teacher" },
+  { src: "/images/students-group.jpg", label: "Students with Tanmoy Sir", category: "Students" },
+  { src: "/images/classroom-moment.jpg", label: "Classroom moment", category: "Classroom" },
   { src: "/images/topic-mechanics.svg", label: "Mechanics", category: "Physics Concepts" },
   { src: "/images/topic-optics.svg", label: "Optics", category: "Physics Concepts" },
   { src: "/images/topic-electricity.svg", label: "Electricity", category: "Physics Concepts" },

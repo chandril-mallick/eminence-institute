@@ -108,3 +108,19 @@ section,footer,header{overflow-wrap:break-word}
 h2{font-size:clamp(1.65rem,7vw,2.5rem);line-height:1.15}
 @media(max-width:380px){.eyebrow{letter-spacing:.12em}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* 12-section restructure: bottom-nav cutoff, 320-430px audit */
+@media(max-width:1023px){
+  /* Reserve space for fixed bottom nav + raised Enquire so last content/footer is never hidden */
+  body{padding-bottom:calc(5.75rem + env(safe-area-inset-bottom))}
+  .bottom-nav{padding-bottom:max(.5rem,env(safe-area-inset-bottom))}
+  .bottom-nav a,.bottom-nav button{min-width:0}
+  section[id],div[id="contact"]{scroll-margin-top:5.5rem}
+}
+@media(max-width:379px){
+  .bottom-nav a,.bottom-nav button{font-size:10px}
+  h1{overflow-wrap:break-word}
+}
+.rail{scroll-padding-inline:1rem}
+img{height:auto}
+iframe{max-width:100%}
