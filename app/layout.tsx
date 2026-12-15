@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "TD Physics Classes | Physics Coaching for JEE, NEET & Boards",
   description:
     "Learn Physics with Tanmoy Sir at TD Physics Classes. Explore foundation courses, Class XI–XII Physics, JEE and NEET preparation. Rated 4.9 on Google (274 reviews).",
+  icons: { icon: "/td-physics-stacked-logo.svg", apple: "/td-physics-stacked-logo.svg" },
   openGraph: {
     title: "TD Physics Classes — Understand Physics. Master Your Future.",
     description:
@@ -17,7 +18,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0B1730",
+  themeColor: "#0F172A",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

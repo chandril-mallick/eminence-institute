@@ -1,15 +1,15 @@
 <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 560' role='img' aria-label='Electric Circuit'>
-<defs><marker id='a' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto'><path d='M0,0 L9,3 L0,6 Z' fill='#F4B942'/></marker>
-<marker id='c' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto'><path d='M0,0 L9,3 L0,6 Z' fill='#19C5D2'/></marker>
-<linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#122444'/><stop offset='1' stop-color='#0B1730'/></linearGradient></defs>
-<rect width='800' height='560' rx='36' fill='url(#g)'/>
+<defs><marker id='a' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto'><path d='M0,0 L9,3 L0,6 Z' fill='#F59E0B'/></marker>
+<marker id='c' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto'><path d='M0,0 L9,3 L0,6 Z' fill='#0D9488'/></marker>
+</defs>
+<rect width='800' height='560' rx='36' fill='#0F172A'/>
 <g stroke='#ffffff' stroke-opacity='.07'><path d='M80 0V560'/><path d='M160 0V560'/><path d='M240 0V560'/><path d='M320 0V560'/><path d='M400 0V560'/><path d='M480 0V560'/><path d='M560 0V560'/><path d='M640 0V560'/><path d='M720 0V560'/><path d='M0 80H800'/><path d='M0 160H800'/><path d='M0 240H800'/><path d='M0 320H800'/><path d='M0 400H800'/><path d='M0 480H800'/></g>
 
-<rect x='150' y='130' width='500' height='280' rx='18' fill='none' stroke='#19C5D2' stroke-width='8'/>
-<path d='M330 130 l25-38 50 76 50-76 25 38' fill='none' stroke='#F4B942' stroke-width='9'/>
-<circle cx='650' cy='270' r='58' fill='#122444' stroke='#F4B942' stroke-width='8'/><path d='M622 242 L678 298 M678 242 L622 298' stroke='#fff' stroke-width='7'/>
-<path d='M120 410h90M165 365v90' stroke='#fff' stroke-width='10'/><path d='M105 410h120' stroke='#F4B942' stroke-width='5'/>
-<text x='360' y='70' font-family='Arial' font-size='30' fill='#fff'>R</text><text x='80' y='350' font-family='Arial' font-size='28' fill='#8CECF0'>Battery</text>
-<text x='315' y='485' font-family='Arial' font-size='30' fill='#8CECF0'>V = IR</text>
+<rect x='150' y='130' width='500' height='280' rx='18' fill='none' stroke='#0D9488' stroke-width='8'/>
+<path d='M330 130 l25-38 50 76 50-76 25 38' fill='none' stroke='#F59E0B' stroke-width='9'/>
+<circle cx='650' cy='270' r='58' fill='#1D4ED8' stroke='#F59E0B' stroke-width='8'/><path d='M622 242 L678 298 M678 242 L622 298' stroke='#fff' stroke-width='7'/>
+<path d='M120 410h90M165 365v90' stroke='#fff' stroke-width='10'/><path d='M105 410h120' stroke='#F59E0B' stroke-width='5'/>
+<text x='360' y='70' font-family='Arial' font-size='30' fill='#fff'>R</text><text x='80' y='350' font-family='Arial' font-size='28' fill='#F8FAFC'>Battery</text>
+<text x='315' y='485' font-family='Arial' font-size='30' fill='#F8FAFC'>V = IR</text>
 <text x='48' y='508' font-family='Arial,sans-serif' font-size='30' font-weight='700' fill='#fff'>Electric Circuit</text>
 </svg>

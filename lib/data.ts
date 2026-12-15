@@ -21,7 +21,7 @@ export const courses: Course[] = [
       "Build the base right — motion, force, energy and sound explained concept-first, so Class X and beyond feel easy.",
     outcomes: ["Strong fundamentals", "Numericals without fear", "School exam readiness"],
     syllabus: ["Motion & Kinematics", "Force & Laws of Motion", "Gravitation", "Work, Energy & Power", "Sound"],
-    accent: "#19C5D2",
+    accent: "#1D4ED8",
   },
   {
     id: "x-foundation",
@@ -33,7 +33,7 @@ export const courses: Course[] = [
       "Board-focused Physics with derivations, diagrams and numerical practice for light, electricity and magnetism.",
     outcomes: ["Board answer writing", "Diagram + derivation mastery", "Revision system"],
     syllabus: ["Light — Reflection & Refraction", "Electricity", "Magnetic Effects", "Sources of Energy"],
-    accent: "#F4B942",
+    accent: "#F59E0B",
   },
   {
     id: "xi-physics",
@@ -45,7 +45,7 @@ export const courses: Course[] = [
       "Mechanics to thermodynamics — the year that decides JEE/NEET strength, taught with derivations and problem drills.",
     outcomes: ["Concept clarity", "Derivation practice", "Weekly problem sets"],
     syllabus: ["Units & Measurement", "Kinematics", "Laws of Motion", "Work, Energy & Power", "Rotational Motion", "Gravitation", "Thermodynamics", "Waves & Oscillations"],
-    accent: "#19C5D2",
+    accent: "#0D9488",
   },
   {
     id: "xii-physics",
@@ -57,7 +57,7 @@ export const courses: Course[] = [
       "Electrostatics to modern physics with board-pattern answers, previous-year questions and full revision cycles.",
     outcomes: ["Board + entrance balance", "PYQ practice", "Revision & mock tests"],
     syllabus: ["Electrostatics", "Current Electricity", "Magnetism & EMI", "Alternating Current", "Optics", "Dual Nature & Atoms", "Semiconductors"],
-    accent: "#F4B942",
+    accent: "#1D4ED8",
   },
   {
     id: "xi-jee",
@@ -69,7 +69,7 @@ export const courses: Course[] = [
       "JEE Main + Advanced level mechanics and thermodynamics with MCQ speed training from day one.",
     outcomes: ["Advanced problem-solving", "MCQ speed & accuracy", "Rank-focused practice"],
     syllabus: ["Kinematics (Advanced)", "NLM & Friction", "WEP & COM", "Rotation", "SHM & Waves", "Thermodynamics & KTG"],
-    accent: "#8CECF0",
+    accent: "#F59E0B",
   },
   {
     id: "xii-jee",
@@ -81,7 +81,7 @@ export const courses: Course[] = [
       "Complete Class XII JEE Physics — electrostatics, optics, modern physics — with test series and revision sprints.",
     outcomes: ["Full syllabus coverage", "Mock-test discipline", "Error-log system"],
     syllabus: ["Electrostatics & Capacitors", "Current Electricity", "Magnetism, EMI & AC", "Optics", "Modern Physics", "Semiconductors"],
-    accent: "#8CECF0",
+    accent: "#0D9488",
   },
   {
     id: "xi-neet",
@@ -93,7 +93,7 @@ export const courses: Course[] = [
       "NCERT-first NEET Physics with formula fluency, diagram questions and daily MCQ practice.",
     outcomes: ["NCERT line-by-line clarity", "Formula recall system", "NEET-pattern MCQs"],
     syllabus: ["Units & Motion", "Laws of Motion", "WEP", "System of Particles", "Gravitation", "Properties of Matter", "Thermodynamics", "Oscillations & Waves"],
-    accent: "#F4B942",
+    accent: "#1D4ED8",
   },
   {
     id: "xii-neet",
@@ -105,7 +105,7 @@ export const courses: Course[] = [
       "High-weightage Class XII NEET chapters with previous-year questions, assertion-reason practice and revision tests.",
     outcomes: ["PYQ mastery", "High-yield chapter focus", "Revision test cycle"],
     syllabus: ["Electrostatics", "Current Electricity", "Magnetism & EMI/AC", "Ray & Wave Optics", "Dual Nature, Atoms & Nuclei", "Semiconductors"],
-    accent: "#19C5D2",
+    accent: "#F59E0B",
   },
 ];
 

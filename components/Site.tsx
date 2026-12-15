@@ -23,21 +23,24 @@ const NAV = [
   ["Contact", "#contact"],
 ] as const;
 
-function Logo({ dark = false }: { dark?: boolean }) {
+function Logo() {
   return (
-    <a href="#home" className="flex items-center gap-3" aria-label="TD Physics Classes home">
-      <span className="relative grid h-10 w-10 shrink-0 sm:h-11 sm:w-11 place-items-center rounded-xl bg-navy text-2xl font-extrabold text-cyanx ring-1 ring-cyanx/40">
-        ∑
-        <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amberx" aria-hidden="true" />
-      </span>
-      <span className="leading-tight">
-        <span className={`block truncate font-display text-base font-extrabold tracking-tight min-[380px]:text-lg ${dark ? "text-navy" : "text-white"}`}>
-          TD Physics Classes
-        </span>
-        <span className={`hidden text-[11px] font-semibold uppercase tracking-[0.18em] min-[420px]:block ${dark ? "text-muted" : "text-cyansoft"}`}>
-          Tanmoy Sir · JEE · NEET · Boards
-        </span>
-      </span>
+    <a href="#home" className="inline-flex shrink-0 items-center logo-clearspace rounded-2xl bg-white ring-1 ring-border" aria-label="TD Physics Classes home">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/td-physics-primary-logo.svg" alt="TD Physics Classes" width={340} height={84} className="brand-logo h-11 w-auto" />
+    </a>
+  );
+}
+
+function MobileFloatingLogo() {
+  return (
+    <a
+      href="#home"
+      aria-label="TD Physics Classes home"
+      className="fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-50 -translate-x-1/2 logo-clearspace rounded-[1.4rem] bg-white ring-1 ring-border lg:hidden"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/td-physics-stacked-logo.svg" alt="TD Physics Classes" width={210} height={140} className="brand-logo h-14 w-auto sm:h-16" />
     </a>
   );
 }
@@ -84,7 +87,7 @@ function Onboarding({ onDone }: { onDone: () => void }) {
         {["V = IR", "p = mv", "∇ × E = −∂B/∂t", "F = G(m₁m₂)/r²"].map((f, i) => (
           <span
             key={f}
-            className="floaty absolute font-display text-lg font-bold text-cyanx/25"
+            className="floaty absolute font-mono text-lg font-bold text-tealx/40"
             style={{ left: `${8 + i * 24}%`, top: `${12 + (i % 2) * 68}%`, animationDelay: `${i * 0.7}s` }}
           >
             {f}
@@ -92,13 +95,14 @@ function Onboarding({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       <div key={step} className="fade-up relative w-full max-w-xl text-center">
-        <div className="mx-auto mb-6 grid h-20 w-20 place-items-center rounded-3xl bg-navy2 text-5xl font-extrabold text-cyanx ring-1 ring-cyanx/40">
-          ∑
+        <div className="mx-auto mb-6 w-fit logo-clearspace rounded-[1.75rem] bg-white ring-1 ring-border">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/td-physics-stacked-logo.svg" alt="TD Physics Classes" width={210} height={140} className="brand-logo h-24 w-auto" />
         </div>
         <p className="text-xs font-bold uppercase tracking-[0.25em] text-amberx">{s.kicker}</p>
         <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{s.title}</h1>
         <p className="mx-auto mt-4 max-w-md text-base text-cyansoft">{s.text}</p>
-        <p className="mt-6 font-display text-2xl font-bold text-cyanx">{s.formula}</p>
+        <p className="mt-6 font-mono text-2xl font-bold text-amberx">{s.formula}</p>
         <div className="mt-8 flex items-center justify-center gap-2" aria-label={`Step ${step + 1} of 3`}>
           {onboardingScreens.map((_, i) => (
             <span key={i} className={`h-2 rounded-full transition-all ${i === step ? "w-8 bg-amberx" : "w-2 bg-white/30"}`} />
@@ -122,7 +126,6 @@ function Onboarding({ onDone }: { onDone: () => void }) {
 
 export default function Site() {
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState<(typeof filters)[number]>("All Courses");
   const [selected, setSelected] = useState<Course | null>(null);
   const [lightbox, setLightbox] = useState<number | null>(null);
@@ -176,68 +179,47 @@ export default function Site() {
     <div className="min-h-screen">
       {showOnboarding && <Onboarding onDone={finishOnboarding} />}
 
-      {/* NAV */}
-      <header className="sticky top-0 z-50 bg-navy/95 shadow-lg shadow-navy/20 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
+      {/* Mobile: no top navbar items — centred floating brand logo only; bottom nav handles navigation */}
+      <MobileFloatingLogo />
+
+      {/* Desktop NAV */}
+      <header className="sticky top-0 z-50 hidden bg-navy/95 shadow-lg shadow-navy/20 backdrop-blur lg:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-3">
           <Logo />
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="flex items-center gap-1" aria-label="Primary">
             {NAV.map(([label, href]) => (
               <a key={href} href={href} className="rounded-full px-3.5 py-2 text-sm font-semibold text-cyansoft transition hover:bg-white/10 hover:text-white">
                 {label}
               </a>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
-            <a href="#enroll" className="hidden min-h-[44px] items-center rounded-full bg-amberx px-5 font-display text-sm font-extrabold text-navy transition hover:brightness-110 sm:inline-flex">
-              Enquire Now
-            </a>
-            <button
-              className="grid h-11 w-11 place-items-center rounded-full text-white ring-1 ring-white/25 lg:hidden"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
-              aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(!menuOpen)}
-            >
-              {menuOpen ? "✕" : "☰"}
-            </button>
-          </div>
+          <a href="#enroll" className="inline-flex min-h-[44px] items-center rounded-full bg-amberx px-5 font-display text-sm font-extrabold text-navy transition hover:brightness-110">
+            Enquire Now
+          </a>
         </div>
-        {menuOpen && (
-          <nav className="border-t border-white/10 px-4 pb-4 lg:hidden" aria-label="Mobile">
-            {NAV.map(([label, href]) => (
-              <a key={href} href={href} onClick={() => setMenuOpen(false)} className="block rounded-xl px-3 py-3 font-semibold text-cyansoft hover:bg-white/10 hover:text-white">
-                {label}
-              </a>
-            ))}
-            <a href="#enroll" onClick={() => setMenuOpen(false)} className="mt-2 block rounded-full bg-amberx px-5 py-3 text-center font-display font-extrabold text-navy">
-              Enquire Now
-            </a>
-          </nav>
-        )}
       </header>
 
       {/* HERO */}
       <section id="home" className="relative overflow-hidden bg-navy text-white">
-        <div className="glow-orb -left-24 top-10 h-80 w-80 bg-cyanx/40" aria-hidden="true" />
-        <div className="glow-orb -right-20 bottom-0 h-96 w-96 bg-amberx/25" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           {["E = mc²", "F = ma", "V = IR", "p = mv", "KE = ½mv²"].map((f, i) => (
             <span
               key={f}
-              className="floaty absolute hidden font-display font-bold text-cyanx/20 md:block"
+              className="floaty absolute hidden font-mono font-bold text-tealx/40 md:block"
               style={{ left: `${4 + i * 20}%`, top: `${10 + (i % 3) * 30}%`, animationDelay: `${i * 0.6}s` }}
             >
               {f}
             </span>
           ))}
         </div>
-        <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-12 pt-9 sm:gap-8 sm:px-6 sm:pb-16 sm:pt-12 lg:grid-cols-2 lg:pb-24 lg:pt-16">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-12 pt-32 sm:gap-8 sm:px-6 sm:pb-16 sm:pt-36 lg:grid-cols-2 lg:pb-24 lg:pt-16">
           <div className="fade-up relative z-10">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cyansoft ring-1 ring-cyanx/30">
               Learn · Explore · Excel
             </p>
             <h1 className="text-balance mt-5 font-display text-[clamp(2.35rem,11vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight">
               Understand Physics.
-              <span className="relative block text-cyanx">Master Your Future.<svg className="absolute -bottom-2 left-0 w-56 text-amberx" viewBox="0 0 220 12" fill="none" aria-hidden="true"><path d="M3 9C60 3 160 3 217 8" stroke="currentColor" strokeWidth="5" strokeLinecap="round"/></svg></span>
+              <span className="relative block text-amberx">Master Your Future.<svg className="absolute -bottom-2 left-0 w-56 text-amberx" viewBox="0 0 220 12" fill="none" aria-hidden="true"><path d="M3 9C60 3 160 3 217 8" stroke="currentColor" strokeWidth="5" strokeLinecap="round"/></svg></span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-cyansoft sm:text-lg">
               Build strong concepts, solve challenging problems and prepare confidently for board
@@ -276,7 +258,7 @@ export default function Site() {
 
       <div className="overflow-hidden bg-amberx py-3" aria-hidden="true"><div className="ticker-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-extrabold uppercase tracking-widest text-navy">{Array(2).fill(["Physics IX–XII","JEE Main + Advanced","NEET","KVPY","IIT Foundation","CBSE · ISC · WB","Online Classes","Dum Dum · Barasat · Belghoria"]).flat().map((t,i)=>(<span key={i}>∑ {t}</span>))}</div></div>
       {/* HIGHLIGHTS */}
-      <section aria-label="Highlights" className="border-b border-slate-200 bg-white">
+      <section aria-label="Highlights" className="border-b border-border bg-white">
         <div className="no-scrollbar mx-auto flex max-w-7xl gap-8 overflow-x-auto px-4 py-5 sm:px-6 lg:justify-between">
           {[["∑","Foundation to Advanced"],["✎","Board Preparation"],["⚛","JEE Preparation"],["✚","NEET Preparation"],["◎","Concept-Based"],["♡","Personal Guidance"]].map(([icon,label])=>(
             <span key={label} className="flex shrink-0 items-center gap-2 text-sm font-bold text-ink"><span className="text-lg text-cyanx" aria-hidden="true">{icon}</span>{label}</span>
@@ -337,7 +319,7 @@ export default function Site() {
                 ["Philosophy", "Understand first. Memorise never."],
               ].map(([k, v]) => (
                 <div key={k} className="border-t border-white/10 py-3">
-                  <dt className="text-xs font-bold uppercase tracking-wider text-cyanx">{k}</dt>
+                  <dt className="text-xs font-bold uppercase tracking-wider text-amberx">{k}</dt>
                   <dd className="mt-1 font-semibold">{v}</dd>
                 </div>
               ))}
@@ -368,7 +350,7 @@ export default function Site() {
                 aria-selected={filter === f}
                 onClick={() => setFilter(f)}
                 className={`min-h-[44px] shrink-0 rounded-full px-5 text-sm font-bold transition ${
-                  filter === f ? "bg-navy text-white" : "bg-mist text-ink ring-1 ring-slate-200 hover:ring-cyanx"
+                  filter === f ? "bg-navy text-white" : "bg-mist text-ink ring-1 ring-border hover:ring-cyanx"
                 }`}
               >
                 {f}
@@ -379,7 +361,7 @@ export default function Site() {
             {visibleCourses.map((c) => (
               <article key={c.id} className="fade-up tilt-card clean-card flex w-[82vw] max-w-[340px] flex-col p-5 sm:w-[360px]">
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full px-3 py-1 text-xs font-extrabold text-navy" style={{ background: c.accent }}>
+                  <span className="rounded-full px-3 py-1 text-xs font-extrabold text-navy" style={{ background: c.accent, color: c.accent === "#F59E0B" ? "#0F172A" : "#FFFFFF" }}>
                     {c.category}
                   </span>
                   <span className="text-xs font-bold uppercase tracking-wider text-muted">{c.klass}</span>
@@ -425,7 +407,7 @@ export default function Site() {
             ["04", "Revise & Evaluate", "Tests, error logs and revision cycles."],
           ].map(([n, t, d]) => (
             <li key={n} className="tilt-card relative w-[78vw] max-w-[300px] rounded-2xl bg-navy p-6 text-white sm:w-[300px]">
-              <span className="font-display text-5xl font-extrabold text-cyanx/30">{n}</span>
+              <span className="font-mono text-5xl font-extrabold text-amberx/60">{n}</span>
               <h3 className="mt-3 font-display text-lg font-extrabold">{t}</h3>
               <p className="mt-2 text-sm text-cyansoft">{d}</p>
             </li>
@@ -511,7 +493,7 @@ export default function Site() {
               key={c}
               onClick={() => setGalleryFilter(c)}
               aria-pressed={galleryFilter === c}
-              className={`min-h-[42px] shrink-0 rounded-full px-5 text-sm font-bold transition ${galleryFilter === c ? "bg-navy text-white" : "bg-white ring-1 ring-slate-200 hover:ring-cyanx"}`}
+              className={`min-h-[42px] shrink-0 rounded-full px-5 text-sm font-bold transition ${galleryFilter === c ? "bg-navy text-white" : "bg-white ring-1 ring-border hover:ring-cyanx"}`}
             >
               {c}
             </button>
@@ -521,10 +503,10 @@ export default function Site() {
           {visibleGallery.map((g) => {
             const idx = gallery.indexOf(g);
             return (
-              <button key={g.src} onClick={() => setLightbox(idx)} className="card-lift group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-3xl text-left shadow-md ring-1 ring-slate-200/60 sm:mb-5 sm:rounded-[1.75rem]">
+              <button key={g.src} onClick={() => setLightbox(idx)} className="card-lift group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-3xl text-left shadow-md ring-1 ring-border/60 sm:mb-5 sm:rounded-[1.75rem]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={g.src} alt={g.label} loading="lazy" className="w-full object-cover transition duration-500 group-hover:scale-105" />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/95 via-navy/70 to-transparent px-3 pb-3 pt-10 text-xs font-bold leading-snug text-white sm:px-5 sm:pb-4 sm:pt-12 sm:text-sm">
+                <span className="absolute inset-x-0 bottom-0 bg-navy/90 px-3 py-3 text-xs font-bold leading-snug text-white sm:px-5 sm:py-4 sm:text-sm">
                   {g.label} <span className="font-semibold text-cyansoft">· {g.category}</span>
                 </span>
               </button>
@@ -560,7 +542,7 @@ export default function Site() {
               </div>
               <p className="mt-3 text-amberx" aria-label="5 star preview">★★★★★</p>
               <p className="mt-2 min-h-[72px] text-sm leading-relaxed text-muted">Verified student/parent review on {theme.toLowerCase()} will be shown here exactly as published on Google.</p>
-              <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-bold text-ink">Google reviewer {i+1} · Date shown on Google</p>
+              <p className="mt-4 border-t border-border pt-3 text-xs font-bold text-ink">Google reviewer {i+1} · Date shown on Google</p>
             </article>
           ))}
         </div>
@@ -579,12 +561,12 @@ export default function Site() {
             value={faqQuery}
             onChange={(e) => setFaqQuery(e.target.value)}
             placeholder="Search questions — JEE, NEET, fees, timings…"
-            className="min-h-[52px] w-full rounded-full bg-white px-6 font-semibold ring-1 ring-slate-300 outline-none focus:ring-2 focus:ring-cyanx"
+            className="min-h-[52px] w-full rounded-full bg-white px-6 font-semibold ring-1 ring-border outline-none focus:ring-2 focus:ring-cyanx"
           />
         </label>
         <div className="mt-6 space-y-3">
           {visibleFaqs.map((f, i) => (
-            <div key={f.q} className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
+            <div key={f.q} className="overflow-hidden rounded-2xl bg-white ring-1 ring-border">
               <button
                 className="flex min-h-[56px] w-full items-center justify-between gap-4 px-6 py-4 text-left font-display font-extrabold text-navy"
                 aria-expanded={openFaq === i}
@@ -630,14 +612,14 @@ export default function Site() {
                 ["Online classes", "Available — enquire on WhatsApp"],
                 ["Hours", "Mon 3:00–9:00 PM · Tue 3:30–9:30 PM · Wed 11:00 AM–9:30 PM · Thu 5:00–9:00 PM · Fri 5:00–8:30 PM · Sat 4:30–9:30 PM · Sun 4:00–9:30 PM"],
               ].map(([k, v]) => (
-                <div key={k} className="border-b border-slate-200 py-4">
+                <div key={k} className="border-b border-border py-4">
                   <dt className="text-xs font-bold uppercase tracking-wider text-cyanx">{k}</dt>
                   <dd className="mt-1 font-semibold text-ink">{v}</dd>
                 </div>
               ))}
             </dl>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-border bg-white">
             <iframe title="TD Physics Classes location map — Gora Bazar, Dum Dum, Kolkata 700028" src="https://www.google.com/maps?q=136%2C%201A%2C%20J%20N%20Tewari%20Rd%2C%20Gora%20Bazar%2C%20Rajbari%2C%20Dum%20Dum%2C%20Kolkata%20700028&output=embed" className="h-[360px] w-full border-0 sm:h-[420px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
             <div className="flex flex-wrap items-center justify-between gap-3 p-5">
               <div><h3 className="font-display font-extrabold text-navy">Find us in Dum Dum</h3><p className="mt-0.5 text-sm text-muted">136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Kolkata 700028</p></div>
@@ -682,7 +664,7 @@ export default function Site() {
               <li>Online classes available</li>
               <li>★ 4.9 · 274 Google reviews</li>
             </ul>
-            <button onClick={() => setWhatsappOpen(true)} className="mt-5 min-h-[46px] rounded-full bg-[#25D366] px-6 font-display text-sm font-extrabold text-navy">
+            <button onClick={() => setWhatsappOpen(true)} className="mt-5 min-h-[46px] rounded-full bg-[#0D9488] px-6 font-display text-sm font-extrabold text-navy">
               WhatsApp Enquiry
             </button>
           </div>
@@ -695,7 +677,7 @@ export default function Site() {
 
       {/* Mobile / tablet bottom navigation — app-style, Pinterest/coaching inspired */}
       <nav aria-label="Bottom" className="bottom-nav fixed inset-x-0 bottom-0 z-40 lg:hidden">
-        <div className="mx-auto grid max-w-xl grid-cols-5 items-end gap-1 rounded-t-[1.75rem] border-t border-white/10 bg-navy/95 px-2 pt-2 shadow-[0_-12px_36px_rgba(11,23,48,.35)] backdrop-blur">
+        <div className="mx-auto grid max-w-xl grid-cols-5 items-end gap-1 rounded-t-[1.75rem] border-t border-white/10 bg-navy/95 px-2 pt-2 shadow-[0_-12px_36px_rgba(15,23,42,.35)] backdrop-blur">
           {[
             ["home", "#home", "⌂", "Home"],
             ["courses", "#courses", "∑", "Courses"],
@@ -710,7 +692,7 @@ export default function Site() {
           <a href="#gallery" aria-current={activeSection === "gallery" ? "page" : undefined} className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold transition ${activeSection === "gallery" ? "bg-white/10 text-amberx" : "text-cyansoft"}`}>
             <span className="text-xl leading-none" aria-hidden="true">▦</span>Gallery
           </a>
-          <button onClick={() => setWhatsappOpen(true)} aria-label="Open WhatsApp enquiry" className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold text-[#25D366]">
+          <button onClick={() => setWhatsappOpen(true)} aria-label="Open WhatsApp enquiry" className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold text-[#0D9488]">
             <span className="text-xl leading-none" aria-hidden="true">✆</span>WhatsApp
           </button>
         </div>
@@ -718,7 +700,7 @@ export default function Site() {
       <button
         onClick={() => setWhatsappOpen(true)}
         aria-label="Open WhatsApp enquiry"
-        className="fixed bottom-6 right-5 z-40 hidden h-16 w-16 place-items-center rounded-full bg-[#25D366] text-3xl shadow-xl shadow-navy/30 transition hover:scale-105 lg:grid"
+        className="fixed bottom-6 right-5 z-40 hidden h-16 w-16 place-items-center rounded-full bg-[#0D9488] text-3xl shadow-xl shadow-navy/30 transition hover:scale-105 lg:grid"
       >
         <span aria-hidden="true">✆</span>
       </button>
@@ -733,7 +715,7 @@ export default function Site() {
       {/* COURSE DETAIL MODAL */}
       {selected && (
         <Modal onClose={() => setSelected(null)} label={selected.title}>
-          <span className="rounded-full px-3 py-1 text-xs font-extrabold text-navy" style={{ background: selected.accent }}>
+          <span className="rounded-full px-3 py-1 text-xs font-extrabold text-navy" style={{ background: selected.accent, color: selected.accent === "#F59E0B" ? "#0F172A" : "#FFFFFF" }}>
             {selected.category} · {selected.klass}
           </span>
           <h3 className="mt-4 font-display text-3xl font-extrabold text-navy">{selected.title}</h3>
@@ -741,7 +723,7 @@ export default function Site() {
           <h4 className="mt-6 font-display font-extrabold text-navy">Chapter-wise syllabus (sample)</h4>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {selected.syllabus.map((s, i) => (
-              <li key={s} className="rounded-xl bg-mist px-4 py-3 text-sm font-semibold ring-1 ring-slate-200">
+              <li key={s} className="rounded-xl bg-mist px-4 py-3 text-sm font-semibold ring-1 ring-border">
                 {i + 1}. {s}
               </li>
             ))}
@@ -794,12 +776,12 @@ export default function Site() {
             Chat directly with TD Physics Classes on WhatsApp at +91 76868 23387. Your message is
             ready below.
           </p>
-          <p className="mt-4 rounded-2xl bg-mist p-5 font-semibold leading-relaxed text-ink ring-1 ring-slate-200">{whatsappMessage}</p>
+          <p className="mt-4 rounded-2xl bg-mist p-5 font-semibold leading-relaxed text-ink ring-1 ring-border">{whatsappMessage}</p>
           <div className="mt-5 grid gap-3 sm:flex">
             <a
               href={`https://wa.me/917686823387?text=${encodeURIComponent(whatsappMessage)}`}
               target="_blank" rel="noreferrer"
-              className="grid min-h-[50px] flex-1 place-items-center rounded-full bg-[#25D366] font-display font-extrabold text-navy"
+              className="grid min-h-[50px] flex-1 place-items-center rounded-full bg-[#0D9488] font-display font-extrabold text-navy"
             >
               Open WhatsApp
             </a>
@@ -810,7 +792,7 @@ export default function Site() {
                   setCopied(true);
                 } catch {}
               }}
-              className="min-h-[50px] flex-1 rounded-full font-display font-extrabold text-navy ring-2 ring-[#25D366]"
+              className="min-h-[50px] flex-1 rounded-full font-display font-extrabold text-navy ring-2 ring-[#0D9488]"
             >
               {copied ? "Copied ✓" : "Copy Message"}
             </button>
@@ -833,7 +815,7 @@ function Modal({ children, onClose, label }: { children: React.ReactNode; onClos
   return (
     <div className="fixed inset-0 z-[70] flex items-end overflow-y-auto bg-navy/80 backdrop-blur-sm sm:items-start sm:p-4" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
       <div className="fade-up relative mx-auto max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-[2rem] bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:my-8 sm:max-h-none sm:rounded-3xl sm:p-9" onClick={(e) => e.stopPropagation()}>
-        <button onClick={onClose} aria-label="Close" className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-mist font-extrabold text-navy ring-1 ring-slate-200">
+        <button onClick={onClose} aria-label="Close" className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-mist font-extrabold text-navy ring-1 ring-border">
           ✕
         </button>
         {children}
@@ -882,7 +864,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
   };
 
   const inputCls =
-    "min-h-[50px] w-full rounded-xl border border-slate-300 bg-white px-4 font-semibold text-ink outline-none focus:border-cyanx";
+    "min-h-[50px] w-full rounded-xl border border-border bg-white px-4 font-semibold text-ink outline-none focus:border-cyanx";
   const labelCls = "mb-1.5 block text-sm font-bold text-navy";
 
   if (step === 4) {
@@ -893,7 +875,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
         <p className="mt-3 text-muted">
           Demo confirmation for <strong className="text-ink">{form.student}</strong> — {course.title}.
         </p>
-        <p className="mt-4 inline-block rounded-full bg-mist px-5 py-2 font-display font-extrabold text-navy ring-1 ring-slate-200">
+        <p className="mt-4 inline-block rounded-full bg-mist px-5 py-2 font-display font-extrabold text-navy ring-1 ring-border">
           Reference: {reference}
         </p>
         <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-muted">
@@ -918,7 +900,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
       <ol className="flex items-center gap-1.5" aria-label={`Step ${step + 1} of 5`}>
         {["Course", "Student", "Preferences", "Review", "Done"].map((label, i) => (
           <li key={label} className="flex-1">
-            <span className={`block h-2 rounded-full ${i <= step ? "bg-amberx" : "bg-slate-200"}`} />
+            <span className={`block h-2 rounded-full ${i <= step ? "bg-amberx" : "bg-border"}`} />
             <span className={`mt-1.5 hidden text-[11px] font-bold uppercase tracking-wide sm:block ${i === step ? "text-navy" : "text-muted"}`}>
               {label}
             </span>
@@ -933,7 +915,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
             {courses.map((c) => (
               <label
                 key={c.id}
-                className={`cursor-pointer rounded-xl border p-3.5 transition ${courseId === c.id ? "border-navy bg-navy text-white" : "border-slate-200 bg-white hover:border-cyanx"}`}
+                className={`cursor-pointer rounded-xl border p-3.5 transition ${courseId === c.id ? "border-navy bg-navy text-white" : "border-border bg-white hover:border-cyanx"}`}
               >
                 <input type="radio" name="course" value={c.id} checked={courseId === c.id} onChange={() => setCourseId(c.id)} className="sr-only" />
                 <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: c.accent }}>{c.category}</span>
@@ -985,7 +967,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
                 {["WhatsApp", "Phone call", "Email"].map((k) => <option key={k}>{k}</option>)}
               </select>
             </div>
-            <div className="rounded-2xl bg-mist p-4 ring-1 ring-slate-200">
+            <div className="rounded-2xl bg-mist p-4 ring-1 ring-border">
               <p className="text-xs font-bold uppercase tracking-wider text-muted">Selected course</p>
               <p className="mt-1 font-display font-extrabold text-navy">{course.title}</p>
             </div>
@@ -1008,7 +990,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
               ["Batch preference", form.batch],
               ["Contact via", form.contact],
             ].map(([k, v]) => (
-              <div key={k} className="border-b border-slate-100 px-1 py-3">
+              <div key={k} className="border-b border-border px-1 py-3">
                 <dt className="text-xs font-bold uppercase tracking-wider text-muted">{k}</dt>
                 <dd className="mt-0.5 font-bold text-ink">{v}</dd>
               </div>

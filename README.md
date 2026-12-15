@@ -37,3 +37,8 @@ npm start
 1. Push this repo to GitHub.
 2. Import the repo in Vercel (framework preset: Next.js, no env vars needed).
 3. Deploy → live on `*.vercel.app` domain. Add custom domain later.
+
+## Brand Guidelines V1.0
+- Colours (solid only, no gradients, 60/30/10): Quantum Cobalt `#1D4ED8`, Obsidian Slate `#0F172A`, Kinetic Amber `#F59E0B`, Vector Teal `#0D9488`, Chalk `#F8FAFC`, Border `#E2E8F0`, Graphite `#475569`.
+- Fonts: Plus Jakarta Sans (display), Inter (body), JetBrains Mono (equations/data).
+- Logo: keep clear space around it, never stretch, no shadow/filter. Mobile: centred floating logo + bottom nav; desktop: primary logo in nav.

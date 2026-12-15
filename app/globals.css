@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -11,8 +11,8 @@ body {
   @apply bg-mist text-ink font-sans antialiased;
 }
 ::selection {
-  background: #19c5d2;
-  color: #0b1730;
+  background: #1D4ED8;
+  color: #F8FAFC;
 }
 
 @keyframes floaty {
@@ -52,14 +52,13 @@ body {
   }
 }
 
-/* Pinterest/Dribbble-inspired premium polish */
+/* Brand V1.0: solid colours, no gradients/glow */
 h1,h2,h3{letter-spacing:-.02em}
 .eyebrow{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;padding:.45rem 1rem;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
 .card-lift{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
-.card-lift:hover{transform:translateY(-6px);box-shadow:0 24px 48px -18px rgba(11,23,48,.28)}
+.card-lift:hover{transform:translateY(-6px);box-shadow:0 24px 48px -18px rgba(15,23,42,.28)}
 @keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .ticker-track{animation:ticker 28s linear infinite}
-.glow-orb{position:absolute;border-radius:9999px;filter:blur(70px);opacity:.5;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.ticker-track{animation:none}.card-lift{transition:none}}
 
 /* Perfect responsive / mobile app polish */
@@ -69,7 +68,7 @@ html,body{max-width:100%;overflow-x:clip}
 body{padding-bottom:env(safe-area-inset-bottom)}
 img,svg,video,canvas{max-width:100%}
 button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:focus-visible{outline:3px solid #F4B942;outline-offset:3px;border-radius:8px}
+:focus-visible{outline:3px solid #F59E0B;outline-offset:3px;border-radius:8px}
 .no-scrollbar{scrollbar-width:none;-ms-overflow-style:none}
 .no-scrollbar::-webkit-scrollbar{display:none}
 .snap-rail{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
@@ -77,10 +76,10 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .bottom-nav{padding-bottom:max(.55rem,env(safe-area-inset-bottom))}
 .text-balance{text-wrap:balance}
 @media(max-width:640px){
- html{scroll-padding-top:72px}
+ html{scroll-padding-top:112px}
  .eyebrow{font-size:.65rem;letter-spacing:.18em;padding:.4rem .8rem;text-align:center}
 }
-@media(min-width:641px) and (max-width:1023px){html{scroll-padding-top:80px}}
+@media(min-width:641px) and (max-width:1023px){html{scroll-padding-top:120px}}
 
 /* Clean visual redesign: side rails + subtle 3D, fewer heavy cards */
 .rail{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:.75rem}
@@ -89,7 +88,11 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .tilt-scene{perspective:1100px}
 .tilt-card{transform:rotateY(-7deg) rotateX(2deg);transform-style:preserve-3d;transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s}
 .tilt-card:hover,.tilt-card:focus-within{transform:rotateY(0) rotateX(0) translateY(-4px)}
-.clean-card{background:#fff;border:1px solid #e2e8f0;border-radius:1.25rem;box-shadow:0 10px 30px -22px rgba(11,23,48,.35)}
+.clean-card{background:#fff;border:1px solid #e2e8f0;border-radius:1.25rem;box-shadow:0 10px 30px -22px rgba(15,23,42,.35)}
 .hero-atom-bg{opacity:.42;filter:saturate(1.1)}
 @media(min-width:1024px){.hero-atom-bg{opacity:1}}
 @media(prefers-reduced-motion:reduce){.tilt-card{transform:none;transition:none}}
+
+/* Logo rules: clear space around, never stretch, no shadow/filter on logo */
+.brand-logo{object-fit:contain;filter:none;box-shadow:none}
+.logo-clearspace{padding:.5rem 1rem}

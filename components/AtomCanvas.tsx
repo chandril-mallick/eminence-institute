@@ -17,7 +17,7 @@ export default function AtomCanvas({ className = "h-[280px] w-full min-[420px]:h
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
       mount.innerHTML =
-        '<div style="display:grid;place-items:center;height:100%;font-size:7rem;color:#19C5D2" aria-hidden="true">∑</div>';
+        '<div style="display:grid;place-items:center;height:100%;font-size:7rem;color:#0D9488" aria-hidden="true">∑</div>';
       return;
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -30,10 +30,10 @@ export default function AtomCanvas({ className = "h-[280px] w-full min-[420px]:h
     const group = new THREE.Group();
     scene.add(group);
 
-    // Nucleus: clustered protons (amber) + neutrons (cyan)
+    // Nucleus: clustered protons (amber) + neutrons (teal)
     const nucleus = new THREE.Group();
-    const protonMat = new THREE.MeshStandardMaterial({ color: 0xf4b942, roughness: 0.35 });
-    const neutronMat = new THREE.MeshStandardMaterial({ color: 0x19c5d2, roughness: 0.35 });
+    const protonMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.35 });
+    const neutronMat = new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.35 });
     const sphere = new THREE.SphereGeometry(0.34, 24, 24);
     for (let i = 0; i < 14; i++) {
       const m = new THREE.Mesh(sphere, i % 2 ? protonMat : neutronMat);
@@ -51,7 +51,7 @@ export default function AtomCanvas({ className = "h-[280px] w-full min-[420px]:h
 
     // Orbits + electrons
     const electrons: { mesh: THREE.Mesh; radius: number; speed: number; phase: number; tilt: THREE.Euler }[] = [];
-    const orbitColors = [0x19c5d2, 0x8cecf0, 0xf4b942];
+    const orbitColors = [0x0d9488, 0xf8fafc, 0xf59e0b];
     for (let i = 0; i < 3; i++) {
       const radius = 2.1 + i * 0.55;
       const tilt = new THREE.Euler(
@@ -99,7 +99,7 @@ export default function AtomCanvas({ className = "h-[280px] w-full min-[420px]:h
     pGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     const particles = new THREE.Points(
       pGeo,
-      new THREE.PointsMaterial({ color: 0x8cecf0, size: 0.045, transparent: true, opacity: 0.7 })
+      new THREE.PointsMaterial({ color: 0xf8fafc, size: 0.045, transparent: true, opacity: 0.7 })
     );
     scene.add(particles);
 
@@ -107,7 +107,7 @@ export default function AtomCanvas({ className = "h-[280px] w-full min-[420px]:h
     const key = new THREE.PointLight(0xffffff, 60);
     key.position.set(5, 6, 7);
     scene.add(key);
-    const rim = new THREE.PointLight(0x19c5d2, 40);
+    const rim = new THREE.PointLight(0x0d9488, 40);
     rim.position.set(-6, -3, 4);
     scene.add(rim);
 

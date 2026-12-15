@@ -1,17 +1,17 @@
 <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 560' role='img' aria-label='Convex Lens Ray Diagram'>
-<defs><marker id='a' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto'><path d='M0,0 L9,3 L0,6 Z' fill='#F4B942'/></marker>
-<marker id='c' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto'><path d='M0,0 L9,3 L0,6 Z' fill='#19C5D2'/></marker>
-<linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#122444'/><stop offset='1' stop-color='#0B1730'/></linearGradient></defs>
-<rect width='800' height='560' rx='36' fill='url(#g)'/>
+<defs><marker id='a' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto'><path d='M0,0 L9,3 L0,6 Z' fill='#F59E0B'/></marker>
+<marker id='c' markerWidth='10' markerHeight='10' refX='8' refY='3' orient='auto'><path d='M0,0 L9,3 L0,6 Z' fill='#0D9488'/></marker>
+</defs>
+<rect width='800' height='560' rx='36' fill='#0F172A'/>
 <g stroke='#ffffff' stroke-opacity='.07'><path d='M80 0V560'/><path d='M160 0V560'/><path d='M240 0V560'/><path d='M320 0V560'/><path d='M400 0V560'/><path d='M480 0V560'/><path d='M560 0V560'/><path d='M640 0V560'/><path d='M720 0V560'/><path d='M0 80H800'/><path d='M0 160H800'/><path d='M0 240H800'/><path d='M0 320H800'/><path d='M0 400H800'/><path d='M0 480H800'/></g>
 
-<path d='M70 280H740' stroke='#8CECF0' stroke-width='5' stroke-dasharray='14 10'/>
-<path d='M400 90 Q470 280 400 470 Q330 280 400 90' fill='#19C5D2' fill-opacity='.28' stroke='#19C5D2' stroke-width='8'/>
-<path d='M150 280V150' stroke='#F4B942' stroke-width='9' marker-end='url(#a)'/><path d='M150 150 H400 L640 390' fill='none' stroke='#fff' stroke-width='6'/>
-<path d='M150 150 L400 280 L650 280' fill='none' stroke='#F4B942' stroke-width='6'/>
-<path d='M640 390 V280' stroke='#F4B942' stroke-width='9'/>
+<path d='M70 280H740' stroke='#F8FAFC' stroke-width='5' stroke-dasharray='14 10'/>
+<path d='M400 90 Q470 280 400 470 Q330 280 400 90' fill='#0D9488' fill-opacity='.28' stroke='#0D9488' stroke-width='8'/>
+<path d='M150 280V150' stroke='#F59E0B' stroke-width='9' marker-end='url(#a)'/><path d='M150 150 H400 L640 390' fill='none' stroke='#fff' stroke-width='6'/>
+<path d='M150 150 L400 280 L650 280' fill='none' stroke='#F59E0B' stroke-width='6'/>
+<path d='M640 390 V280' stroke='#F59E0B' stroke-width='9'/>
 <circle cx='250' cy='280' r='10' fill='#fff'/><circle cx='550' cy='280' r='10' fill='#fff'/>
 <text x='225' y='330' font-family='Arial' font-size='28' fill='#fff'>F</text><text x='535' y='330' font-family='Arial' font-size='28' fill='#fff'>F′</text>
-<text x='300' y='70' font-family='Arial' font-size='28' fill='#8CECF0'>1/f = 1/v − 1/u</text>
+<text x='300' y='70' font-family='Arial' font-size='28' fill='#F8FAFC'>1/f = 1/v − 1/u</text>
 <text x='48' y='508' font-family='Arial,sans-serif' font-size='30' font-weight='700' fill='#fff'>Convex Lens Ray Diagram</text>
 </svg>
