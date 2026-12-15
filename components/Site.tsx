@@ -23,24 +23,21 @@ const NAV = [
   ["Contact", "#contact"],
 ] as const;
 
-function EminenceWordmark({ large = false }: { large?: boolean }) {
+/* Real institute logo, extracted from the supplied artwork with the navy
+   background cleared to transparent — floats directly on dark surfaces,
+   never on a white card. Horizontal lockup for header/mobile, stacked
+   mark + text for onboarding/footer. */
+function Logo({ variant = "horizontal" }: { variant?: "horizontal" | "stacked" }) {
   return (
-    <span className="inline-flex items-center gap-3 text-left" aria-label="The Eminence Institute">
-      <span className={`relative grid shrink-0 place-items-center rounded-2xl bg-cobalt font-display font-extrabold text-white ${large ? "h-16 w-16 text-4xl" : "h-12 w-12 text-3xl"}`} aria-hidden="true">
-        E<span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-amberx" />
-      </span>
-      <span className="leading-none">
-        <span className={`block font-display font-extrabold uppercase tracking-[0.08em] text-white ${large ? "text-2xl sm:text-3xl" : "text-lg"}`}>Eminence</span>
-        <span className={`mt-1 block font-bold uppercase tracking-[0.32em] text-amberx ${large ? "text-xs" : "text-[10px]"}`}>Institute</span>
-      </span>
-    </span>
-  );
-}
-
-function Logo() {
-  return (
-    <a href="#home" className="inline-flex shrink-0 items-center logo-clearspace" aria-label="The Eminence Institute home">
-      <EminenceWordmark />
+    <a href="#home" className="inline-flex shrink-0 items-center" aria-label="The Eminence Institute home">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={variant === "stacked" ? "/eminence-logo.png" : "/eminence-logo-horizontal.png"}
+        alt="The Eminence Institute"
+        width={variant === "stacked" ? 1080 : 2676}
+        height={variant === "stacked" ? 983 : 640}
+        className={`brand-logo w-auto ${variant === "stacked" ? "h-32" : "h-11"}`}
+      />
     </a>
   );
 }
@@ -52,9 +49,11 @@ function MobileFloatingLogo({ visible }: { visible: boolean }) {
       aria-label="The Eminence Institute home"
       aria-hidden={!visible}
       tabIndex={visible ? undefined : -1}
-      className={`fixed left-1/2 top-[max(0.5rem,env(safe-area-inset-top))] z-50 -translate-x-1/2 logo-clearspace transition-opacity duration-300 lg:hidden ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      className={`fixed left-1/2 top-[max(0.5rem,env(safe-area-inset-top))] z-50 -translate-x-1/2 transition-opacity duration-300 lg:hidden ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
-      <span className="floating-logo block rounded-3xl bg-navy/90 px-3 py-2 shadow-xl ring-1 ring-white/15 backdrop-blur"><EminenceWordmark /></span>
+      {/* Transparent logo floating directly on the hero — no card behind it */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/eminence-logo-horizontal.png" alt="The Eminence Institute" width={2676} height={640} className="brand-logo floating-logo h-10 w-auto" />
     </a>
   );
 }
@@ -166,8 +165,9 @@ function Onboarding({ onDone }: { onDone: (destination?: string) => void }) {
       <button onClick={() => onDone()} className="absolute right-5 top-5 z-10 min-h-[44px] rounded-full px-4 text-sm font-bold text-cyansoft ring-1 ring-white/25 transition hover:bg-white/10">Skip ✕</button>
       <div className="relative mx-auto grid min-h-full w-full max-w-xl place-items-center">
         <div key={step} className="fade-up w-full text-center">
-          <div className="mx-auto mb-6 w-fit logo-clearspace">
-            <EminenceWordmark large />
+          <div className="mx-auto mb-6 w-fit">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/eminence-logo.png" alt="The Eminence Institute" width={1080} height={983} className="brand-logo floating-logo mx-auto h-44 w-auto sm:h-52" />
           </div>
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-amberx">{s.kicker}</p>
           <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{s.title}</h1>
@@ -787,7 +787,7 @@ Real student success, powered by concept clarity and consistent practice.
       <footer className="mb-0 bg-navy pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-14 text-white lg:pb-14">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           <div>
-            <Logo />
+            <Logo variant="stacked" />
             <p className="mt-4 text-sm leading-relaxed text-cyansoft">
               Understand Physics. Master Your Future. Physics, Chemistry and science for Classes VII–XII, JEE Main, NEET and boards with Abir Sir.
             </p>
