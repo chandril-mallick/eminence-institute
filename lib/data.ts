@@ -180,11 +180,11 @@ export const faqs = [
   },
   {
     q: "What is the course fee?",
-    a: "Course fees start at ₹1,000/month (Classes VII–VIII) and go up to ₹2,000/month for JEE Main and NEET Physics, plus a one-time ₹500 admission fee. Tap Enroll Now on any course to see its exact fee and pay online. Final fee is confirmed personally by Abir Sir.",
+    a: "Indicative fees shown on this website start at ₹1,000/month (Classes VII–VIII) and go up to ₹2,000/month for JEE Main and NEET Physics, plus a one-time ₹500 admission fee. These are preview figures for the demo checkout — the final fee is confirmed personally by Abir Sir before admission.",
   },
   {
     q: "How can I enrol?",
-    a: "Tap Enroll Now on your course, read the course details, add student details and pay securely with PhonePe, Google Pay, UPI or card. You can also enquire on WhatsApp at +91 82402 15962.",
+    a: "Tap Enroll Now on your course to read the course details and preview the demo checkout (PhonePe, Google Pay, UPI or card — no real charge and nothing is stored). Final admission and fee are confirmed by Abir Sir; you can also enquire on WhatsApp at +91 82402 15962.",
   },
   {
     q: "How can I contact Abir Sir?",

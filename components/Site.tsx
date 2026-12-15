@@ -136,9 +136,9 @@ const onboardingScreens = [
   {
     kicker: "Start Learning",
     title: "Your Physics journey starts here.",
-    text: "Pick your course, read the details, add student details and complete your admission payment securely with PhonePe, Google Pay, UPI or card.",
+    text: "Pick your course, read the details, add student details and preview the admission payment flow with PhonePe, Google Pay, UPI or card — demo checkout, no real charge.",
     formula: "KE = ½mv²",
-    chips: ["Explore 10 courses", "Enroll & pay online", "PhonePe · Google Pay · UPI · Card"],
+    chips: ["Explore 10 courses", "Preview demo checkout", "PhonePe · Google Pay · UPI · Card"],
   },
 ];
 
@@ -330,8 +330,8 @@ export default function Site() {
             </a>
             <p className="mt-4 text-sm font-semibold text-cyansoft">Classes VII–XII · Physics flagship · Chemistry & science · JEE Main · NEET · Boards</p>
           </div>
-          <div className="pointer-events-none absolute inset-0 lg:pointer-events-auto lg:relative" aria-hidden="false">
-            <AtomCanvas className="hero-atom-bg absolute inset-0 h-full w-full lg:relative lg:h-[520px]" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[340px] overflow-hidden lg:pointer-events-auto lg:relative lg:h-auto lg:overflow-visible" aria-hidden="false">
+            <AtomCanvas className="hero-atom-bg absolute -right-16 -top-6 h-[320px] w-[320px] sm:-right-8 lg:relative lg:right-auto lg:top-auto lg:h-[520px] lg:w-full" />
             <p className="hidden text-center text-xs font-semibold uppercase tracking-[0.2em] text-cyanx/70 lg:block">
               Interactive atom — move your cursor
             </p>
@@ -447,7 +447,7 @@ export default function Site() {
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-center text-muted">
             Ten focused tracks — Physics flagship, Chemistry and science, Classes VII–XII, JEE Main, NEET and board preparation.
-            Tap Enroll Now to read full course details and complete admission payment online. Batch timings are confirmed personally by Abir Sir.
+            Tap Enroll Now to read full course details and preview the demo admission checkout (no real charge). Fees shown are indicative — final fee and batch timings are confirmed personally by Abir Sir.
           </p>
           <div className="no-scrollbar snap-rail -mx-4 mt-9 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0" role="tablist" aria-label="Course filters">
             {filters.map((f) => (
@@ -482,7 +482,7 @@ export default function Site() {
                   ))}
                 </ul>
                 <p className="mt-3 text-xs font-bold text-tealx">{c.level}</p>
-                <p className="mt-1 text-sm font-extrabold text-navy">₹{c.fee.toLocaleString("en-IN")}<span className="text-xs font-bold text-muted">/month · batch timing by Abir Sir</span></p>
+                <p className="mt-1 text-sm font-extrabold text-navy">₹{c.fee.toLocaleString("en-IN")}<span className="text-xs font-bold text-muted">/month indicative · final fee by Abir Sir</span></p>
                 <div className="mt-5 flex gap-2">
                   <button onClick={() => setSelected(c)} className="min-h-[46px] flex-1 rounded-full font-display text-sm font-extrabold text-navy ring-2 ring-navy transition hover:bg-navy hover:text-white">
                     View Details
@@ -600,9 +600,9 @@ Real student success, powered by concept clarity and consistent practice.
             ))}
             <article className="flex flex-col justify-between rounded-[1.75rem] border border-white/15 bg-white/5 p-6">
               <div>
-                <span className="rounded-full bg-tealx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white">Student result</span>
-                <h3 className="mt-4 font-display text-xl font-extrabold">Shaili Das</h3>
-                <p className="mt-2 text-sm leading-relaxed text-cyansoft">ICSE 2024 Physics score: 94. Auxilium Convent School.</p>
+                <span className="rounded-full bg-tealx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white">Student trust</span>
+                <h3 className="mt-4 font-display text-xl font-extrabold">4.8 ★ on Google</h3>
+                <p className="mt-2 text-sm leading-relaxed text-cyansoft">63 Google reviews from students and parents at Kumarpara, near Auxilium Convent School.</p>
               </div>
               <a href="#reviews" className="mt-5 inline-flex min-h-[44px] items-center font-display text-sm font-extrabold text-amberx underline decoration-amberx decoration-2 underline-offset-4">Read Google reviews below</a>
             </article>
@@ -618,7 +618,7 @@ Real student success, powered by concept clarity and consistent practice.
           {["All", "Classroom", "Students", "Teacher", "Laboratory", "Physics Concepts"].map((c) => (
             <button
               key={c}
-              onClick={() => setGalleryFilter(c)}
+              onClick={() => { setGalleryFilter(c); setLightbox(null); }}
               aria-pressed={galleryFilter === c}
               className={`min-h-[42px] shrink-0 rounded-full px-5 text-sm font-bold transition ${galleryFilter === c ? "bg-navy text-white" : "bg-white ring-1 ring-border hover:ring-cyanx"}`}
             >
@@ -627,18 +627,16 @@ Real student success, powered by concept clarity and consistent practice.
           ))}
         </div>
         <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
-          {visibleGallery.map((g) => {
-            const idx = gallery.indexOf(g);
-            return (
-              <button key={g.src} onClick={() => setLightbox(idx)} className="group relative block aspect-square w-full overflow-hidden rounded-2xl text-left sm:rounded-3xl">
+          {visibleGallery.map((g, idx) => (
+              <button key={g.src} onClick={() => setLightbox(idx)} aria-label={`Open photo: ${g.label}`} className="group relative block aspect-square w-full overflow-hidden rounded-2xl text-left sm:rounded-3xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img decoding="async" src={g.src} alt={g.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                <span className="absolute inset-x-0 bottom-0 truncate bg-navy/85 px-2.5 py-2 text-[10px] font-bold text-white sm:px-4 sm:py-3 sm:text-sm">
-                  {g.label} <span className="hidden font-semibold text-cyansoft sm:inline">· {g.category}</span>
+                <span className="absolute inset-x-0 bottom-0 bg-navy/85 px-2.5 py-2 text-[10px] font-bold leading-snug text-white sm:px-4 sm:py-3 sm:text-sm">
+                  <span className="line-clamp-2">{g.label}</span>
+                  <span className="mt-0.5 hidden font-semibold text-cyansoft sm:block">{g.category}</span>
                 </span>
               </button>
-            );
-          })}
+          ))}
         </div>
         <p className="mt-6 text-center text-sm text-muted">
           Classroom learning, laboratory concepts and Physics diagrams — a glimpse of learning at The Eminence Institute.
@@ -697,7 +695,7 @@ Real student success, powered by concept clarity and consistent practice.
           <input
             value={faqQuery}
             onChange={(e) => setFaqQuery(e.target.value)}
-            placeholder="Search questions — JEE, NEET, fees, timings…"
+            type="search" aria-label="Search frequently asked questions" placeholder="Search FAQs — JEE, fees…"
             className="min-h-[52px] w-full rounded-full bg-white px-6 font-semibold ring-1 ring-border outline-none focus:ring-2 focus:ring-cyanx"
           />
         </label>
@@ -715,7 +713,7 @@ Real student success, powered by concept clarity and consistent practice.
               {openFaq === i && <p className="px-6 pb-6 leading-relaxed text-muted">{f.a}</p>}
             </div>
           ))}
-          {visibleFaqs.length === 0 && <p className="text-center font-semibold text-muted">No matching question. Please enquire directly.</p>}
+          {visibleFaqs.length === 0 && <p className="text-center font-semibold text-muted">No matching question for “{faqQuery}”. Clear the search or enquire on WhatsApp.</p>}
         </div>
       </section>
 
@@ -726,15 +724,15 @@ Real student success, powered by concept clarity and consistent practice.
           <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-amberx">Admission Open · Enroll Now</p>
           <h2 className="mt-3 text-center font-display text-3xl font-extrabold sm:text-4xl">Start your Physics journey</h2>
           <p className="mx-auto mt-4 max-w-xl text-center text-cyansoft">
-            Enroll online in minutes: read your course details, add student details and pay securely with PhonePe, Google Pay, UPI or card. Prefer to talk first? Send the enquiry below.
+            Preview enrolment in minutes: read your course details, add student details and try the demo checkout with PhonePe, Google Pay, UPI or card — no real charge, nothing stored. Final admission is confirmed by Abir Sir. Prefer to talk first? Send the enquiry below.
           </p>
           <ul className="mt-6 flex flex-wrap justify-center gap-2 text-xs font-bold" aria-label="Admission reassurance">
-            {["PhonePe · Google Pay · UPI · Card", "Instant payment confirmation", "WhatsApp follow-up ready", "Kumarpara · Near Auxilium Convent School"].map((chip) => (
+            {["PhonePe · Google Pay · UPI · Card", "Demo checkout · No real charge", "WhatsApp follow-up ready", "Kumarpara · Near Auxilium Convent School"].map((chip) => (
               <li key={chip} className="rounded-full bg-white/10 px-3.5 py-1.5 text-white ring-1 ring-white/15">{chip}</li>
             ))}
           </ul>
           <a href={enrollCourse ? `/checkout?course=${enrollCourse.id}` : "/checkout"} className="mx-auto mt-9 grid min-h-[58px] w-full max-w-xl place-items-center rounded-full bg-amberx px-8 text-center font-display text-lg font-extrabold text-navy shadow-xl shadow-amberx/25 transition hover:brightness-110">
-            Enroll Now & Pay Online →
+            Enroll Now · Preview Demo Checkout →
           </a>
           <p className="mt-4 text-center text-sm font-bold text-cyansoft">— or send a quick enquiry first —</p>
           <div className="mt-6">
@@ -770,7 +768,7 @@ Real student success, powered by concept clarity and consistent practice.
             <a href="https://www.google.com/maps/dir/?api=1&destination=The+Eminence+Institute+128+Nalta+Mahajati+Road+Kumarpara+Bazar+Rd+Kolkata+700028" target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-[48px] items-center rounded-full bg-cobalt px-6 font-display text-sm font-extrabold text-white transition hover:brightness-110">Get Directions on Google Maps →</a>
           </div>
           <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-white">
-            <iframe title="The Eminence Institute location map — Kumarpara, Kolkata 700028" src="https://www.google.com/maps?q=APOLLO%20PHARMACY%2C%20128%20NALTA%20MAHAJATI%20ROAD%2C%20Kumarpara%20Bazar%20Rd%2C%20Kolkata%20700028&output=embed" className="h-[360px] w-full border-0 sm:h-[420px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+            <iframe title="The Eminence Institute location map — Kumarpara, Kolkata 700028" src="https://www.google.com/maps?q=22.6423937%2C88.4172379&z=17&output=embed" className="h-[360px] w-full border-0 sm:h-[420px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
             <div className="flex flex-wrap items-center justify-between gap-3 p-5">
               <div><h3 className="font-display font-extrabold text-navy">Find us in Kumarpara</h3><p className="mt-0.5 text-sm text-muted">128 NALTA MAHAJATI ROAD, Kumarpara Bazar Rd, Kolkata 700028, near Auxilium Convent School</p></div>
               <a href="https://www.google.com/maps/search/?api=1&query=The+Eminence+Institute+128+Nalta+Mahajati+Road+Kumarpara+Bazar+Rd+Kolkata+700028" target="_blank" rel="noreferrer" className="inline-flex min-h-[46px] items-center rounded-full bg-navy px-5 font-display text-sm font-extrabold text-white">Directions →</a>
@@ -804,8 +802,8 @@ Real student success, powered by concept clarity and consistent practice.
           <div>
             <h3 className="font-display font-extrabold">Courses</h3>
             <ul className="mt-4 space-y-2.5 text-sm font-semibold text-cyansoft">
-              {courses.slice(0, 6).map((c) => (
-                <li key={c.id}><a href="#courses" className="hover:text-white">{c.title}</a></li>
+              {courses.map((c) => (
+                <li key={c.id}><a href={`/checkout?course=${c.id}`} className="hover:text-white">{c.title}</a></li>
               ))}
             </ul>
           </div>
@@ -825,7 +823,7 @@ Real student success, powered by concept clarity and consistent practice.
         </div>
         <div className="mx-auto mt-12 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 pt-6 text-xs font-semibold text-cyansoft/80 sm:px-6">
           <p>© {new Date().getFullYear()} The Eminence Institute. Physics, Chemistry & Science for Classes VII–XII.</p>
-          <p>Privacy Policy · Terms</p>
+          <p className="flex gap-4"><a href="/privacy" className="underline-offset-4 hover:text-white hover:underline">Privacy Policy</a><a href="/terms" className="underline-offset-4 hover:text-white hover:underline">Terms</a></p>
         </div>
       </footer>
 
@@ -892,7 +890,7 @@ Real student success, powered by concept clarity and consistent practice.
             ))}
           </ul>
           <div className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-            {[`Fee — ₹${selected.fee.toLocaleString("en-IN")}/month + ₹500 admission`, "Batch timing — confirmed by Abir Sir", "Pay via PhonePe · Google Pay · UPI · Card"].map((t) => (
+            {[`Indicative fee — ₹${selected.fee.toLocaleString("en-IN")}/month + ₹500 admission (final fee confirmed by Abir Sir)`, "Batch timing — confirmed by Abir Sir", "Demo checkout preview — PhonePe · Google Pay · UPI · Card, no real charge"].map((t) => (
               <p key={t} className="rounded-xl bg-amberx/15 px-4 py-3 font-bold text-ink ring-1 ring-amberx/40">{t}</p>
             ))}
           </div>
@@ -907,16 +905,16 @@ Real student success, powered by concept clarity and consistent practice.
 
       {/* LIGHTBOX */}
       {lightbox !== null && (
-        <div className="fixed inset-0 z-[70] grid place-items-center bg-navy/95 p-4" role="dialog" aria-modal="true" aria-label={gallery[lightbox].label}>
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-navy/95 p-4" role="dialog" aria-modal="true" aria-label={visibleGallery[lightbox]?.label ?? "Gallery photo"}>
           <button onClick={() => setLightbox(null)} aria-label="Close" className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-xl text-white">✕</button>
           <figure className="max-h-[85vh] max-w-3xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img decoding="async" src={gallery[lightbox].src} alt={gallery[lightbox].label} className="max-h-[75vh] w-auto rounded-3xl object-contain" />
-            <figcaption className="mt-4 text-center font-bold text-white">{gallery[lightbox].label}</figcaption>
+            <img decoding="async" src={visibleGallery[lightbox]?.src} alt={visibleGallery[lightbox]?.label} className="mx-auto max-h-[68vh] w-auto rounded-3xl object-contain" />
+            <figcaption className="mt-4 px-2 text-center font-bold leading-snug text-white">{visibleGallery[lightbox]?.label}<span className="mt-1 block text-xs font-semibold text-cyansoft">{visibleGallery[lightbox]?.category} · {(lightbox ?? 0) + 1} of {visibleGallery.length}</span></figcaption>
           </figure>
           <div className="absolute bottom-[calc(6.5rem+env(safe-area-inset-bottom))] flex gap-3 lg:bottom-6">
-            <button onClick={() => setLightbox((lightbox - 1 + gallery.length) % gallery.length)} className="min-h-[46px] rounded-full bg-white px-6 font-display font-extrabold text-navy">← Prev</button>
-            <button onClick={() => setLightbox((lightbox + 1) % gallery.length)} className="min-h-[46px] rounded-full bg-amberx px-6 font-display font-extrabold text-navy">Next →</button>
+            <button onClick={() => setLightbox((lightbox - 1 + visibleGallery.length) % visibleGallery.length)} className="min-h-[46px] rounded-full bg-white px-6 font-display font-extrabold text-navy">← Prev</button>
+            <button onClick={() => setLightbox((lightbox + 1) % visibleGallery.length)} className="min-h-[46px] rounded-full bg-amberx px-6 font-display font-extrabold text-navy">Next →</button>
           </div>
         </div>
       )}
@@ -1084,7 +1082,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
   }
 
   return (
-    <div className="rounded-3xl bg-white p-4 text-ink ring-1 ring-border sm:p-6">
+    <div className="scroll-mb-40 rounded-3xl bg-white p-4 pb-6 text-ink ring-1 ring-border sm:p-6">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyanx">Admission enquiry</p>
         <p className="shrink-0 rounded-full bg-mist px-3 py-1 text-xs font-extrabold text-navy ring-1 ring-border">Step {step + 1} of 5</p>
@@ -1111,7 +1109,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist px-4 py-3 ring-1 ring-border">
           <p className="text-sm font-semibold text-muted">
             Selected course <span className="block font-display text-base font-extrabold text-navy sm:inline">{course.title}</span>
-            <span className="block text-xs font-bold text-tealx sm:inline"> · ₹{course.fee.toLocaleString("en-IN")}/month</span>
+            <span className="block text-xs font-bold text-tealx sm:inline"> · ₹{course.fee.toLocaleString("en-IN")}/month indicative</span>
           </p>
           <button type="button" onClick={() => setStep(0)} className="min-h-[40px] rounded-full px-4 text-sm font-extrabold text-navy ring-1 ring-border transition hover:ring-cyanx">Change</button>
         </div>
@@ -1133,7 +1131,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
                   <span aria-hidden="true" className={`grid h-6 w-6 place-items-center rounded-full text-xs font-extrabold ${courseId === c.id ? "bg-amberx text-navy" : "bg-mist text-muted ring-1 ring-border"}`}>{courseId === c.id ? "✓" : ""}</span>
                 </span>
                 <span className="mt-1.5 block font-display font-extrabold leading-snug">{c.title}</span>
-                <span className={`mt-0.5 block text-xs font-bold ${courseId === c.id ? "text-amberx" : "text-tealx"}`}>₹{c.fee.toLocaleString("en-IN")}/month · Enroll online anytime</span>
+                <span className={`mt-0.5 block text-xs font-bold ${courseId === c.id ? "text-amberx" : "text-tealx"}`}>₹{c.fee.toLocaleString("en-IN")}/month indicative · final fee confirmed by Abir Sir</span>
               </label>
             ))}
           </div>
@@ -1226,7 +1224,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
             <div className="mt-4 rounded-2xl bg-mist p-4 ring-1 ring-border">
               <h4 className="font-display font-extrabold text-navy">Order summary</h4>
               <dl className="mt-4 space-y-3 text-sm font-semibold">
-                <div className="flex justify-between gap-4"><dt className="text-muted">{course.title}</dt><dd className="text-right text-ink">₹{course.fee.toLocaleString("en-IN")}/month</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted">{course.title} (indicative fee)</dt><dd className="text-right text-ink">₹{course.fee.toLocaleString("en-IN")}/month</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-muted">Admission enquiry</dt><dd className="text-tealx">Free</dd></div>
                 <div className="flex justify-between gap-4 border-t border-border pt-3 font-display text-base font-extrabold text-navy"><dt>Due today</dt><dd>₹0</dd></div>
               </dl>
@@ -1256,7 +1254,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
         </p>
       )}
 
-      <div className="sticky bottom-[calc(6.75rem+env(safe-area-inset-bottom))] z-10 mt-7 flex flex-col-reverse gap-3 rounded-2xl bg-white/95 p-2 shadow-lg ring-1 ring-border backdrop-blur sm:flex-row lg:static lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0">
+      <div className="sticky bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-20 mt-7 flex flex-col-reverse gap-3 rounded-2xl bg-white p-2 shadow-[0_-8px_30px_rgba(15,23,42,0.18)] ring-1 ring-border sm:flex-row lg:static lg:bg-transparent lg:p-0 lg:shadow-none lg:ring-0">
         {step > 0 && (
           <button onClick={() => { setError(""); setStep(step - 1); }} className="min-h-[52px] rounded-full px-6 font-display font-extrabold text-navy ring-2 ring-navy">
             ← Back
@@ -1266,7 +1264,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
           {step === 0 ? "Continue with this course →" : step === 4 ? "Confirm admission enquiry · Pay ₹0" : "Continue →"}
         </button>
       </div>
-      <p className="mt-3 text-center text-xs font-semibold text-muted">No payment online today · Fee & batch confirmed by Abir Sir</p>
+      <p className="mb-1 mt-3 text-center text-xs font-semibold text-muted">Enquiry only — no payment online today · Indicative fee & batch confirmed by Abir Sir</p>
     </div>
   );
 }

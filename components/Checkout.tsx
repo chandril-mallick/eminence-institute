@@ -92,8 +92,8 @@ function DemoQr({ label }: { label: string }) {
 }
 
 const METHODS: { id: Method; name: string; sub: string; mark: () => React.ReactNode }[] = [
-  { id: "phonepe", name: "PhonePe", sub: "Pay instantly with PhonePe UPI", mark: PhonePeMark },
-  { id: "gpay", name: "Google Pay", sub: "Pay instantly with Google Pay UPI", mark: GooglePayMark },
+  { id: "phonepe", name: "PhonePe", sub: "Preview PhonePe UPI payment (demo)", mark: PhonePeMark },
+  { id: "gpay", name: "Google Pay", sub: "Preview Google Pay UPI payment (demo)", mark: GooglePayMark },
   { id: "upi", name: "UPI", sub: "Paytm, BHIM or any UPI app", mark: UpiMark },
   { id: "card", name: "Debit / Credit Card", sub: "Visa, Mastercard, RuPay", mark: CardMarks },
   { id: "cash", name: "Cash at Institute", sub: "Reserve your seat, pay at Kumarpara centre", mark: CashMark },
@@ -167,7 +167,7 @@ export default function Checkout() {
   }
 
   const steps = ["Course Details", "Student Details", "Payment", "Welcome"];
-  const whatsappText = `Hello Abir Sir, I have enrolled ${form.student || "my child"} in ${course.title} at The Eminence Institute and completed the ${methodName} payment of ${inr(total)}. Transaction ID: ${txnId}. Please confirm the batch timing and first class.`;
+  const whatsappText = `Hello Abir Sir, I previewed enrolment for ${form.student || "my child"} in ${course.title} at The Eminence Institute through the website demo checkout (${methodName}, indicative total ${inr(total)}, preview reference ${txnId}). Please confirm the final fee, batch timing and first class.`;
 
   return (
     <div ref={topRef} className="min-h-screen bg-mist">
@@ -180,7 +180,7 @@ export default function Checkout() {
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-extrabold text-white ring-1 ring-white/15 sm:inline-flex">
-              🔒 Secure Checkout
+              Preview · Demo Checkout
             </span>
             <Link href="/#courses" className="inline-flex min-h-[42px] items-center rounded-full px-4 text-sm font-extrabold text-white ring-1 ring-white/30 transition hover:bg-white/10">
               ← Back
@@ -196,11 +196,11 @@ export default function Checkout() {
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
           {step === 3
-            ? "Your seat is confirmed. Follow the onboarding steps below — Abir Sir will personally confirm your batch."
-            : "Read your course details carefully, add student details, then pay securely with PhonePe, Google Pay, UPI or card."}
+            ? "Demo checkout complete — no real charge. Follow the onboarding steps below; Abir Sir will personally confirm admission, final fee and your batch."
+            : "Read your course details carefully, add student details, then preview payment with PhonePe, Google Pay, UPI or card. This is a demo checkout — no real money is charged and nothing is stored."}
         </p>
         <p className="mt-3 inline-flex rounded-full bg-amberx/20 px-3.5 py-1.5 text-xs font-extrabold text-navy ring-1 ring-amberx/50">
-          Demo checkout — no real money is charged and nothing is stored.
+          Demo checkout preview — no real money is charged, no card/UPI payment is processed, and nothing is stored. Final admission & fee confirmed by Abir Sir.
         </p>
 
         {/* Progress */}
@@ -226,7 +226,7 @@ export default function Checkout() {
               {step === 0 && (
                 <section aria-label="Course details">
                   <h2 className="font-display text-xl font-extrabold text-navy sm:text-2xl">1. Your course</h2>
-                  <p className="mt-1.5 text-sm text-muted">Please read the course details properly before payment. You can change the course here.</p>
+                  <p className="mt-1.5 text-sm text-muted">Please read the course details properly before the demo payment preview. Indicative fee shown; final fee confirmed by Abir Sir. You can change the course here.</p>
 
                   <label className={`${labelCls} mt-6 block`} htmlFor="course-select">Choose course</label>
                   <select id="course-select" className={inputCls} value={courseId} onChange={(e) => setCourseId(e.target.value)}>
@@ -296,7 +296,7 @@ export default function Checkout() {
               {step === 2 && (
                 <section aria-label="Payment">
                   <h2 className="font-display text-xl font-extrabold text-navy sm:text-2xl">3. Payment</h2>
-                  <p className="mt-1.5 text-sm text-muted">Choose how you want to pay <strong className="text-ink">{inr(total)}</strong> for {form.student || "the student"} — {course.title}.</p>
+                  <p className="mt-1.5 text-sm text-muted">Choose a payment method to preview <strong className="text-ink">{inr(total)}</strong> for {form.student || "the student"} — {course.title}.</p>
 
                   <div className="mt-6 space-y-3" role="radiogroup" aria-label="Payment method">
                     {METHODS.map((m) => {
@@ -329,7 +329,7 @@ export default function Checkout() {
                           </ol>
                           <label className={`${labelCls} mt-5 block`} htmlFor="upiId">Your UPI ID (optional)</label>
                           <input id="upiId" className={inputCls} value={form.upiId} onChange={set("upiId")} placeholder={method === "phonepe" ? "yourname@ybl" : method === "gpay" ? "yourname@okhdfcbank" : "yourname@paytm"} autoComplete="off" />
-                          <p className="mt-2 text-xs font-semibold text-muted">A payment request would be sent to this UPI ID.</p>
+                          <p className="mt-2 text-xs font-semibold text-muted">In a live checkout, a payment request would be sent to this UPI ID. Demo only — nothing is sent.</p>
                         </div>
                       </div>
                     </div>
@@ -419,10 +419,10 @@ export default function Checkout() {
                   <dt className="font-extrabold">Pay today</dt>
                   <dd className="font-display text-xl font-extrabold text-amberx">{inr(total)}</dd>
                 </div>
-                <p className="text-xs leading-relaxed text-cyansoft">Then {inr(course.fee)}/month from next month. Final fee and batch timing are confirmed personally by Abir Sir.</p>
+                <p className="text-xs leading-relaxed text-cyansoft">Indicative preview total. Then {inr(course.fee)}/month from next month if admitted. Final fee and batch timing are confirmed personally by Abir Sir.</p>
               </dl>
               <ul className="mt-5 space-y-2 border-t border-white/15 pt-5 text-xs font-bold text-cyansoft">
-                <li>🔒 Secure demo checkout — no real charge</li>
+                <li>🔒 Demo checkout preview — no real charge, nothing stored</li>
                 <li>★ 4.8 · 63 Google reviews</li>
                 <li>📍 Kumarpara, near Auxilium Convent School</li>
                 <li>📞 Help: <a href="tel:+918240215962" className="text-white underline decoration-amberx decoration-2 underline-offset-4">+91 82402 15962</a></li>
@@ -447,7 +447,7 @@ export default function Checkout() {
                 {method === "cash" ? (
                   <>Welcome, <strong className="text-ink">{form.student}</strong>! Your seat in <strong className="text-ink">{course.title}</strong> is reserved. Please pay {inr(total)} in cash at the institute before your first class.</>
                 ) : (
-                  <>Thank you! <strong className="text-ink">{inr(total)}</strong> paid via <strong className="text-ink">{methodName}</strong> for <strong className="text-ink">{form.student}</strong> — {course.title}. Your admission is confirmed.</>
+                  <>Thank you! <strong className="text-ink">{inr(total)}</strong> paid via <strong className="text-ink">{methodName}</strong> for <strong className="text-ink">{form.student}</strong> — {course.title}. This was a demo preview — please confirm admission and final fee with Abir Sir on WhatsApp.</>
                 )}
               </p>
 
@@ -481,7 +481,7 @@ export default function Checkout() {
                   Enroll in Another Course
                 </button>
               </div>
-              <p className="mt-5 text-xs font-semibold text-muted">Demo receipt — this was a preview checkout, no real money was charged.</p>
+              <p className="mt-5 text-xs font-semibold text-muted">Demo receipt — preview checkout only, no real money was charged and nothing was stored. Final admission & fee confirmed by Abir Sir.</p>
             </div>
 
             {/* Onboarding checklist */}
@@ -529,6 +529,7 @@ export default function Checkout() {
           <img decoding="async" src="/eminence-logo-horizontal.png?v=20261215-2" alt="The Eminence Institute" width={2676} height={640} loading="eager" className="brand-logo h-10 w-auto" />
           <p className="text-xs font-semibold text-cyansoft">
             The Eminence Institute · Kumarpara, Kolkata 700028 · <a href="tel:+918240215962" className="text-white underline decoration-amberx decoration-2 underline-offset-4">+91 82402 15962</a>
+            {" · "}<Link href="/privacy" className="underline-offset-4 hover:underline">Privacy Policy</Link>{" · "}<Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>
           </p>
         </div>
       </footer>

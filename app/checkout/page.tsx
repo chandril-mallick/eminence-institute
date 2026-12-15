@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import Checkout from "@/components/Checkout";
 
 export const metadata: Metadata = {
-  title: "Enroll Now — Secure Checkout | The Eminence Institute",
+  title: "Enroll Now — Demo Checkout Preview | The Eminence Institute",
   description:
     "Enroll at The Eminence Institute with Abir Sir. Read your course details, add student details and pay with PhonePe, Google Pay, UPI or card.",
 };
