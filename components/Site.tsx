@@ -1,0 +1,1003 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import { courses, filters, faqs, gallery, type Course } from "@/lib/data";
+
+const AtomCanvas = dynamic(() => import("./AtomCanvas"), {
+  ssr: false,
+  loading: () => (
+    <div className="grid h-[340px] place-items-center text-8xl text-cyanx sm:h-[440px] lg:h-[520px]" aria-hidden="true">
+      ∑
+    </div>
+  ),
+});
+
+const NAV = [
+  ["Home", "#home"],
+  ["About", "#about"],
+  ["Courses", "#courses"],
+  ["Results", "#results"],
+  ["Gallery", "#gallery"],
+  ["Reviews", "#reviews"],
+  ["Contact", "#contact"],
+] as const;
+
+function Logo({ dark = false }: { dark?: boolean }) {
+  return (
+    <a href="#home" className="flex items-center gap-3" aria-label="TD Physics Classes home">
+      <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-navy text-2xl font-extrabold text-cyanx ring-1 ring-cyanx/40">
+        ∑
+        <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amberx" aria-hidden="true" />
+      </span>
+      <span className="leading-tight">
+        <span className={`block font-display text-lg font-extrabold tracking-tight ${dark ? "text-navy" : "text-white"}`}>
+          TD Physics Classes
+        </span>
+        <span className={`block text-[11px] font-semibold uppercase tracking-[0.18em] ${dark ? "text-muted" : "text-cyansoft"}`}>
+          Tanmoy Sir · JEE · NEET · Boards
+        </span>
+      </span>
+    </a>
+  );
+}
+
+const onboardingScreens = [
+  {
+    kicker: "Welcome to TD Physics Classes",
+    title: "Physics is everywhere.",
+    text: "Discover the science behind everything around you.",
+    formula: "E = mc²",
+  },
+  {
+    kicker: "Discover Your Learning Journey",
+    title: "Build concepts. Develop confidence.",
+    text: "Structured Physics education for school boards, JEE and NEET.",
+    formula: "F = ma",
+  },
+  {
+    kicker: "Start Learning",
+    title: "Your Physics journey starts here.",
+    text: "Explore courses, meet your teacher and find the right programme.",
+    formula: "KE = ½mv²",
+  },
+];
+
+function Onboarding({ onDone }: { onDone: () => void }) {
+  const [step, setStep] = useState(0);
+  const s = onboardingScreens[step];
+  const last = step === onboardingScreens.length - 1;
+  return (
+    <div className="fixed inset-0 z-[80] grid place-items-center bg-navy px-5 text-white" role="dialog" aria-modal="true" aria-label="Welcome to TD Physics Classes">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {["V = IR", "p = mv", "∇ × E = −∂B/∂t", "F = G(m₁m₂)/r²"].map((f, i) => (
+          <span
+            key={f}
+            className="floaty absolute font-display text-lg font-bold text-cyanx/25"
+            style={{ left: `${8 + i * 24}%`, top: `${12 + (i % 2) * 68}%`, animationDelay: `${i * 0.7}s` }}
+          >
+            {f}
+          </span>
+        ))}
+      </div>
+      <div key={step} className="fade-up relative w-full max-w-xl text-center">
+        <div className="mx-auto mb-6 grid h-20 w-20 place-items-center rounded-3xl bg-navy2 text-5xl font-extrabold text-cyanx ring-1 ring-cyanx/40">
+          ∑
+        </div>
+        <p className="text-xs font-bold uppercase tracking-[0.25em] text-amberx">{s.kicker}</p>
+        <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{s.title}</h1>
+        <p className="mx-auto mt-4 max-w-md text-base text-cyansoft">{s.text}</p>
+        <p className="mt-6 font-display text-2xl font-bold text-cyanx">{s.formula}</p>
+        <div className="mt-8 flex items-center justify-center gap-2" aria-label={`Step ${step + 1} of 3`}>
+          {onboardingScreens.map((_, i) => (
+            <span key={i} className={`h-2 rounded-full transition-all ${i === step ? "w-8 bg-amberx" : "w-2 bg-white/30"}`} />
+          ))}
+        </div>
+        <div className="mt-8 flex items-center justify-center gap-3">
+          <button onClick={onDone} className="min-h-[48px] rounded-full px-5 font-semibold text-cyansoft ring-1 ring-white/25 transition hover:bg-white/10">
+            Skip
+          </button>
+          <button
+            onClick={() => (last ? onDone() : setStep(step + 1))}
+            className="min-h-[48px] rounded-full bg-amberx px-7 font-display font-extrabold text-navy transition hover:brightness-110"
+          >
+            {last ? "Enter Website →" : "Continue →"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Site() {
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [filter, setFilter] = useState<(typeof filters)[number]>("All Courses");
+  const [selected, setSelected] = useState<Course | null>(null);
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  const [galleryFilter, setGalleryFilter] = useState("All");
+  const [faqQuery, setFaqQuery] = useState("");
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [whatsappOpen, setWhatsappOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
+
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem("td-physics-onboarded")) setShowOnboarding(true);
+    } catch {
+      setShowOnboarding(true);
+    }
+  }, []);
+
+  const finishOnboarding = () => {
+    try {
+      localStorage.setItem("td-physics-onboarded", "1");
+    } catch {}
+    setShowOnboarding(false);
+  };
+
+  const visibleCourses = useMemo(
+    () => (filter === "All Courses" ? courses : courses.filter((c) => c.tags.includes(filter))),
+    [filter]
+  );
+  const visibleGallery = gallery.filter((g) => galleryFilter === "All" || g.category === galleryFilter);
+  const visibleFaqs = faqs.filter(
+    (f) => f.q.toLowerCase().includes(faqQuery.toLowerCase()) || f.a.toLowerCase().includes(faqQuery.toLowerCase())
+  );
+
+  const whatsappMessage = `Hello Tanmoy Sir, I am interested in joining TD Physics Classes${
+    enrollCourse ? ` for ${enrollCourse.title}` : ""
+  }. Please share course details and batch information.`;
+
+  return (
+    <div className="min-h-screen">
+      {showOnboarding && <Onboarding onDone={finishOnboarding} />}
+
+      {/* NAV */}
+      <header className="sticky top-0 z-50 bg-navy/95 shadow-lg shadow-navy/20 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Logo />
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+            {NAV.map(([label, href]) => (
+              <a key={href} href={href} className="rounded-full px-3.5 py-2 text-sm font-semibold text-cyansoft transition hover:bg-white/10 hover:text-white">
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <a href="#enroll" className="hidden min-h-[44px] items-center rounded-full bg-amberx px-5 font-display text-sm font-extrabold text-navy transition hover:brightness-110 sm:inline-flex">
+              Enquire Now
+            </a>
+            <button
+              className="grid h-11 w-11 place-items-center rounded-full text-white ring-1 ring-white/25 lg:hidden"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? "✕" : "☰"}
+            </button>
+          </div>
+        </div>
+        {menuOpen && (
+          <nav className="border-t border-white/10 px-4 pb-4 lg:hidden" aria-label="Mobile">
+            {NAV.map(([label, href]) => (
+              <a key={href} href={href} onClick={() => setMenuOpen(false)} className="block rounded-xl px-3 py-3 font-semibold text-cyansoft hover:bg-white/10 hover:text-white">
+                {label}
+              </a>
+            ))}
+            <a href="#enroll" onClick={() => setMenuOpen(false)} className="mt-2 block rounded-full bg-amberx px-5 py-3 text-center font-display font-extrabold text-navy">
+              Enquire Now
+            </a>
+          </nav>
+        )}
+      </header>
+
+      {/* HERO */}
+      <section id="home" className="relative overflow-hidden bg-navy text-white">
+        <div className="glow-orb -left-24 top-10 h-80 w-80 bg-cyanx/40" aria-hidden="true" />
+        <div className="glow-orb -right-20 bottom-0 h-96 w-96 bg-amberx/25" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+          {["E = mc²", "F = ma", "V = IR", "p = mv", "KE = ½mv²"].map((f, i) => (
+            <span
+              key={f}
+              className="floaty absolute hidden font-display font-bold text-cyanx/20 md:block"
+              style={{ left: `${4 + i * 20}%`, top: `${10 + (i % 3) * 30}%`, animationDelay: `${i * 0.6}s` }}
+            >
+              {f}
+            </span>
+          ))}
+        </div>
+        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-2 lg:pb-24 lg:pt-16">
+          <div className="fade-up">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cyansoft ring-1 ring-cyanx/30">
+              Learn · Explore · Excel
+            </p>
+            <h1 className="mt-5 font-display text-[2.75rem] font-extrabold leading-[1.02] tracking-tight sm:text-7xl">
+              Understand Physics.
+              <span className="relative block text-cyanx">Master Your Future.<svg className="absolute -bottom-2 left-0 w-56 text-amberx" viewBox="0 0 220 12" fill="none" aria-hidden="true"><path d="M3 9C60 3 160 3 217 8" stroke="currentColor" strokeWidth="5" strokeLinecap="round"/></svg></span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-cyansoft sm:text-lg">
+              Build strong concepts, solve challenging problems and prepare confidently for board
+              examinations, JEE and NEET with Tanmoy Sir.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a href="#courses" className="inline-flex min-h-[52px] items-center rounded-full bg-amberx px-7 font-display font-extrabold text-navy transition hover:brightness-110">
+                Explore Courses
+              </a>
+              <a href="#enroll" className="inline-flex min-h-[52px] items-center rounded-full px-7 font-display font-extrabold text-white ring-2 ring-cyanx transition hover:bg-cyanx/15">
+                Enquire Now
+              </a>
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-cyansoft">
+              <span>
+                <span className="text-amberx">★★★★★</span> 4.9 · 274 Google reviews
+              </span>
+              <span>Classes IX–XII</span>
+              <span>10+ years teaching</span>
+              <span>Online classes</span>
+              <span>JEE · NEET · Boards</span>
+            </div>
+          </div>
+          <div className="relative">
+            <AtomCanvas />
+            <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-cyanx/70">
+              Interactive atom — move your cursor
+            </p>
+            <figure className="relative mt-6 overflow-hidden rounded-[2rem] ring-1 ring-white/15 shadow-2xl">
+              <span className="absolute left-4 top-4 z-10 rounded-2xl bg-white/95 px-4 py-2 text-sm font-extrabold text-navy shadow-lg">★ 4.9 <span className="font-semibold text-muted">· 274 reviews</span></span>
+              <span className="absolute bottom-14 right-4 z-10 rounded-2xl bg-navy/90 px-4 py-2 text-sm font-extrabold text-white shadow-lg ring-1 ring-cyanx/40">JEE · NEET · Boards</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/hero-physics-classroom.jpg" alt="Illustrative physics classroom with teacher explaining projectile motion and circuits" className="aspect-[16/10] w-full object-cover" loading="eager" />
+              <figcaption className="bg-white/5 px-5 py-3 text-xs font-semibold text-cyansoft">Concept-first classroom learning · Illustrative image</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <div className="overflow-hidden bg-amberx py-3" aria-hidden="true"><div className="ticker-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-extrabold uppercase tracking-widest text-navy">{Array(2).fill(["Physics IX–XII","JEE Main + Advanced","NEET","KVPY","IIT Foundation","CBSE · ISC · WB","Online Classes","Dum Dum · Barasat · Belghoria"]).flat().map((t,i)=>(<span key={i}>∑ {t}</span>))}</div></div>
+      {/* HIGHLIGHTS */}
+      <section aria-label="Highlights" className="border-b border-slate-200 bg-white">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-10 sm:px-6 lg:grid-cols-6">
+          {[
+            ["∑", "Foundation to Advanced"],
+            ["✎", "Board Preparation"],
+            ["⚛", "JEE Preparation"],
+            ["✚", "NEET Preparation"],
+            ["◎", "Concept-Based Teaching"],
+            ["♡", "Personal Guidance"],
+          ].map(([icon, label]) => (
+            <div key={label} className="card-lift rounded-[1.75rem] bg-mist px-3 py-6 text-center ring-1 ring-slate-200/70">
+              <div className="text-2xl text-cyanx" aria-hidden="true">{icon}</div>
+              <p className="mt-1 text-sm font-bold text-ink">{label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ABOUT + TEACHER */}
+      <section id="about" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+        <div className="grid items-center gap-10 lg:grid-cols-2">
+          <figure className="overflow-hidden rounded-3xl shadow-xl shadow-navy/10">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/students-problem-solving.jpg" alt="Illustrative image of students solving physics numerical problems and asking doubts" className="h-full w-full object-cover" loading="lazy" />
+            <figcaption className="bg-white px-5 py-3 text-xs font-semibold text-muted">
+              Illustrative learning image. Real institute photographs are shown in the gallery below.
+            </figcaption>
+          </figure>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">About the Institute</p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl">
+              Physics is not about memorising formulas. It is about understanding how the world works.
+            </h2>
+            <p className="mt-5 leading-relaxed text-muted">
+              TD Physics Classes is a coaching centre for Physics for NEET, JEE and Boards, led by
+              Tanmoy Sir. Students from Class IX foundation to Class XII competitive preparation
+              learn through concepts first, then derivations, then disciplined problem-solving. With 10+ years of teaching and association with medical & engineering coaching of national reputation, Tanmoy Sir also covers KVPY and IIT Foundation, for CBSE, ISC and WB boards. Online classes are available.
+            </p>
+            <ul className="mt-6 space-y-3 font-semibold text-ink">
+              {["Concept-first teaching philosophy", "Structured batches for Boards, JEE & NEET", "Doubt-solving and personal academic guidance", "Revision and examination-focused practice"].map((t) => (
+                <li key={t} className="flex gap-3">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-cyanx/15 text-sm text-cyanx">✓</span>
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-16 grid overflow-hidden rounded-3xl bg-navy text-white shadow-xl lg:grid-cols-[1fr_1.4fr]">
+          <figure className="relative min-h-[320px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/classroom-celebration.jpg" alt="Tanmoy Sir with a student at a TD Physics Classes classroom celebration, from the institute Google profile" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
+          </figure>
+          <div className="p-8 sm:p-12">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-amberx">Meet Your Teacher</p>
+            <h3 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">Tanmoy Sir</h3>
+            <p className="mt-1 font-semibold text-cyansoft">Physics Educator — TD Physics Classes</p>
+            <p className="mt-5 leading-relaxed text-cyansoft">
+              Tanmoy Sir teaches Physics for Classes IX–XII with a simple promise: understand the
+              concept, and the formula takes care of itself. His classroom focuses on clarity,
+              numerical practice and exam temperament for Boards, JEE and NEET.
+            </p>
+            <dl className="mt-7 grid gap-4 text-sm sm:grid-cols-2">
+              {[
+                ["Experience", "10+ years teaching Physics"],
+                ["Associated with", "Medical & engineering coaching of national reputation"],
+                ["Expertise", "NEET · JEE Main + Advanced · KVPY · Boards IX–XII"],
+                ["Philosophy", "Understand first. Memorise never."],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-cyanx">{k}</dt>
+                  <dd className="mt-1 font-semibold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <a href="#enroll" className="mt-8 inline-flex min-h-[50px] items-center rounded-full bg-amberx px-7 font-display font-extrabold text-navy transition hover:brightness-110">
+              Learn with Tanmoy Sir
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* COURSES */}
+      <section id="courses" className="bg-white py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">Courses & Programmes</p>
+          <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">
+            One subject. Every goal.
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-muted">
+            Eight focused Physics tracks — Foundation, Class XI–XII, JEE, NEET and Board preparation.
+            Fees and batch timings are shared on enquiry.
+          </p>
+          <div className="mt-9 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Course filters">
+            {filters.map((f) => (
+              <button
+                key={f}
+                role="tab"
+                aria-selected={filter === f}
+                onClick={() => setFilter(f)}
+                className={`min-h-[44px] rounded-full px-5 text-sm font-bold transition ${
+                  filter === f ? "bg-navy text-white" : "bg-mist text-ink ring-1 ring-slate-200 hover:ring-cyanx"
+                }`}
+              >
+                {f}
+              </button>
+            ))}
+          </div>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+            {visibleCourses.map((c) => (
+              <article key={c.id} className="fade-up flex flex-col rounded-3xl bg-mist p-6 ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-navy/10">
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full px-3 py-1 text-xs font-extrabold text-navy" style={{ background: c.accent }}>
+                    {c.category}
+                  </span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted">{c.klass}</span>
+                </div>
+                <h3 className="mt-4 font-display text-xl font-extrabold leading-snug text-navy">{c.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{c.description}</p>
+                <ul className="mt-4 space-y-1.5 text-sm font-semibold text-ink">
+                  {c.outcomes.map((o) => (
+                    <li key={o}>✓ {o}</li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-xs font-semibold text-muted">Duration · Batch timing · Fee — shared on enquiry</p>
+                <div className="mt-5 flex gap-2">
+                  <button onClick={() => setSelected(c)} className="min-h-[46px] flex-1 rounded-full font-display text-sm font-extrabold text-navy ring-2 ring-navy transition hover:bg-navy hover:text-white">
+                    View Details
+                  </button>
+                  <button
+                    onClick={() => {
+                      setEnrollCourse(c);
+                      document.getElementById("enroll")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="min-h-[46px] flex-1 rounded-full bg-amberx font-display text-sm font-extrabold text-navy transition hover:brightness-110"
+                  >
+                    Enrol Now
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+          {visibleCourses.length === 0 && <p className="mt-10 text-center font-semibold text-muted">No courses in this category yet.</p>}
+        </div>
+      </section>
+
+      {/* METHODOLOGY + WHY */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+        <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">Teaching Methodology</p>
+        <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">How Physics is taught here</h2>
+        <ol className="mt-12 grid gap-6 md:grid-cols-4">
+          {[
+            ["01", "Understand the Concept", "Real-world intuition before any formula."],
+            ["02", "Formula & Derivation", "Derive it once, remember it forever."],
+            ["03", "Solve Problems", "Graded numericals and MCQ practice."],
+            ["04", "Revise & Evaluate", "Tests, error logs and revision cycles."],
+          ].map(([n, t, d]) => (
+            <li key={n} className="relative rounded-3xl bg-navy p-7 text-white">
+              <span className="font-display text-5xl font-extrabold text-cyanx/30">{n}</span>
+              <h3 className="mt-3 font-display text-lg font-extrabold">{t}</h3>
+              <p className="mt-2 text-sm text-cyansoft">{d}</p>
+            </li>
+          ))}
+        </ol>
+
+        <h3 className="mt-20 text-center font-display text-3xl font-extrabold text-navy">Why choose TD Physics?</h3>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["◎", "Concept-Oriented Teaching", "Understanding over rote learning, always."],
+            ["▦", "Structured Learning", "Chapter-wise plan for Boards, JEE & NEET."],
+            ["✎", "Numerical Problem-Solving", "Daily practice builds speed and accuracy."],
+            ["♡", "Personal Guidance", "Attention to every student's weak chapters."],
+            ["?", "Doubt-Solving Support", "No doubt leaves the classroom unanswered."],
+            ["↻", "Exam-Focused Revision", "PYQs, mock tests and revision sprints."],
+            ["★", "4.9★ Student Trust", "274 Google reviews from students & parents."],
+            ["∑", "Physics-Only Focus", "One subject, taught deeply by Tanmoy Sir."],
+          ].map(([icon, t, d]) => (
+            <div key={t} className="card-lift rounded-[1.75rem] bg-white p-7 ring-1 ring-slate-200">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-cyanx/15 text-xl font-extrabold text-cyanx" aria-hidden="true">{icon}</div>
+              <h4 className="mt-4 font-display font-extrabold text-navy">{t}</h4>
+              <p className="mt-1.5 text-sm text-muted">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* RESULTS */}
+      <section id="results" className="bg-navy py-16 text-white lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-amberx">Results & Success Stories</p>
+          <h2 className="mt-3 text-center font-display text-3xl font-extrabold sm:text-4xl">Student achievements</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-cyansoft">
+            Demonstration layout — real student results, photos and testimonials will be published
+            here by the institute with student and parent consent. No ranks or scores are claimed on this demo.
+          </p>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {["Board Results", "JEE Achievements", "NEET Achievements"].map((cat) => (
+              <article key={cat} className="rounded-3xl bg-white/5 p-7 ring-1 ring-white/10">
+                <span className="rounded-full bg-amberx px-3 py-1 text-xs font-extrabold text-navy">DEMO</span>
+                <div className="mt-5 grid h-20 w-20 place-items-center rounded-full bg-cyanx/15 text-4xl" aria-hidden="true">🎓</div>
+                <h3 className="mt-5 font-display text-xl font-extrabold">{cat}</h3>
+                <p className="mt-2 text-sm text-cyansoft">Student name · Exam year · Achievement — to be added with consent.</p>
+                <p className="mt-4 text-sm italic text-cyansoft/80">“Testimonial placeholder — real student words will appear here.”</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* GALLERY */}
+      <section id="gallery" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+        <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">Photo Gallery</p>
+        <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">Inside the classroom</h2>
+        <div className="mt-8 flex flex-wrap justify-center gap-2">
+          {["All", "Classroom", "Students", "Lab", "Topics"].map((c) => (
+            <button
+              key={c}
+              onClick={() => setGalleryFilter(c)}
+              aria-pressed={galleryFilter === c}
+              className={`min-h-[42px] rounded-full px-5 text-sm font-bold transition ${galleryFilter === c ? "bg-navy text-white" : "bg-white ring-1 ring-slate-200 hover:ring-cyanx"}`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+        <div className="mt-10 columns-1 gap-5 sm:columns-2 lg:columns-3">
+          {visibleGallery.map((g) => {
+            const idx = gallery.indexOf(g);
+            return (
+              <button key={g.src} onClick={() => setLightbox(idx)} className="card-lift group relative mb-5 block w-full overflow-hidden rounded-[1.75rem] text-left shadow-md ring-1 ring-slate-200/60">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={g.src} alt={g.label} loading="lazy" className="w-full object-cover transition duration-500 group-hover:scale-105" />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/95 via-navy/70 to-transparent px-5 pb-4 pt-12 text-sm font-bold text-white">
+                  {g.label} <span className="font-semibold text-cyansoft">· {g.category}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-center text-sm text-muted">
+          Real institute photos are labelled as such; other visuals are illustrative physics learning images and topic artwork, to be replaced with institute photographs when supplied.
+        </p>
+      </section>
+
+      {/* REVIEWS */}
+      <section id="reviews" className="bg-white py-20 lg:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.6fr]">
+            <div className="rounded-3xl bg-mist p-8 text-center ring-1 ring-slate-200">
+              <p className="font-display text-6xl font-extrabold text-navy">4.9</p>
+              <p className="mt-2 text-2xl text-amberx" aria-label="4.9 out of 5 stars">★★★★★</p>
+              <p className="mt-2 font-bold text-ink">274 Google reviews</p>
+              <p className="mt-3 text-sm text-muted">
+                TD PHYSICS CLASSES — Tanmoy Sir, Physics for NEET, JEE & Boards. Rating as shown on
+                Google; please verify on Google Maps before admission.
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">Google Reviews</p>
+              <h2 className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl">Trusted by students & parents</h2>
+              <div className="mt-8 grid gap-5 sm:grid-cols-2">
+                {[1, 2].map((i) => (
+                  <article key={i} className="rounded-3xl bg-mist p-6 ring-1 ring-slate-200">
+                    <p className="text-amberx" aria-hidden="true">★★★★★</p>
+                    <p className="mt-3 text-sm leading-relaxed text-muted">
+                      Verified Google review will be displayed here. Individual reviews are not
+                      reproduced on this demo to avoid misquoting students.
+                    </p>
+                    <p className="mt-4 text-sm font-bold text-ink">Google reviewer · Date on Google</p>
+                  </article>
+                ))}
+              </div>
+              <p className="mt-6 text-sm font-semibold text-muted">
+                Search “TD Physics Classes Tanmoy Sir” on Google Maps to read all 274 reviews.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:py-24">
+        <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">FAQ</p>
+        <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">Questions, answered</h2>
+        <label className="mt-9 block">
+          <span className="sr-only">Search FAQs</span>
+          <input
+            value={faqQuery}
+            onChange={(e) => setFaqQuery(e.target.value)}
+            placeholder="Search questions — JEE, NEET, fees, timings…"
+            className="min-h-[52px] w-full rounded-full bg-white px-6 font-semibold ring-1 ring-slate-300 outline-none focus:ring-2 focus:ring-cyanx"
+          />
+        </label>
+        <div className="mt-6 space-y-3">
+          {visibleFaqs.map((f, i) => (
+            <div key={f.q} className="overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200">
+              <button
+                className="flex min-h-[56px] w-full items-center justify-between gap-4 px-6 py-4 text-left font-display font-extrabold text-navy"
+                aria-expanded={openFaq === i}
+                onClick={() => setOpenFaq(openFaq === i ? null : i)}
+              >
+                {f.q}
+                <span aria-hidden="true">{openFaq === i ? "−" : "+"}</span>
+              </button>
+              {openFaq === i && <p className="px-6 pb-6 leading-relaxed text-muted">{f.a}</p>}
+            </div>
+          ))}
+          {visibleFaqs.length === 0 && <p className="text-center font-semibold text-muted">No matching question. Please enquire directly.</p>}
+        </div>
+      </section>
+
+      {/* ENROLL */}
+      <section id="enroll" className="bg-navy py-16 text-white lg:py-24">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
+          <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-amberx">Admission Enquiry</p>
+          <h2 className="mt-3 text-center font-display text-3xl font-extrabold sm:text-4xl">Start your Physics journey</h2>
+          <p className="mx-auto mt-4 max-w-xl text-center text-cyansoft">
+            Five quick steps. This demo form prepares your enquiry on this device only — nothing is
+            sent or stored online.
+          </p>
+          <div className="mt-10">
+            <EnrollForm preselected={enrollCourse} />
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT */}
+      <section id="contact" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+        <div className="grid gap-10 lg:grid-cols-2">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">Contact & Location</p>
+            <h2 className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl">Visit TD Physics Classes</h2>
+            <dl className="mt-8 space-y-5">
+              {[
+                ["Institute", "TD PHYSICS CLASSES — Tanmoy Sir, Physics for NEET, JEE & Boards"],
+                ["Address", "136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Dum Dum, Kolkata 700028"],
+                ["Phone / WhatsApp", "+91 76868 23387"],
+                ["Other centres", "Barasat Pioneer Park · Barasat Champadali More · Belghoria"],
+                ["Online classes", "Available — enquire on WhatsApp"],
+                ["Hours", "Mon 3:00–9:00 PM · Tue 3:30–9:30 PM · Wed 11:00 AM–9:30 PM · Thu 5:00–9:00 PM · Fri 5:00–8:30 PM · Sat 4:30–9:30 PM · Sun 4:00–9:30 PM"],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+                  <dt className="text-xs font-bold uppercase tracking-wider text-cyanx">{k}</dt>
+                  <dd className="mt-1 font-semibold text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div className="grid min-h-[420px] place-items-center rounded-3xl bg-navy2 p-8 text-center text-white">
+            <div>
+              <div className="text-6xl" aria-hidden="true">◎</div>
+              <h3 className="mt-4 font-display text-2xl font-extrabold">Find Us in Dum Dum</h3>
+              <p className="mx-auto mt-2 max-w-sm text-cyansoft">
+                136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Dum Dum, Kolkata 700028.
+                Also at Barasat Pioneer Park, Barasat Champadali More and Belghoria.
+              </p>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=TD+Physics+Classes+Tanmoy+Sir+J+N+Tewari+Rd+Dum+Dum+Kolkata+700028"
+                target="_blank" rel="noreferrer"
+                className="mt-6 inline-flex min-h-[50px] items-center rounded-full bg-cyanx px-7 font-display font-extrabold text-navy"
+              >
+                Open in Google Maps
+              </a>
+              <a href="#enroll" className="mt-6 inline-flex min-h-[50px] items-center rounded-full bg-amberx px-7 font-display font-extrabold text-navy">
+                Enquire Now
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="bg-navy pb-28 pt-14 text-white sm:pb-14">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 md:grid-cols-4">
+          <div>
+            <Logo />
+            <p className="mt-4 text-sm leading-relaxed text-cyansoft">
+              Understand Physics. Master Your Future. Physics coaching for Classes IX–XII, JEE, NEET
+              and Boards with Tanmoy Sir.
+            </p>
+          </div>
+          <nav aria-label="Quick links">
+            <h3 className="font-display font-extrabold">Quick Links</h3>
+            <ul className="mt-4 space-y-2.5 text-sm font-semibold text-cyansoft">
+              {NAV.map(([label, href]) => (
+                <li key={href}><a href={href} className="hover:text-white">{label}</a></li>
+              ))}
+            </ul>
+          </nav>
+          <div>
+            <h3 className="font-display font-extrabold">Courses</h3>
+            <ul className="mt-4 space-y-2.5 text-sm font-semibold text-cyansoft">
+              {courses.slice(0, 6).map((c) => (
+                <li key={c.id}><a href="#courses" className="hover:text-white">{c.title}</a></li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="font-display font-extrabold">Contact</h3>
+            <ul className="mt-4 space-y-2.5 text-sm font-semibold text-cyansoft">
+              <li>136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Dum Dum, Kolkata 700028</li>
+              <li><a href="tel:+917686823387" className="hover:text-white">+91 76868 23387</a></li>
+              <li>Barasat Pioneer Park · Champadali More · Belghoria</li>
+              <li>Online classes available</li>
+              <li>★ 4.9 · 274 Google reviews</li>
+            </ul>
+            <button onClick={() => setWhatsappOpen(true)} className="mt-5 min-h-[46px] rounded-full bg-[#25D366] px-6 font-display text-sm font-extrabold text-navy">
+              WhatsApp Enquiry
+            </button>
+          </div>
+        </div>
+        <div className="mx-auto mt-12 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 pt-6 text-xs font-semibold text-cyansoft/80 sm:px-6">
+          <p>© {new Date().getFullYear()} TD Physics Classes. Physics for NEET, JEE & Boards.</p>
+          <p>Privacy Policy · Terms — placeholders</p>
+        </div>
+      </footer>
+
+      {/* Mobile sticky CTA + WhatsApp */}
+      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 bg-navy/95 p-3 backdrop-blur sm:hidden">
+        <a href="#enroll" className="grid min-h-[50px] place-items-center rounded-full bg-amberx font-display font-extrabold text-navy">Enquire Now</a>
+        <button onClick={() => setWhatsappOpen(true)} className="min-h-[50px] rounded-full bg-[#25D366] font-display font-extrabold text-navy">WhatsApp</button>
+      </div>
+      <button
+        onClick={() => setWhatsappOpen(true)}
+        aria-label="Open WhatsApp enquiry"
+        className="fixed bottom-24 right-5 z-40 hidden h-16 w-16 place-items-center rounded-full bg-[#25D366] text-3xl shadow-xl shadow-navy/30 transition hover:scale-105 sm:bottom-6 sm:grid"
+      >
+        <span aria-hidden="true">✆</span>
+      </button>
+      <a
+        href="#home"
+        aria-label="Back to top"
+        className="fixed bottom-24 left-5 z-40 hidden h-12 w-12 place-items-center rounded-full bg-navy font-extrabold text-white shadow-lg sm:bottom-6 sm:grid"
+      >
+        ↑
+      </a>
+
+      {/* COURSE DETAIL MODAL */}
+      {selected && (
+        <Modal onClose={() => setSelected(null)} label={selected.title}>
+          <span className="rounded-full px-3 py-1 text-xs font-extrabold text-navy" style={{ background: selected.accent }}>
+            {selected.category} · {selected.klass}
+          </span>
+          <h3 className="mt-4 font-display text-3xl font-extrabold text-navy">{selected.title}</h3>
+          <p className="mt-3 leading-relaxed text-muted">{selected.description}</p>
+          <h4 className="mt-6 font-display font-extrabold text-navy">Chapter-wise syllabus (sample)</h4>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {selected.syllabus.map((s, i) => (
+              <li key={s} className="rounded-xl bg-mist px-4 py-3 text-sm font-semibold ring-1 ring-slate-200">
+                {i + 1}. {s}
+              </li>
+            ))}
+          </ul>
+          <h4 className="mt-6 font-display font-extrabold text-navy">Learning outcomes</h4>
+          <ul className="mt-2 space-y-1.5 font-semibold text-ink">
+            {selected.outcomes.map((o) => (
+              <li key={o}>✓ {o}</li>
+            ))}
+          </ul>
+          <div className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
+            {["Duration — on enquiry", "Batch timing — on enquiry", "Fee — on enquiry"].map((t) => (
+              <p key={t} className="rounded-xl bg-amberx/15 px-4 py-3 font-bold text-ink ring-1 ring-amberx/40">{t}</p>
+            ))}
+          </div>
+          <button
+            onClick={() => {
+              setEnrollCourse(selected);
+              setSelected(null);
+              document.getElementById("enroll")?.scrollIntoView({ behavior: "smooth" });
+            }}
+            className="mt-7 min-h-[52px] w-full rounded-full bg-amberx font-display font-extrabold text-navy"
+          >
+            Enrol in {selected.title}
+          </button>
+        </Modal>
+      )}
+
+      {/* LIGHTBOX */}
+      {lightbox !== null && (
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-navy/95 p-4" role="dialog" aria-modal="true" aria-label={gallery[lightbox].label}>
+          <button onClick={() => setLightbox(null)} aria-label="Close" className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-xl text-white">✕</button>
+          <figure className="max-h-[85vh] max-w-3xl">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={gallery[lightbox].src} alt={gallery[lightbox].label} className="max-h-[75vh] w-auto rounded-3xl object-contain" />
+            <figcaption className="mt-4 text-center font-bold text-white">{gallery[lightbox].label}</figcaption>
+          </figure>
+          <div className="absolute bottom-6 flex gap-3">
+            <button onClick={() => setLightbox((lightbox - 1 + gallery.length) % gallery.length)} className="min-h-[46px] rounded-full bg-white px-6 font-display font-extrabold text-navy">← Prev</button>
+            <button onClick={() => setLightbox((lightbox + 1) % gallery.length)} className="min-h-[46px] rounded-full bg-amberx px-6 font-display font-extrabold text-navy">Next →</button>
+          </div>
+        </div>
+      )}
+
+      {/* WHATSAPP DEMO PANEL */}
+      {whatsappOpen && (
+        <Modal onClose={() => setWhatsappOpen(false)} label="WhatsApp enquiry">
+          <h3 className="font-display text-2xl font-extrabold text-navy">WhatsApp Enquiry</h3>
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            Chat directly with TD Physics Classes on WhatsApp at +91 76868 23387. Your message is
+            ready below.
+          </p>
+          <p className="mt-4 rounded-2xl bg-mist p-5 font-semibold leading-relaxed text-ink ring-1 ring-slate-200">{whatsappMessage}</p>
+          <div className="mt-5 flex gap-3">
+            <a
+              href={`https://wa.me/917686823387?text=${encodeURIComponent(whatsappMessage)}`}
+              target="_blank" rel="noreferrer"
+              className="grid min-h-[50px] flex-1 place-items-center rounded-full bg-[#25D366] font-display font-extrabold text-navy"
+            >
+              Open WhatsApp
+            </a>
+            <button
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(whatsappMessage);
+                  setCopied(true);
+                } catch {}
+              }}
+              className="min-h-[50px] flex-1 rounded-full font-display font-extrabold text-navy ring-2 ring-[#25D366]"
+            >
+              {copied ? "Copied ✓" : "Copy Message"}
+            </button>
+            <a href="#enroll" onClick={() => setWhatsappOpen(false)} className="grid min-h-[50px] flex-1 place-items-center rounded-full font-display font-extrabold text-navy ring-2 ring-navy">
+              Enquiry Form
+            </a>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function Modal({ children, onClose, label }: { children: React.ReactNode; onClose: () => void; label: string }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-[70] overflow-y-auto bg-navy/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
+      <div className="fade-up relative mx-auto my-8 w-full max-w-2xl rounded-3xl bg-white p-7 shadow-2xl sm:p-9" onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} aria-label="Close" className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-mist font-extrabold text-navy ring-1 ring-slate-200">
+          ✕
+        </button>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function EnrollForm({ preselected }: { preselected: Course | null }) {
+  const [step, setStep] = useState(0);
+  const [courseId, setCourseId] = useState(preselected?.id ?? courses[0].id);
+  const [form, setForm] = useState({
+    student: "",
+    guardian: "",
+    phone: "",
+    email: "",
+    klass: "Class XI",
+    school: "",
+    target: "JEE",
+    batch: "Evening (to confirm)",
+    contact: "WhatsApp",
+  });
+  const [error, setError] = useState("");
+  const [reference, setReference] = useState("");
+
+  useEffect(() => {
+    if (preselected) setCourseId(preselected.id);
+  }, [preselected]);
+
+  const course = courses.find((c) => c.id === courseId) ?? courses[0];
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+    setForm({ ...form, [k]: e.target.value });
+
+  const next = () => {
+    if (step === 1) {
+      if (!form.student.trim()) return setError("Please enter the student's full name.");
+      if (!/^[6-9]\d{9}$/.test(form.phone.replace(/\s/g, "")))
+        return setError("Please enter a valid 10-digit Indian mobile number.");
+      if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) return setError("Please enter a valid email address.");
+    }
+    setError("");
+    if (step === 3) {
+      setReference(`TD-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`);
+    }
+    setStep(Math.min(step + 1, 4));
+  };
+
+  const inputCls =
+    "min-h-[52px] w-full rounded-2xl bg-white px-4 font-semibold text-ink ring-1 ring-slate-300 outline-none focus:ring-2 focus:ring-cyanx";
+  const labelCls = "mb-1.5 block text-sm font-bold text-navy";
+
+  if (step === 4) {
+    return (
+      <div className="fade-up rounded-3xl bg-white p-8 text-center text-ink sm:p-12">
+        <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-cyanx/15 text-4xl" aria-hidden="true">✓</div>
+        <h3 className="mt-5 font-display text-3xl font-extrabold text-navy">Your enquiry has been received!</h3>
+        <p className="mt-3 text-muted">
+          Demo confirmation for <strong className="text-ink">{form.student}</strong> — {course.title}.
+        </p>
+        <p className="mt-4 inline-block rounded-full bg-mist px-5 py-2 font-display font-extrabold text-navy ring-1 ring-slate-200">
+          Reference: {reference}
+        </p>
+        <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-muted">
+          Next step: Tanmoy Sir&apos;s team will share batch timing and fee details on your preferred
+          contact method. In this demo, no data was sent or stored online.
+        </p>
+        <button
+          onClick={() => {
+            setStep(0);
+            setReference("");
+          }}
+          className="mt-7 min-h-[50px] rounded-full bg-navy px-7 font-display font-extrabold text-white"
+        >
+          New Enquiry
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-3xl bg-white p-6 text-ink shadow-2xl sm:p-9">
+      <ol className="flex items-center gap-1.5" aria-label={`Step ${step + 1} of 5`}>
+        {["Course", "Student", "Preferences", "Review", "Done"].map((label, i) => (
+          <li key={label} className="flex-1">
+            <span className={`block h-2 rounded-full ${i <= step ? "bg-amberx" : "bg-slate-200"}`} />
+            <span className={`mt-1.5 hidden text-[11px] font-bold uppercase tracking-wide sm:block ${i === step ? "text-navy" : "text-muted"}`}>
+              {label}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      {step === 0 && (
+        <fieldset className="mt-7">
+          <legend className="font-display text-xl font-extrabold text-navy">1. Choose a course</legend>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {courses.map((c) => (
+              <label
+                key={c.id}
+                className={`cursor-pointer rounded-2xl p-4 ring-2 transition ${courseId === c.id ? "bg-navy text-white ring-navy" : "bg-mist ring-transparent hover:ring-cyanx"}`}
+              >
+                <input type="radio" name="course" value={c.id} checked={courseId === c.id} onChange={() => setCourseId(c.id)} className="sr-only" />
+                <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: c.accent }}>{c.category}</span>
+                <span className="mt-1 block font-display font-extrabold">{c.title}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      {step === 1 && (
+        <div className="mt-7">
+          <h3 className="font-display text-xl font-extrabold text-navy">2. Student details</h3>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div><label className={labelCls} htmlFor="student">Student full name *</label><input id="student" className={inputCls} value={form.student} onChange={set("student")} autoComplete="name" /></div>
+            <div><label className={labelCls} htmlFor="guardian">Parent / guardian name</label><input id="guardian" className={inputCls} value={form.guardian} onChange={set("guardian")} /></div>
+            <div><label className={labelCls} htmlFor="phone">Mobile number *</label><input id="phone" className={inputCls} value={form.phone} onChange={set("phone")} inputMode="tel" placeholder="10-digit mobile" /></div>
+            <div><label className={labelCls} htmlFor="email">Email</label><input id="email" className={inputCls} value={form.email} onChange={set("email")} type="email" /></div>
+            <div>
+              <label className={labelCls} htmlFor="klass">Current class</label>
+              <select id="klass" className={inputCls} value={form.klass} onChange={set("klass")}>
+                {["Class IX", "Class X", "Class XI", "Class XII", "Dropper"].map((k) => <option key={k}>{k}</option>)}
+              </select>
+            </div>
+            <div><label className={labelCls} htmlFor="school">School name (optional)</label><input id="school" className={inputCls} value={form.school} onChange={set("school")} /></div>
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="mt-7">
+          <h3 className="font-display text-xl font-extrabold text-navy">3. Course preferences</h3>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelCls} htmlFor="target">Target examination</label>
+              <select id="target" className={inputCls} value={form.target} onChange={set("target")}>
+                {["JEE", "NEET", "Board", "Foundation"].map((k) => <option key={k}>{k}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className={labelCls} htmlFor="batch">Preferred batch</label>
+              <select id="batch" className={inputCls} value={form.batch} onChange={set("batch")}>
+                {["Morning (to confirm)", "Evening (to confirm)", "Weekend (to confirm)", "Any"].map((k) => <option key={k}>{k}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className={labelCls} htmlFor="contactMethod">Preferred contact method</label>
+              <select id="contactMethod" className={inputCls} value={form.contact} onChange={set("contact")}>
+                {["WhatsApp", "Phone call", "Email"].map((k) => <option key={k}>{k}</option>)}
+              </select>
+            </div>
+            <div className="rounded-2xl bg-mist p-4 ring-1 ring-slate-200">
+              <p className="text-xs font-bold uppercase tracking-wider text-muted">Selected course</p>
+              <p className="mt-1 font-display font-extrabold text-navy">{course.title}</p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="mt-7">
+          <h3 className="font-display text-xl font-extrabold text-navy">4. Review your enquiry</h3>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+            {[
+              ["Course", course.title],
+              ["Student", form.student || "—"],
+              ["Guardian", form.guardian || "—"],
+              ["Mobile", form.phone || "—"],
+              ["Email", form.email || "—"],
+              ["Class", form.klass],
+              ["Target", form.target],
+              ["Batch preference", form.batch],
+              ["Contact via", form.contact],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-2xl bg-mist px-4 py-3 ring-1 ring-slate-200">
+                <dt className="text-xs font-bold uppercase tracking-wider text-muted">{k}</dt>
+                <dd className="mt-0.5 font-bold text-ink">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="mt-5 rounded-2xl bg-red-50 px-4 py-3 font-semibold text-red-700 ring-1 ring-red-200">
+          {error}
+        </p>
+      )}
+
+      <div className="mt-7 flex gap-3">
+        {step > 0 && (
+          <button onClick={() => setStep(step - 1)} className="min-h-[52px] rounded-full px-6 font-display font-extrabold text-navy ring-2 ring-navy">
+            ← Back
+          </button>
+        )}
+        <button onClick={next} className="min-h-[52px] flex-1 rounded-full bg-amberx font-display font-extrabold text-navy transition hover:brightness-110">
+          {step === 3 ? "Submit Enquiry" : "Continue →"}
+        </button>
+      </div>
+    </div>
+  );
+}

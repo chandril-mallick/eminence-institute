@@ -1,0 +1,63 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  @apply bg-mist text-ink font-sans antialiased;
+}
+::selection {
+  background: #19c5d2;
+  color: #0b1730;
+}
+
+@keyframes floaty {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+.floaty {
+  animation: floaty 5s ease-in-out infinite;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-up {
+  animation: fadeUp 0.6s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .floaty,
+  .fade-up {
+    animation: none;
+  }
+}
+
+/* Pinterest/Dribbble-inspired premium polish */
+h1,h2,h3{letter-spacing:-.02em}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;border-radius:999px;padding:.45rem 1rem;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+.card-lift{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
+.card-lift:hover{transform:translateY(-6px);box-shadow:0 24px 48px -18px rgba(11,23,48,.28)}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-track{animation:ticker 28s linear infinite}
+.glow-orb{position:absolute;border-radius:9999px;filter:blur(70px);opacity:.5;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ticker-track{animation:none}.card-lift{transition:none}}

@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "TD Physics Classes | Physics Coaching for JEE, NEET & Boards",
+  description:
+    "Learn Physics with Tanmoy Sir at TD Physics Classes. Explore foundation courses, Class XI–XII Physics, JEE and NEET preparation. Rated 4.9 on Google (274 reviews).",
+  openGraph: {
+    title: "TD Physics Classes — Understand Physics. Master Your Future.",
+    description:
+      "Physics coaching for Classes IX–XII, JEE, NEET and Boards with Tanmoy Sir. Learn. Explore. Excel.",
+    type: "website",
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
