@@ -176,7 +176,7 @@ export default function Checkout() {
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/" aria-label="The Eminence Institute home" className="inline-flex shrink-0 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img decoding="async" src="/eminence-logo-horizontal.png?v=20261215-2" alt="The Eminence Institute" width={2676} height={640} loading="eager" className="brand-logo h-10 w-auto sm:h-11" />
+            <img decoding="async" src="/eminence-logo-horizontal.png?v=20261215-4" alt="The Eminence Institute" width={2676} height={640} loading="eager" className="brand-logo h-11 w-auto max-w-[62vw] sm:h-14" />
           </Link>
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-extrabold text-white ring-1 ring-white/15 sm:inline-flex">
@@ -526,7 +526,7 @@ export default function Checkout() {
       <footer className="bg-navy pb-[max(2rem,env(safe-area-inset-bottom))] pt-10 text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img decoding="async" src="/eminence-logo-horizontal.png?v=20261215-2" alt="The Eminence Institute" width={2676} height={640} loading="eager" className="brand-logo h-10 w-auto" />
+          <img decoding="async" src="/eminence-logo-horizontal.png?v=20261215-4" alt="The Eminence Institute" width={2676} height={640} loading="eager" className="brand-logo h-12 w-auto max-w-[76vw]" />
           <p className="text-xs font-semibold text-cyansoft">
             The Eminence Institute · Kumarpara, Kolkata 700028 · <a href="tel:+918240215962" className="text-white underline decoration-amberx decoration-2 underline-offset-4">+91 82402 15962</a>
             {" · "}<Link href="/privacy" className="underline-offset-4 hover:underline">Privacy Policy</Link>{" · "}<Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>

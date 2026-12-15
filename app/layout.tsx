@@ -7,13 +7,13 @@ export const metadata: Metadata = {
   title: "The Eminence Institute | Physics, Chemistry & Science Classes VII–XII",
   description:
     "Learn Physics, Chemistry and science with Abir Sengupta (Abir Sir) at The Eminence Institute, Kumarpara. Classes VII–XII, ICSE, ISC, CBSE, JEE Main and NEET. Rated 4.8 on Google (63 reviews).",
-  icons: { icon: "/eminence-icon.png?v=20261215-3", apple: "/eminence-icon.png?v=20261215-3" },
+  icons: { icon: "/eminence-icon.png?v=20261215-4", apple: "/eminence-icon.png?v=20261215-4" },
   openGraph: {
     title: "The Eminence Institute — Understand Physics. Master Your Future.",
     description:
       "Physics, Chemistry and science for Classes VII–XII, JEE Main, NEET and boards with Abir Sir. Learn. Explore. Excel.",
     type: "website",
-    images: ["/eminence-logo.png?v=20261215-2"],
+    images: ["/eminence-logo.png?v=20261215-4"],
   },
 };
 
@@ -29,8 +29,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <head>
         <link rel="preload" as="image" href="/images/hero-physics-classroom.jpg?v=20261215-2" fetchPriority="high" />
-        <link rel="preload" as="image" href="/eminence-logo-horizontal.png?v=20261215-2" fetchPriority="high" />
-        <link rel="preload" as="image" href="/eminence-logo.png?v=20261215-2" />
+        <link rel="preload" as="image" href="/eminence-logo-horizontal.png?v=20261215-4" fetchPriority="high" />
+        <link rel="preload" as="image" href="/eminence-logo.png?v=20261215-4" />
       </head>
       <body><ImageReload />{children}</body>
     </html>

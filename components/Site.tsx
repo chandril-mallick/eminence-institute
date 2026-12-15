@@ -32,11 +32,11 @@ function Logo({ variant = "horizontal" }: { variant?: "horizontal" | "stacked" }
     <a href="#home" className="inline-flex shrink-0 items-center" aria-label="The Eminence Institute home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={variant === "stacked" ? "/eminence-logo.png?v=20261215-2" : "/eminence-logo-horizontal.png?v=20261215-2"}
+        src={variant === "stacked" ? "/eminence-logo.png?v=20261215-4" : "/eminence-logo-horizontal.png?v=20261215-4"}
         alt="The Eminence Institute"
         width={variant === "stacked" ? 1080 : 2676}
         height={variant === "stacked" ? 983 : 640}
-        loading="eager" className={`brand-logo w-auto ${variant === "stacked" ? "h-32" : "h-11"}`}
+        loading="eager" className={`brand-logo w-auto ${variant === "stacked" ? "h-32" : "h-14 max-w-[260px]"}`}
       />
     </a>
   );
@@ -49,11 +49,11 @@ function MobileFloatingLogo({ visible }: { visible: boolean }) {
       aria-label="The Eminence Institute home"
       aria-hidden={!visible}
       tabIndex={visible ? undefined : -1}
-      className={`fixed left-1/2 top-[max(0.5rem,env(safe-area-inset-top))] z-50 -translate-x-1/2 transition-opacity duration-300 lg:hidden ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      className={`fixed left-1/2 top-[max(0.5rem,env(safe-area-inset-top))] z-50 -translate-x-1/2 rounded-full bg-navy/90 px-4 py-2 shadow-lg shadow-navy/30 ring-1 ring-white/15 backdrop-blur transition-opacity duration-300 lg:hidden ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
       {/* Transparent logo floating directly on the hero — no card behind it */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img decoding="async" src="/eminence-logo-horizontal.png?v=20261215-2" alt="The Eminence Institute" width={2676} height={640} className="brand-logo floating-logo h-10 w-auto" loading="eager" />
+      <img decoding="async" src="/eminence-logo-horizontal.png?v=20261215-4" alt="The Eminence Institute" width={2676} height={640} className="brand-logo floating-logo h-12 w-auto max-w-[76vw]" loading="eager" />
     </a>
   );
 }
@@ -167,7 +167,7 @@ function Onboarding({ onDone }: { onDone: (destination?: string) => void }) {
         <div key={step} className="fade-up w-full text-center">
           <div className="mx-auto mb-6 w-fit">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img decoding="async" src="/eminence-logo.png?v=20261215-2" alt="The Eminence Institute" width={1080} height={983} className="brand-logo floating-logo mx-auto h-44 w-auto sm:h-52" loading="eager" />
+            <img decoding="async" src="/eminence-logo.png?v=20261215-4" alt="The Eminence Institute" width={1080} height={983} className="brand-logo floating-logo mx-auto h-44 w-auto sm:h-52" loading="eager" />
           </div>
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-amberx">{s.kicker}</p>
           <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{s.title}</h1>
@@ -274,7 +274,7 @@ export default function Site() {
       <MobileFloatingLogo visible={logoVisible && !showOnboarding} />
 
       {/* Desktop NAV */}
-      <header className="sticky top-0 z-50 hidden bg-navy/95 shadow-lg shadow-navy/20 backdrop-blur lg:block">
+      <header className="sticky top-0 z-50 hidden bg-navy shadow-lg shadow-navy/20 lg:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-3">
           <Logo />
           <nav className="flex items-center gap-1" aria-label="Primary">
