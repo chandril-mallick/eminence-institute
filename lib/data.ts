@@ -187,12 +187,6 @@ export const gallery = [
   { src: "/images/classroom-moment.jpg", label: "Classroom moment", category: "Classroom" },
   { src: "/images/topic-mechanics.svg", label: "Mechanics", category: "Physics Concepts" },
   { src: "/images/topic-optics.svg", label: "Optics", category: "Physics Concepts" },
-  { src: "/images/topic-electricity.svg", label: "Electricity", category: "Physics Concepts" },
-  { src: "/images/topic-waves.svg", label: "Waves & Sound", category: "Physics Concepts" },
-  { src: "/images/topic-thermodynamics.svg", label: "Thermodynamics", category: "Physics Concepts" },
-  { src: "/images/topic-modern-physics.svg", label: "Modern Physics", category: "Physics Concepts" },
-  { src: "/images/topic-gravitation.svg", label: "Gravitation", category: "Physics Concepts" },
-  { src: "/images/topic-magnetism.svg", label: "Magnetism", category: "Physics Concepts" },
 ];
 
 export const googleReviews = [

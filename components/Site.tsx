@@ -58,6 +58,22 @@ function GoogleG({ className = "h-6 w-6" }: { className?: string }) {
   );
 }
 
+function ContactIcon({ kind }: { kind: string }) {
+  const paths: Record<string, React.ReactNode> = {
+    Institute: <><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" /></>,
+    Address: <><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z" /><circle cx="12" cy="10" r="2.6" /></>,
+    "Phone / WhatsApp": <path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />,
+    "Other centres": <><circle cx="6" cy="18" r="2.4" /><circle cx="18" cy="6" r="2.4" /><path d="M8 16.5 16 7.5" /></>,
+    "Online classes": <><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M10 9.5v5l4.5-2.5zM9 21h6" /></>,
+    Hours: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></>,
+  };
+  return (
+    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-navy text-amberx" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths[kind] ?? paths.Address}</svg>
+    </span>
+  );
+}
+
 function CarouselControls({ targetRef, label }: { targetRef: RefObject<HTMLDivElement | HTMLOListElement | null>; label: string }) {
   const scroll = (dir: 1 | -1) => targetRef.current?.scrollBy({ left: dir * Math.min(targetRef.current.clientWidth * 0.85, 380), behavior: "smooth" });
   return (
@@ -528,17 +544,29 @@ export default function Site() {
           <p className="mx-auto mt-4 max-w-2xl text-center text-cyansoft">
 Real student success, powered by concept clarity and consistent practice.
           </p>
-          <div className="mx-auto mt-10 grid max-w-4xl gap-4 text-left sm:grid-cols-2">
-            <article className="rounded-2xl bg-white p-6 text-ink">
-              <span className="rounded-full bg-tealx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white">From a Google review</span>
-              <h3 className="mt-4 font-display text-xl font-extrabold text-navy">Sustam Maity</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">In a Google review, Sustam Maity shared scoring 662 marks with AIR 17326 and joining Burdwan Medical College, thanking Tanmoy Sir for guidance in Physics.</p>
-              <a href="#reviews" className="mt-4 inline-flex min-h-[44px] items-center font-display text-sm font-extrabold text-cobalt underline decoration-amberx decoration-2 underline-offset-4">Read the review below</a>
-            </article>
-            <article className="rounded-2xl border border-white/15 bg-white/5 p-6">
-              <span className="rounded-full bg-amberx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-navy">Boards · JEE · NEET</span>
-              <h3 className="mt-4 font-display text-xl font-extrabold">Achievers across Boards, JEE & NEET</h3>
-              <p className="mt-2 text-sm leading-relaxed text-cyansoft">From strong Board scores to JEE and NEET selections, TD Physics students build the concepts, speed and confidence needed on exam day. Join the next batch and start your own success story.</p>
+          <div className="mt-10 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["/images/achievement-neet.jpg", "NEET · Medical Physics", "662 marks · AIR 17326", "Sustam Maity shared in a Google review that he joined Burdwan Medical College, thanking Tanmoy Sir for Physics guidance."],
+              ["/images/achievement-jee.jpg", "JEE · Engineering Physics", "Concepts that crack JEE", "Numerical speed, derivations and problem-solving practice built for JEE Main and Advanced Physics."],
+              ["/images/achievement-board.jpg", "Boards · Class IX–XII", "Board toppers in Physics", "CBSE, ISC and WB board preparation with diagrams, derivations and previous-year questions."],
+            ].map(([src, tag, title, text]) => (
+              <article key={src} className="card-lift overflow-hidden rounded-[1.75rem] bg-white text-ink shadow-lg">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={title} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                <div className="p-5">
+                  <span className="rounded-full bg-amberx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-navy">{tag}</span>
+                  <h3 className="mt-3 font-display text-lg font-extrabold leading-snug text-navy">{title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
+                </div>
+              </article>
+            ))}
+            <article className="flex flex-col justify-between rounded-[1.75rem] border border-white/15 bg-white/5 p-6">
+              <div>
+                <span className="rounded-full bg-tealx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white">From a Google review</span>
+                <h3 className="mt-4 font-display text-xl font-extrabold">Sustam Maity</h3>
+                <p className="mt-2 text-sm leading-relaxed text-cyansoft">“I scored 662 marks with AIR 17326 and got into Burdwan Medical College. Thank you, Sir, for guiding my Physics preparation.”</p>
+              </div>
+              <a href="#reviews" className="mt-5 inline-flex min-h-[44px] items-center font-display text-sm font-extrabold text-amberx underline decoration-amberx decoration-2 underline-offset-4">Read the review below</a>
             </article>
           </div>
         </div>
@@ -688,9 +716,12 @@ Real student success, powered by concept clarity and consistent practice.
                 ["Online classes", "Available — enquire on WhatsApp"],
                 ["Hours", "Mon 3:00–9:00 PM · Tue 3:30–9:30 PM · Wed 11:00 AM–9:30 PM · Thu 5:00–9:00 PM · Fri 5:00–8:30 PM · Sat 4:30–9:30 PM · Sun 4:00–9:30 PM"],
               ].map(([k, v]) => (
-                <div key={k} className="border-b border-border py-4">
+                <div key={k} className="flex gap-4 border-b border-border py-4">
+                  <ContactIcon kind={k} />
+                  <div className="min-w-0">
                   <dt className="text-xs font-bold uppercase tracking-wider text-cyanx">{k}</dt>
                   <dd className="mt-1 font-semibold text-ink">{k === "Phone / WhatsApp" ? (<><a className="underline decoration-amberx decoration-2 underline-offset-4" href="tel:+917686823387">{v}</a>{" · "}<a className="underline decoration-tealx decoration-2 underline-offset-4" href="https://wa.me/917686823387" target="_blank" rel="noreferrer">WhatsApp</a></>) : v}</dd>
+                  </div>
                 </div>
               ))}
             </dl>
