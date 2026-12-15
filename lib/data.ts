@@ -160,3 +160,36 @@ export const gallery = [
   { src: "/images/topic-gravitation.svg", label: "Gravitation", category: "Topics" },
   { src: "/images/topic-magnetism.svg", label: "Magnetism", category: "Topics" },
 ];
+
+export const googleReviews = [
+  {
+    name: "Ishaan Nandi",
+    when: "3 months ago",
+    text: "JEE Physics basics became clear here. Tanmoy Sir’s short notes and masterclass-style teaching made tough topics feel manageable.",
+  },
+  {
+    name: "Sumit Sarkar",
+    when: "9 months ago",
+    text: "Best Physics teaching experience. Concepts are explained clearly and learning feels easy.",
+  },
+  {
+    name: "Subham Das",
+    when: "9 months ago",
+    text: "A gem of a teacher. Sir supports students not only academically, but mentally and emotionally too.",
+  },
+  {
+    name: "Sustam Maity",
+    when: "2 years ago",
+    text: "I scored 662 marks with AIR 17326 and got into Burdwan Medical College. Thank you, Sir, for guiding my Physics preparation.",
+  },
+  {
+    name: "Neha Halder",
+    when: "3 years ago",
+    text: "My Physics grades improved a lot after joining. Sir’s notes are very effective for revision.",
+  },
+  {
+    name: "Sangita Roy",
+    when: "8 months ago",
+    text: "Excellent Physics coaching at the Madhyamgram batch for NEET, JEE and Boards.",
+  },
+] as const;
