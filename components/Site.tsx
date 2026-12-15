@@ -23,11 +23,24 @@ const NAV = [
   ["Contact", "#contact"],
 ] as const;
 
+function EminenceWordmark({ large = false }: { large?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-3 text-left" aria-label="The Eminence Institute">
+      <span className={`relative grid shrink-0 place-items-center rounded-2xl bg-cobalt font-display font-extrabold text-white ${large ? "h-16 w-16 text-4xl" : "h-12 w-12 text-3xl"}`} aria-hidden="true">
+        E<span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-amberx" />
+      </span>
+      <span className="leading-none">
+        <span className={`block font-display font-extrabold uppercase tracking-[0.08em] text-white ${large ? "text-2xl sm:text-3xl" : "text-lg"}`}>Eminence</span>
+        <span className={`mt-1 block font-bold uppercase tracking-[0.32em] text-amberx ${large ? "text-xs" : "text-[10px]"}`}>Institute</span>
+      </span>
+    </span>
+  );
+}
+
 function Logo() {
   return (
-    <a href="#home" className="inline-flex shrink-0 items-center logo-clearspace" aria-label="TD Physics Classes home">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/td-physics-dark-logo.svg" alt="TD Physics Classes" width={340} height={84} className="brand-logo h-12 w-auto" />
+    <a href="#home" className="inline-flex shrink-0 items-center logo-clearspace" aria-label="The Eminence Institute home">
+      <EminenceWordmark />
     </a>
   );
 }
@@ -36,13 +49,12 @@ function MobileFloatingLogo({ visible }: { visible: boolean }) {
   return (
     <a
       href="#home"
-      aria-label="TD Physics Classes home"
+      aria-label="The Eminence Institute home"
       aria-hidden={!visible}
       tabIndex={visible ? undefined : -1}
       className={`fixed left-1/2 top-[max(0.5rem,env(safe-area-inset-top))] z-50 -translate-x-1/2 logo-clearspace transition-opacity duration-300 lg:hidden ${visible ? "opacity-100" : "pointer-events-none opacity-0"}`}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/td-physics-dark-logo.svg" alt="TD Physics Classes" width={340} height={84} className="brand-logo floating-logo h-12 w-auto sm:h-14" />
+      <span className="floating-logo block rounded-3xl bg-navy/90 px-3 py-2 shadow-xl ring-1 ring-white/15 backdrop-blur"><EminenceWordmark /></span>
     </a>
   );
 }
@@ -63,7 +75,7 @@ function ContactIcon({ kind }: { kind: string }) {
     Institute: <><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6" /></>,
     Address: <><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z" /><circle cx="12" cy="10" r="2.6" /></>,
     "Phone / WhatsApp": <path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />,
-    "Other centres": <><circle cx="6" cy="18" r="2.4" /><circle cx="18" cy="6" r="2.4" /><path d="M8 16.5 16 7.5" /></>,
+    "Landmark": <><circle cx="6" cy="18" r="2.4" /><circle cx="18" cy="6" r="2.4" /><path d="M8 16.5 16 7.5" /></>,
     "Online classes": <><rect x="3" y="5" width="18" height="12" rx="2" /><path d="M10 9.5v5l4.5-2.5zM9 21h6" /></>,
     Hours: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></>,
   };
@@ -109,16 +121,16 @@ function CarouselControls({ targetRef, label }: { targetRef: RefObject<HTMLDivEl
 
 const onboardingScreens = [
   {
-    kicker: "Welcome to TD Physics Classes",
+    kicker: "Welcome to The Eminence Institute",
     title: "Physics is everywhere.",
-    text: "Discover the science behind everything around you — with Tanmoy Sir, in Dum Dum, Barasat, Belghoria and online.",
+    text: "Discover the science behind everything around you — with Abir Sir at Kumarpara, near Auxilium Convent School.",
     formula: "E = mc²",
-    chips: ["Classes IX–XII", "10+ years teaching", "★ 4.9 · 274 Google reviews"],
+    chips: ["Classes VII–XII", "5+ years teaching", "★ 4.8 · 63 Google reviews"],
   },
   {
     kicker: "Discover Your Learning Journey",
     title: "Build concepts. Develop confidence.",
-    text: "Structured Physics for Boards, JEE Main + Advanced, NEET, KVPY and IIT Foundation — concept first, formula second, numericals daily.",
+    text: "Physics-first learning with Chemistry and science support for ICSE, ISC, CBSE, JEE Main and NEET — concept first, formula second, practice daily.",
     formula: "F = ma",
     chips: ["Concept-first teaching", "Short notes & derivations", "Doubt-solving support"],
   },
@@ -127,7 +139,7 @@ const onboardingScreens = [
     title: "Your Physics journey starts here.",
     text: "Pick your course, send a quick admission enquiry, and complete a quick admission enquiry. No payment is taken online today.",
     formula: "KE = ½mv²",
-    chips: ["Explore 9 courses", "5-step admission enquiry", "Easy admission enquiry · ₹0 due today"],
+    chips: ["Explore 10 courses", "5-step admission enquiry", "Easy admission enquiry · ₹0 due today"],
   },
 ];
 
@@ -145,7 +157,7 @@ function Onboarding({ onDone }: { onDone: (destination?: string) => void }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [last, onDone]);
   return (
-    <div className="fixed inset-0 z-[80] overflow-y-auto bg-navy px-5 py-8 text-white" role="dialog" aria-modal="true" aria-label="Welcome to TD Physics Classes">
+    <div className="fixed inset-0 z-[80] overflow-y-auto bg-navy px-5 py-8 text-white" role="dialog" aria-modal="true" aria-label="Welcome to The Eminence Institute">
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
         {["V = IR", "p = mv", "∇ × E = −∂B/∂t", "F = G(m₁m₂)/r²"].map((f, i) => (
           <span key={f} className="floaty absolute font-mono text-lg font-bold text-tealx/40" style={{ left: `${8 + i * 24}%`, top: `${12 + (i % 2) * 68}%`, animationDelay: `${i * 0.7}s` }}>{f}</span>
@@ -155,8 +167,7 @@ function Onboarding({ onDone }: { onDone: (destination?: string) => void }) {
       <div className="relative mx-auto grid min-h-full w-full max-w-xl place-items-center">
         <div key={step} className="fade-up w-full text-center">
           <div className="mx-auto mb-6 w-fit logo-clearspace">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/td-physics-dark-logo.svg" alt="TD Physics Classes" width={340} height={84} className="brand-logo h-16 w-auto sm:h-20" />
+            <EminenceWordmark large />
           </div>
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-amberx">{s.kicker}</p>
           <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{s.title}</h1>
@@ -226,7 +237,7 @@ export default function Site() {
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem("td-physics-onboarded")) setShowOnboarding(true);
+      if (!localStorage.getItem("eminence-institute-onboarded")) setShowOnboarding(true);
     } catch {
       setShowOnboarding(true);
     }
@@ -234,7 +245,7 @@ export default function Site() {
 
   const finishOnboarding = (destination?: string) => {
     try {
-      localStorage.setItem("td-physics-onboarded", "1");
+      localStorage.setItem("eminence-institute-onboarded", "1");
     } catch {}
     setShowOnboarding(false);
     if (destination) {
@@ -251,7 +262,7 @@ export default function Site() {
     (f) => f.q.toLowerCase().includes(faqQuery.toLowerCase()) || f.a.toLowerCase().includes(faqQuery.toLowerCase())
   );
 
-  const whatsappMessage = `Hello Tanmoy Sir, I am interested in joining TD Physics Classes${
+  const whatsappMessage = `Hello Abir Sir, I am interested in joining The Eminence Institute${
     enrollCourse ? ` for ${enrollCourse.title}` : ""
   }. Please share course details and batch information.`;
 
@@ -302,7 +313,7 @@ export default function Site() {
               <span className="relative block text-amberx">Master Your Future.<svg className="absolute -bottom-2 left-0 w-[min(14rem,72vw)] text-amberx" viewBox="0 0 220 12" fill="none" aria-hidden="true"><path d="M3 9C60 3 160 3 217 8" stroke="currentColor" strokeWidth="5" strokeLinecap="round"/></svg></span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-cyansoft sm:text-lg">
-              Build strong concepts, solve challenging problems and prepare confidently for school examinations, JEE and NEET with Tanmoy Sir.
+              Build strong concepts, solve challenging problems and prepare confidently for ICSE, ISC and CBSE examinations, JEE Main and NEET with Abir Sir.
             </p>
             <div className="mt-7 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
               <a href="#courses" className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-amberx px-6 text-center font-display font-extrabold text-navy transition hover:brightness-110 sm:px-7">
@@ -314,10 +325,10 @@ export default function Site() {
             </div>
             <a href="#reviews" className="mt-7 flex w-fit max-w-full items-center gap-3 rounded-full bg-white py-2 pl-3 pr-4 text-navy shadow-lg">
               <GoogleG className="h-6 w-6 shrink-0" />
-              <span className="text-sm font-extrabold">4.9 <span className="text-amberx">★★★★★</span></span>
-              <span className="truncate text-xs font-semibold text-muted">274 Google reviews</span>
+              <span className="text-sm font-extrabold">4.8 <span className="text-amberx">★★★★★</span></span>
+              <span className="truncate text-xs font-semibold text-muted">63 Google reviews</span>
             </a>
-            <p className="mt-4 text-sm font-semibold text-cyansoft">Classes IX–XII · 10+ years · Online classes · JEE · NEET · Boards</p>
+            <p className="mt-4 text-sm font-semibold text-cyansoft">Classes VII–XII · Physics flagship · Chemistry & science · JEE Main · NEET · Boards</p>
           </div>
           <div className="pointer-events-none absolute inset-0 lg:pointer-events-auto lg:relative" aria-hidden="false">
             <AtomCanvas className="hero-atom-bg absolute inset-0 h-full w-full lg:relative lg:h-[520px]" />
@@ -325,16 +336,16 @@ export default function Site() {
               Interactive atom — move your cursor
             </p>
             <figure className="relative mt-6 hidden overflow-hidden rounded-[2rem] ring-1 ring-white/15 shadow-2xl lg:block">
-              <span className="absolute left-3 top-3 z-10 rounded-2xl bg-white/95 px-3 py-1.5 text-xs font-extrabold text-navy shadow-lg sm:left-4 sm:top-4 sm:px-4 sm:py-2 sm:text-sm">★ 4.9 <span className="font-semibold text-muted">· 274 reviews</span></span>
-              <span className="absolute bottom-14 right-3 z-10 rounded-2xl bg-navy/90 px-3 py-1.5 text-xs font-extrabold text-white shadow-lg ring-1 ring-cyanx/40 sm:right-4 sm:px-4 sm:py-2 sm:text-sm">JEE · NEET · Boards</span>
+              <span className="absolute left-3 top-3 z-10 rounded-2xl bg-white/95 px-3 py-1.5 text-xs font-extrabold text-navy shadow-lg sm:left-4 sm:top-4 sm:px-4 sm:py-2 sm:text-sm">★ 4.8 <span className="font-semibold text-muted">· 63 reviews</span></span>
+              <span className="absolute bottom-14 right-3 z-10 rounded-2xl bg-navy/90 px-3 py-1.5 text-xs font-extrabold text-white shadow-lg ring-1 ring-cyanx/40 sm:right-4 sm:px-4 sm:py-2 sm:text-sm">JEE Main · NEET · Boards</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/hero-physics-classroom.jpg" alt="Physics classroom with teacher explaining projectile motion and circuits" className="aspect-[16/10] w-full object-cover" loading="eager" />
-              <figcaption className="bg-white/5 px-5 py-3 text-xs font-semibold text-cyansoft">Concept-first classroom learning at TD Physics Classes</figcaption>
+              <figcaption className="bg-white/5 px-5 py-3 text-xs font-semibold text-cyansoft">Concept-first classroom learning at The Eminence Institute</figcaption>
             </figure>
           </div>
         </div>
         {/* Highlights merged into Hero (Section 1) */}
-      <div className="relative overflow-hidden bg-amberx py-3" aria-hidden="true"><div className="ticker-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-extrabold uppercase tracking-widest text-navy">{Array(2).fill(["Physics IX–XII","JEE Main + Advanced","NEET","KVPY","IIT Foundation","CBSE · ISC · WB","Online Classes","Dum Dum · Barasat · Belghoria"]).flat().map((t,i)=>(<span key={i}>∑ {t}</span>))}</div></div>
+      <div className="relative overflow-hidden bg-amberx py-3" aria-hidden="true"><div className="ticker-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-extrabold uppercase tracking-widest text-navy">{Array(2).fill(["Physics VII–XII","Chemistry & Science","JEE Main","NEET","ICSE · ISC · CBSE","Abir Sir","Kumarpara · Kolkata 700028"]).flat().map((t,i)=>(<span key={i}>∑ {t}</span>))}</div></div>
       <div aria-label="Highlights" className="relative border-b border-border bg-white">
         <div className="no-scrollbar mx-auto flex max-w-7xl gap-8 overflow-x-auto px-4 py-5 sm:px-6 lg:justify-between">
           {[["∑","Foundation to Advanced"],["✎","Board Preparation"],["⚛","JEE Preparation"],["✚","NEET Preparation"],["◎","Concept-Based"],["♡","Personal Guidance"]].map(([icon,label])=>(
@@ -360,13 +371,13 @@ export default function Site() {
               Physics is not about memorising formulas. It’s about understanding how the world works.
             </h2>
             <p className="mt-5 leading-relaxed text-muted">
-              TD Physics Classes focuses on concept-based Physics education, structured preparation
-              and individual doubt-solving for school students and competitive examination aspirants.
-              Courses cover Classes IX–XII for CBSE, ISC and WB boards, including Foundation, Board
-              preparation, JEE, NEET, KVPY and IIT Foundation. Online classes are available.
+              The Eminence Institute focuses on concept-based Physics education, Chemistry and
+              science support, structured preparation and individual doubt-solving. Courses cover
+              Classes VII–XII for ICSE, ISC and CBSE boards, including foundation, board preparation,
+              JEE Main and NEET.
             </p>
             <ul className="mt-6 space-y-3 font-semibold text-ink">
-              {["Concept-first teaching philosophy", "Structured batches for Boards, JEE & NEET", "Doubt-solving and personal academic guidance", "Revision and examination-focused practice"].map((t) => (
+              {["Physics as the flagship subject", "Chemistry and science support", "Structured batches for Boards, JEE Main & NEET", "Doubt-solving and personal academic guidance"].map((t) => (
                 <li key={t} className="flex gap-3">
                   <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-cyanx/15 text-sm text-cyanx">✓</span>
                   {t}
@@ -379,26 +390,26 @@ export default function Site() {
       </section>
 
       {/* TANMOY SIR (Section 3) */}
-      <section data-section="3-tanmoy-sir" id="teacher" className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:pb-24">
+      <section data-section="3-abir-sir" id="teacher" className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:pb-24">
         <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
           <figure className="aesthetic-side relative min-h-[300px] overflow-hidden sm:min-h-[380px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/classroom-celebration.jpg" alt="Tanmoy Sir with a student at a TD Physics Classes classroom celebration, from the institute Google profile" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
+            <img src="/images/abir-sir-teacher.jpg" alt="Abir Sengupta, Physics teacher at The Eminence Institute, explaining Physics at a whiteboard" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
           </figure>
           <div className="px-1 sm:px-2">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">Meet Your Teacher</p>
-            <h3 className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl">Tanmoy Sir</h3>
-            <p className="mt-1 font-semibold text-tealx">Physics Educator — TD Physics Classes</p>
+            <h3 className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl">Abir Sir</h3>
+            <p className="mt-1 font-semibold text-tealx">Abir Sengupta · Physics Teacher — The Eminence Institute</p>
             <p className="mt-5 leading-relaxed text-muted">
-              Tanmoy Sir teaches Physics for Classes IX–XII with a simple promise: understand the
-              concept, and the formula takes care of itself. His classroom focuses on clarity,
-              numerical practice and exam temperament for Boards, JEE and NEET.
+              Abir Sengupta (Abir Sir) teaches Physics for Classes VII–XII with a simple promise:
+              understand the concept, and the formula takes care of itself. His classroom focuses on
+              clarity, numerical practice and exam temperament for ICSE, ISC, CBSE, JEE Main and NEET.
             </p>
             <dl className="mt-7 grid gap-x-8 gap-y-5 text-sm sm:grid-cols-2">
               {[
-                ["Experience", "10+ years teaching Physics (as listed on Google Business Profile)", <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></>],
-                ["Teaching focus", "Boards, JEE, NEET, KVPY and IIT Foundation", <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>],
-                ["Expertise", "NEET · JEE Main + Advanced · KVPY · Boards IX–XII", <path d="M18 5H8l6 7-6 7h10" />],
+                ["Experience", "5+ years teaching Physics", <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></>],
+                ["Teaching focus", "Physics flagship, with Chemistry and science support", <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>],
+                ["Expertise", "NEET · JEE Main · ICSE · ISC · CBSE · Classes VII–XII", <path d="M18 5H8l6 7-6 7h10" />],
                 ["Philosophy", "Understand first. Memorise never.", <><circle cx="12" cy="12" r="8.5" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>],
               ].map(([k, v, icon]) => (
                 <div key={k as string} className="flex gap-3.5">
@@ -414,12 +425,12 @@ export default function Site() {
             </dl>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#enroll" className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-amberx px-6 font-display font-extrabold text-navy transition hover:brightness-110">
-                Enquire with Tanmoy Sir <span aria-hidden="true">→</span>
+                Enquire with Abir Sir <span aria-hidden="true">→</span>
               </a>
               <button onClick={() => setWhatsappOpen(true)} className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-tealx px-6 font-display font-extrabold text-white transition hover:brightness-110">
                 <WhatsAppIcon /> WhatsApp Sir
               </button>
-              <a href="tel:+917686823387" className="inline-flex min-h-[50px] items-center gap-2 rounded-full px-6 font-display font-extrabold text-navy ring-2 ring-navy/20 transition hover:ring-navy">
+              <a href="tel:+918240215962" className="inline-flex min-h-[50px] items-center gap-2 rounded-full px-6 font-display font-extrabold text-navy ring-2 ring-navy/20 transition hover:ring-navy">
                 <PhoneIcon className="h-[18px] w-[18px]" /> Call Sir
               </a>
             </div>
@@ -435,7 +446,7 @@ export default function Site() {
             One subject. Every goal.
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-center text-muted">
-            Nine focused Physics tracks — Foundation, Class XI–XII, JEE, NEET and Board preparation.
+            Ten focused tracks — Physics flagship, Chemistry and science, Classes VII–XII, JEE Main, NEET and board preparation.
             Fees and batch timings are shared personally on enquiry, so every student joins the right batch.
           </p>
           <div className="no-scrollbar snap-rail -mx-4 mt-9 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0" role="tablist" aria-label="Course filters">
@@ -518,18 +529,18 @@ export default function Site() {
       {/* WHY CHOOSE (Section 6) */}
       <section data-section="6-why-choose" id="why" className="bg-white py-12 sm:py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">Why TD Physics</p>
-        <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy">Why choose TD Physics?</h2>
-        <div ref={whyRailRef} className="rail tilt-scene -mx-4 mt-8 px-4 sm:-mx-6 sm:px-6" aria-label="Why choose TD Physics carousel">
+        <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">Why Eminence</p>
+        <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy">Why choose The Eminence Institute?</h2>
+        <div ref={whyRailRef} className="rail tilt-scene -mx-4 mt-8 px-4 sm:-mx-6 sm:px-6" aria-label="Why choose The Eminence Institute carousel">
           {[
             ["◎", "Concept-Oriented Teaching", "Understanding over rote learning, always."],
-            ["▦", "Structured Learning", "Chapter-wise plan for Boards, JEE & NEET."],
+            ["▦", "Structured Learning", "Chapter-wise plan for ICSE, ISC, CBSE, JEE Main & NEET."],
             ["✎", "Numerical Problem-Solving", "Daily practice builds speed and accuracy."],
             ["♡", "Personal Guidance", "Attention to every student's weak chapters."],
             ["?", "Doubt-Solving Support", "No doubt leaves the classroom unanswered."],
             ["↻", "Exam-Focused Revision", "PYQs, mock tests and revision sprints."],
-            ["★", "4.9★ Student Trust", "274 Google reviews from students & parents."],
-            ["∑", "Physics-Only Focus", "One subject, taught deeply by Tanmoy Sir."],
+            ["★", "4.8★ Student Trust", "63 Google reviews from students & parents."],
+            ["∑", "Physics Flagship", "Physics taught deeply by Abir Sir, with Chemistry and science support."],
           ].map(([icon, t, d]) => (
             <div key={t} className="tilt-card clean-card w-[min(76vw,290px)] p-5 sm:w-[290px]">
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-cyanx/15 text-xl font-extrabold text-cyanx" aria-hidden="true">{icon}</div>
@@ -538,7 +549,7 @@ export default function Site() {
             </div>
           ))}
         </div>
-        <CarouselControls targetRef={whyRailRef} label="why choose TD Physics" />
+        <CarouselControls targetRef={whyRailRef} label="why choose The Eminence Institute" />
         </div>
       </section>
 
@@ -576,9 +587,9 @@ Real student success, powered by concept clarity and consistent practice.
           </p>
           <div className="mt-10 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["/images/achievement-neet.jpg", "NEET · Medical Physics", "662 marks · AIR 17326", "Sustam Maity shared in a Google review that he joined Burdwan Medical College, thanking Tanmoy Sir for Physics guidance."],
-              ["/images/achievement-jee.jpg", "JEE · Engineering Physics", "Concepts that crack JEE", "Numerical speed, derivations and problem-solving practice built for JEE Main and Advanced Physics."],
-              ["/images/achievement-board.jpg", "Boards · Class IX–XII", "Board toppers in Physics", "CBSE, ISC and WB board preparation with diagrams, derivations and previous-year questions."],
+              ["/images/achievement-board.jpg", "ICSE 2024 · Physics", "Shaili Das · 94 in Physics", "Shaili Das of Auxilium Convent School scored 94 in ICSE 2024 Physics."],
+              ["/images/achievement-jee.jpg", "CBSE XII 2026 · Physics", "Physics 92", "A CBSE Class XII 2026 student from Aditya Academy scored 92 in Physics."],
+              ["/images/achievement-neet.jpg", "JEE Main · NEET", "Concepts for competitive Physics", "Numerical speed, derivations and problem-solving practice built for JEE Main and NEET Physics."],
             ].map(([src, tag, title, text]) => (
               <article key={src} className="card-lift overflow-hidden rounded-[1.75rem] bg-white text-ink shadow-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -592,11 +603,11 @@ Real student success, powered by concept clarity and consistent practice.
             ))}
             <article className="flex flex-col justify-between rounded-[1.75rem] border border-white/15 bg-white/5 p-6">
               <div>
-                <span className="rounded-full bg-tealx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white">From a Google review</span>
-                <h3 className="mt-4 font-display text-xl font-extrabold">Sustam Maity</h3>
-                <p className="mt-2 text-sm leading-relaxed text-cyansoft">“I scored 662 marks with AIR 17326 and got into Burdwan Medical College. Thank you, Sir, for guiding my Physics preparation.”</p>
+                <span className="rounded-full bg-tealx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white">Student result</span>
+                <h3 className="mt-4 font-display text-xl font-extrabold">Shaili Das</h3>
+                <p className="mt-2 text-sm leading-relaxed text-cyansoft">ICSE 2024 Physics score: 94. Auxilium Convent School.</p>
               </div>
-              <a href="#reviews" className="mt-5 inline-flex min-h-[44px] items-center font-display text-sm font-extrabold text-amberx underline decoration-amberx decoration-2 underline-offset-4">Read the review below</a>
+              <a href="#reviews" className="mt-5 inline-flex min-h-[44px] items-center font-display text-sm font-extrabold text-amberx underline decoration-amberx decoration-2 underline-offset-4">Read Google reviews below</a>
             </article>
           </div>
         </div>
@@ -633,7 +644,7 @@ Real student success, powered by concept clarity and consistent practice.
           })}
         </div>
         <p className="mt-6 text-center text-sm text-muted">
-          Classroom moments, student celebrations and Physics concepts — a glimpse of learning at TD Physics Classes.
+          Classroom learning, laboratory concepts and Physics diagrams — a glimpse of learning at The Eminence Institute.
         </p>
       </section>
 
@@ -647,10 +658,10 @@ Real student success, powered by concept clarity and consistent practice.
             </div>
             <div className="flex items-center gap-3">
               <GoogleG className="h-9 w-9" />
-              <div><p className="font-display text-2xl font-extrabold leading-none text-navy">4.9 <span className="text-lg text-amberx">★★★★★</span></p><p className="mt-1 text-xs font-bold text-muted">274 Google reviews · verify on Maps</p></div>
+              <div><p className="font-display text-2xl font-extrabold leading-none text-navy">4.8 <span className="text-lg text-amberx">★★★★★</span></p><p className="mt-1 text-xs font-bold text-muted">63 Google reviews · verify on Maps</p></div>
             </div>
           </div>
-          <p className="mt-3 max-w-2xl text-sm text-muted">Reviews shown from the TD Physics Classes Google Business Profile (4.9 stars, 274 reviews), shortened for readability. Swipe to read more, or read the full reviews on Google.</p>
+          <p className="mt-3 max-w-2xl text-sm text-muted">Review highlights from The Eminence Institute Google Business Profile (4.8 stars, 63 reviews). Swipe to read more, or read the full reviews on Google.</p>
         </div>
         <div ref={reviewsRailRef} className="rail tilt-scene mx-auto mt-8 max-w-7xl px-4 pb-2 sm:px-6" aria-label="Real Google reviews, swipe sideways">
           {googleReviews.map((review) => {
@@ -669,14 +680,14 @@ Real student success, powered by concept clarity and consistent practice.
                 </div>
                 <p className="mt-4 text-amberx" aria-label="Rated 5 out of 5 stars">★★★★★</p>
                 <blockquote className="mt-2 flex-1 text-sm leading-relaxed text-ink">“{review.text}”</blockquote>
-                <p className="mt-4 flex items-center gap-2 border-t border-border pt-3 text-xs font-bold text-muted"><GoogleG className="h-4 w-4" /> Posted on Google · shortened for readability</p>
+                <p className="mt-4 flex items-center gap-2 border-t border-border pt-3 text-xs font-bold text-muted"><GoogleG className="h-4 w-4" /> Google review highlight</p>
               </article>
             );
           })}
         </div>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <CarouselControls targetRef={reviewsRailRef} label="Google reviews" />
-          <a href="https://www.google.com/maps/search/?api=1&query=TD+Physics+Classes+Tanmoy+Sir+Dum+Dum+Kolkata" target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-navy px-6 font-display text-sm font-extrabold text-white"><GoogleG className="h-5 w-5" /> Read Reviews on Google</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=The+Eminence+Institute+128+Nalta+Mahajati+Road+Kumarpara+Kolkata+700028" target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-navy px-6 font-display text-sm font-extrabold text-white"><GoogleG className="h-5 w-5" /> Read Reviews on Google</a>
         </div>
       </section>
 
@@ -718,10 +729,10 @@ Real student success, powered by concept clarity and consistent practice.
           <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-amberx">Admission Enquiry</p>
           <h2 className="mt-3 text-center font-display text-3xl font-extrabold sm:text-4xl">Start your Physics journey</h2>
           <p className="mx-auto mt-4 max-w-xl text-center text-cyansoft">
-            Choose a course, add student details, review your preferences and confirm your enquiry. No payment is taken online — Tanmoy Sir confirms your batch and fee personally.
+            Choose a course, add student details, review your preferences and confirm your enquiry. No payment is taken online — Abir Sir confirms your batch and fee personally.
           </p>
           <ul className="mt-6 flex flex-wrap justify-center gap-2 text-xs font-bold" aria-label="Admission reassurance">
-            {["₹0 due today", "Real fee confirmed by Tanmoy Sir", "WhatsApp follow-up ready", "Dum Dum · Barasat · Belghoria · Online"].map((chip) => (
+            {["₹0 due today", "Real fee confirmed by Abir Sir", "WhatsApp follow-up ready", "Kumarpara · Near Auxilium Convent School"].map((chip) => (
               <li key={chip} className="rounded-full bg-white/10 px-3.5 py-1.5 text-white ring-1 ring-white/15">{chip}</li>
             ))}
           </ul>
@@ -736,32 +747,32 @@ Real student success, powered by concept clarity and consistent practice.
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">Contact & Location</p>
-            <h2 className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl">Visit TD Physics Classes</h2>
+            <h2 className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl">Visit The Eminence Institute</h2>
             <dl className="mt-6">
               {[
-                ["Institute", "TD PHYSICS CLASSES — Tanmoy Sir, Physics for NEET, JEE & Boards"],
-                ["Address", "136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Dum Dum, Kolkata 700028"],
-                ["Phone / WhatsApp", "+91 76868 23387"],
-                ["Other centres", "Barasat Pioneer Park · Barasat Champadali More · Belghoria"],
-                ["Online classes", "Available — enquire on WhatsApp"],
-                ["Hours", "Mon 3:00–9:00 PM · Tue 3:30–9:30 PM · Wed 11:00 AM–9:30 PM · Thu 5:00–9:00 PM · Fri 5:00–8:30 PM · Sat 4:30–9:30 PM · Sun 4:00–9:30 PM"],
+                ["Institute", "THE EMINENCE INSTITUTE — Abir Sengupta (Abir Sir), Physics, Chemistry & Science"],
+                ["Address", "APOLLO PHARMACY, 128 NALTA MAHAJATI ROAD, Kumarpara Bazar Rd, Kolkata 700028, near Auxilium Convent School"],
+                ["Phone / WhatsApp", "+91 82402 15962"],
+                ["Landmark", "Near Auxilium Convent School, Kumarpara"],
+                ["Online classes", "Enquire on WhatsApp for current availability"],
+                ["Hours", "Mon 3:00–10:30 PM · Tue 2:30–9:00 PM · Wed 3:00–10:00 PM · Thu 2:30–10:30 PM · Fri 3:00–10:30 PM · Sat 3:00–10:00 PM · Sun Closed"],
               ].map(([k, v]) => (
                 <div key={k} className="flex gap-4 border-b border-border py-4">
                   <ContactIcon kind={k} />
                   <div className="min-w-0">
                   <dt className="text-xs font-bold uppercase tracking-wider text-cyanx">{k}</dt>
-                  <dd className="mt-1 font-semibold text-ink">{k === "Phone / WhatsApp" ? (<><a className="underline decoration-amberx decoration-2 underline-offset-4" href="tel:+917686823387">{v}</a>{" · "}<a className="underline decoration-tealx decoration-2 underline-offset-4" href="https://wa.me/917686823387" target="_blank" rel="noreferrer">WhatsApp</a></>) : v}</dd>
+                  <dd className="mt-1 font-semibold text-ink">{k === "Phone / WhatsApp" ? (<><a className="underline decoration-amberx decoration-2 underline-offset-4" href="tel:+918240215962">{v}</a>{" · "}<a className="underline decoration-tealx decoration-2 underline-offset-4" href="https://wa.me/918240215962" target="_blank" rel="noreferrer">WhatsApp</a></>) : v}</dd>
                   </div>
                 </div>
               ))}
             </dl>
-            <a href="https://www.google.com/maps/dir/?api=1&destination=TD+Physics+Classes+Tanmoy+Sir+J+N+Tewari+Rd+Dum+Dum+Kolkata+700028" target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-[48px] items-center rounded-full bg-cobalt px-6 font-display text-sm font-extrabold text-white transition hover:brightness-110">Get Directions on Google Maps →</a>
+            <a href="https://www.google.com/maps/dir/?api=1&destination=The+Eminence+Institute+128+Nalta+Mahajati+Road+Kumarpara+Bazar+Rd+Kolkata+700028" target="_blank" rel="noreferrer" className="mt-5 inline-flex min-h-[48px] items-center rounded-full bg-cobalt px-6 font-display text-sm font-extrabold text-white transition hover:brightness-110">Get Directions on Google Maps →</a>
           </div>
           <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-white">
-            <iframe title="TD Physics Classes location map — Gora Bazar, Dum Dum, Kolkata 700028" src="https://www.google.com/maps?q=136%2C%201A%2C%20J%20N%20Tewari%20Rd%2C%20Gora%20Bazar%2C%20Rajbari%2C%20Dum%20Dum%2C%20Kolkata%20700028&output=embed" className="h-[360px] w-full border-0 sm:h-[420px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+            <iframe title="The Eminence Institute location map — Kumarpara, Kolkata 700028" src="https://www.google.com/maps?q=APOLLO%20PHARMACY%2C%20128%20NALTA%20MAHAJATI%20ROAD%2C%20Kumarpara%20Bazar%20Rd%2C%20Kolkata%20700028&output=embed" className="h-[360px] w-full border-0 sm:h-[420px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
             <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-              <div><h3 className="font-display font-extrabold text-navy">Find us in Dum Dum</h3><p className="mt-0.5 text-sm text-muted">136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Kolkata 700028</p></div>
-              <a href="https://www.google.com/maps/search/?api=1&query=TD+Physics+Classes+Tanmoy+Sir+J+N+Tewari+Rd+Dum+Dum+Kolkata+700028" target="_blank" rel="noreferrer" className="inline-flex min-h-[46px] items-center rounded-full bg-navy px-5 font-display text-sm font-extrabold text-white">Directions →</a>
+              <div><h3 className="font-display font-extrabold text-navy">Find us in Kumarpara</h3><p className="mt-0.5 text-sm text-muted">128 NALTA MAHAJATI ROAD, Kumarpara Bazar Rd, Kolkata 700028, near Auxilium Convent School</p></div>
+              <a href="https://www.google.com/maps/search/?api=1&query=The+Eminence+Institute+128+Nalta+Mahajati+Road+Kumarpara+Bazar+Rd+Kolkata+700028" target="_blank" rel="noreferrer" className="inline-flex min-h-[46px] items-center rounded-full bg-navy px-5 font-display text-sm font-extrabold text-white">Directions →</a>
             </div>
           </div>
         </div>
@@ -778,8 +789,7 @@ Real student success, powered by concept clarity and consistent practice.
           <div>
             <Logo />
             <p className="mt-4 text-sm leading-relaxed text-cyansoft">
-              Understand Physics. Master Your Future. Physics coaching for Classes IX–XII, JEE, NEET
-              and Boards with Tanmoy Sir.
+              Understand Physics. Master Your Future. Physics, Chemistry and science for Classes VII–XII, JEE Main, NEET and boards with Abir Sir.
             </p>
           </div>
           <nav aria-label="Quick links">
@@ -801,11 +811,11 @@ Real student success, powered by concept clarity and consistent practice.
           <div>
             <h3 className="font-display font-extrabold">Contact</h3>
             <ul className="mt-4 space-y-2.5 text-sm font-semibold text-cyansoft">
-              <li>136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Dum Dum, Kolkata 700028</li>
-              <li><a href="tel:+917686823387" className="hover:text-white">+91 76868 23387</a></li>
-              <li>Barasat Pioneer Park · Champadali More · Belghoria</li>
-              <li>Online classes available</li>
-              <li>★ 4.9 · 274 Google reviews</li>
+              <li>APOLLO PHARMACY, 128 NALTA MAHAJATI ROAD, Kumarpara Bazar Rd, Kolkata 700028</li>
+              <li><a href="tel:+918240215962" className="hover:text-white">+91 82402 15962</a></li>
+              <li>Near Auxilium Convent School</li>
+              <li>ICSE · ISC · CBSE · JEE Main · NEET</li>
+              <li>★ 4.8 · 63 Google reviews</li>
             </ul>
             <button onClick={() => setWhatsappOpen(true)} className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tealx px-6 font-display text-sm font-extrabold text-white">
               <WhatsAppIcon /> WhatsApp Enquiry
@@ -813,7 +823,7 @@ Real student success, powered by concept clarity and consistent practice.
           </div>
         </div>
         <div className="mx-auto mt-12 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/10 px-4 pt-6 text-xs font-semibold text-cyansoft/80 sm:px-6">
-          <p>© {new Date().getFullYear()} TD Physics Classes. Physics for NEET, JEE & Boards.</p>
+          <p>© {new Date().getFullYear()} The Eminence Institute. Physics, Chemistry & Science for Classes VII–XII.</p>
           <p>Privacy Policy · Terms</p>
         </div>
       </footer>
@@ -919,13 +929,13 @@ Real student success, powered by concept clarity and consistent practice.
         <Modal onClose={() => setWhatsappOpen(false)} label="WhatsApp enquiry">
           <h3 className="font-display text-2xl font-extrabold text-navy">WhatsApp Enquiry</h3>
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            Chat directly with TD Physics Classes on WhatsApp at +91 76868 23387. Your message is
+            Chat directly with The Eminence Institute on WhatsApp at +91 82402 15962. Your message is
             ready below.
           </p>
           <p className="mt-4 rounded-2xl bg-mist p-5 font-semibold leading-relaxed text-ink ring-1 ring-border">{whatsappMessage}</p>
           <div className="mt-5 grid gap-3 sm:flex">
             <a
-              href={`https://wa.me/917686823387?text=${encodeURIComponent(whatsappMessage)}`}
+              href={`https://wa.me/918240215962?text=${encodeURIComponent(whatsappMessage)}`}
               target="_blank" rel="noreferrer"
               className="grid min-h-[50px] flex-1 place-items-center rounded-full bg-[#0D9488] font-display font-extrabold text-navy"
             >
@@ -980,8 +990,8 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
     email: "",
     klass: "Class XI",
     school: "",
-    target: "JEE",
-    centre: "Dum Dum (Gora Bazar)",
+    target: "JEE Main",
+    centre: "Kumarpara centre",
     batch: "Evening (to confirm)",
     contact: "WhatsApp",
     payment: "UPI",
@@ -1012,7 +1022,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
       return setError("Please tick the confirmation so it is clear no payment is being taken online today.");
     setError("");
     if (step === 4) {
-      setReference(`TD-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`);
+      setReference(`EI-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`);
     }
     setStep(Math.min(step + 1, 5));
   };
@@ -1029,7 +1039,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
   const labelCls = "mb-1.5 block text-sm font-bold text-navy";
   const helpCls = "mt-1.5 text-xs font-medium leading-relaxed text-muted";
   const stepLabels = ["Course", "Student", "Guardian contact", "Preferences", "Review & confirm"];
-  const whatsappText = `Hello Tanmoy Sir, I completed the TD Physics Classes admission enquiry for ${form.student || "my child"} (${course.title}, ${form.klass}, target ${form.target}, centre ${form.centre}). Reference: ${reference || "to be generated"}. Please share batch timing and fee details.`;
+  const whatsappText = `Hello Abir Sir, I completed the The Eminence Institute admission enquiry for ${form.student || "my child"} (${course.title}, ${form.klass}, target ${form.target}, centre ${form.centre}). Reference: ${reference || "to be generated"}. Please share batch timing and fee details.`;
 
   if (step === 5) {
     return (
@@ -1046,8 +1056,8 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
         </p>
         <ol className="mx-auto mt-7 grid max-w-2xl gap-3 text-left sm:grid-cols-3">
           {[
-            ["1 · We confirm", "Tanmoy Sir's team confirms batch timing and the real fee on your preferred contact method."],
-            ["2 · Visit / join online", "Attend at Dum Dum, Barasat or Belghoria — or join online if you chose online classes."],
+            ["1 · We confirm", "Abir Sir's team confirms batch timing and the real fee on your preferred contact method."],
+            ["2 · Visit the institute", "Attend at Kumarpara near Auxilium Convent School, or join online if confirmed for your batch."],
             ["3 · Start Physics", "Get notes, chapter plan and doubt support from your first class."],
           ].map(([title, text]) => (
             <li key={title} className="rounded-2xl bg-mist p-4 ring-1 ring-border">
@@ -1057,11 +1067,11 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
           ))}
         </ol>
         <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-muted">
-          Send this enquiry on WhatsApp below and Tanmoy Sir will confirm your batch timing and fee.
+          Send this enquiry on WhatsApp below and Abir Sir will confirm your batch timing and fee.
         </p>
         <div className="mt-7 grid gap-3 sm:flex sm:justify-center">
           <a
-            href={`https://wa.me/917686823387?text=${encodeURIComponent(whatsappText)}`}
+            href={`https://wa.me/918240215962?text=${encodeURIComponent(whatsappText)}`}
             target="_blank"
             rel="noreferrer"
             className="grid min-h-[52px] place-items-center rounded-full bg-[#0D9488] px-7 font-display font-extrabold text-white"
@@ -1113,7 +1123,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
       {step === 0 && (
         <fieldset className="mt-7">
           <legend className="font-display text-xl font-extrabold text-navy">1. Choose a course</legend>
-          <p className="mt-1.5 text-sm text-muted">Tap a course. You can change it later — fees and batch timings are confirmed by Tanmoy Sir on enquiry.</p>
+          <p className="mt-1.5 text-sm text-muted">Tap a course. You can change it later — fees and batch timings are confirmed by Abir Sir on enquiry.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {courses.map((c) => (
               <label
@@ -1142,7 +1152,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
             <div>
               <label className={labelCls} htmlFor="klass">Current class</label>
               <select id="klass" className={inputCls} value={form.klass} onChange={set("klass")}>
-                {["Class IX", "Class X", "Class XI", "Class XII", "Dropper"].map((k) => <option key={k}>{k}</option>)}
+                {["Class VII", "Class VIII", "Class IX", "Class X", "Class XI", "Class XII", "Dropper"].map((k) => <option key={k}>{k}</option>)}
               </select>
             </div>
             <div><label className={labelCls} htmlFor="school">School name (optional)</label><input id="school" className={inputCls} value={form.school} onChange={set("school")} placeholder="Helps Sir match your board pace" /></div>
@@ -1158,7 +1168,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
             <div><label className={labelCls} htmlFor="guardian">Parent / guardian name</label><input id="guardian" className={inputCls} value={form.guardian} onChange={set("guardian")} autoComplete="name" placeholder="Optional" /></div>
             <div><label className={labelCls} htmlFor="phone">Mobile number *</label><input id="phone" className={inputCls} value={form.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" placeholder="10-digit mobile" aria-describedby="phone-help" /><p id="phone-help" className={helpCls}>Used for batch timing, fee and admission updates.</p></div>
             <div><label className={labelCls} htmlFor="email">Email</label><input id="email" className={inputCls} value={form.email} onChange={set("email")} type="email" autoComplete="email" placeholder="Optional" /></div>
-            <div><label className={labelCls} htmlFor="contactMethod">Preferred contact method</label><select id="contactMethod" className={inputCls} value={form.contact} onChange={set("contact")}>{["WhatsApp", "Phone call", "Email"].map((k) => <option key={k}>{k}</option>)}</select><p className={helpCls}>Fastest: WhatsApp on +91 76868 23387.</p></div>
+            <div><label className={labelCls} htmlFor="contactMethod">Preferred contact method</label><select id="contactMethod" className={inputCls} value={form.contact} onChange={set("contact")}>{["WhatsApp", "Phone call", "Email"].map((k) => <option key={k}>{k}</option>)}</select><p className={helpCls}>Fastest: WhatsApp on +91 82402 15962.</p></div>
           </div>
         </div>
       )}
@@ -1171,13 +1181,13 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
             <div>
               <label className={labelCls} htmlFor="target">Target examination</label>
               <select id="target" className={inputCls} value={form.target} onChange={set("target")}>
-                {["JEE", "NEET", "Board", "Foundation", "KVPY / Olympiad"].map((k) => <option key={k}>{k}</option>)}
+                {["JEE Main", "NEET", "ICSE Board", "ISC Board", "CBSE Board", "Foundation"].map((k) => <option key={k}>{k}</option>)}
               </select>
             </div>
             <div>
-              <label className={labelCls} htmlFor="centre">Preferred centre / mode</label>
+              <label className={labelCls} htmlFor="centre">Preferred mode</label>
               <select id="centre" className={inputCls} value={form.centre} onChange={set("centre")}>
-                {["Dum Dum (Gora Bazar)", "Barasat Pioneer Park", "Barasat Champadali More", "Belghoria", "Online classes"].map((k) => <option key={k}>{k}</option>)}
+                {["Kumarpara centre", "Online classes (to confirm)"].map((k) => <option key={k}>{k}</option>)}
               </select>
             </div>
             <div>
@@ -1205,7 +1215,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
                 ["Email", form.email || "—"],
                 ["Class", form.klass],
                 ["Target", form.target],
-                ["Centre / mode", form.centre],
+                ["Mode", form.centre],
                 ["Batch preference", form.batch],
                 ["Contact via", form.contact],
                 ["Question", form.question || "—"],
@@ -1236,7 +1246,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
               </fieldset>
               <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl bg-white p-3.5 text-sm font-semibold leading-relaxed text-ink ring-1 ring-border">
                 <input type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); if (error) setError(""); }} className="mt-1 h-4 w-4 shrink-0 accent-[#1D4ED8]" />
-                I understand no payment is taken online now, and the fee will be confirmed by Tanmoy Sir.
+                I understand no payment is taken online now, and the fee will be confirmed by Abir Sir.
               </label>
             </div>
           </div>
@@ -1259,7 +1269,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
           {step === 0 ? "Continue with this course →" : step === 4 ? "Confirm admission enquiry · Pay ₹0" : "Continue →"}
         </button>
       </div>
-      <p className="mt-3 text-center text-xs font-semibold text-muted">No payment online today · Fee & batch confirmed by Tanmoy Sir</p>
+      <p className="mt-3 text-center text-xs font-semibold text-muted">No payment online today · Fee & batch confirmed by Abir Sir</p>
     </div>
   );
 }

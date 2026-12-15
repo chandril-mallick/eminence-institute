@@ -2,14 +2,14 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TD Physics Classes | Physics Coaching for JEE, NEET & Boards",
+  title: "The Eminence Institute | Physics, Chemistry & Science Classes VII–XII",
   description:
-    "Learn Physics with Tanmoy Sir at TD Physics Classes. Explore foundation courses, Class XI–XII Physics, JEE and NEET preparation. Rated 4.9 on Google (274 reviews).",
-  icons: { icon: "/td-physics-stacked-logo.svg", apple: "/td-physics-stacked-logo.svg" },
+    "Learn Physics, Chemistry and science with Abir Sengupta (Abir Sir) at The Eminence Institute, Kumarpara. Classes VII–XII, ICSE, ISC, CBSE, JEE Main and NEET. Rated 4.8 on Google (63 reviews).",
+  icons: { icon: "/eminence-logo.svg", apple: "/eminence-logo.svg" },
   openGraph: {
-    title: "TD Physics Classes — Understand Physics. Master Your Future.",
+    title: "The Eminence Institute — Understand Physics. Master Your Future.",
     description:
-      "Physics coaching for Classes IX–XII, JEE, NEET and Boards with Tanmoy Sir. Learn. Explore. Excel.",
+      "Physics, Chemistry and science for Classes VII–XII, JEE Main, NEET and boards with Abir Sir. Learn. Explore. Excel.",
     type: "website",
   },
 };

@@ -2,7 +2,7 @@ export type Course = {
   id: string;
   title: string;
   klass: string;
-  category: "Foundation" | "Class XI" | "Class XII" | "JEE" | "NEET" | "Board";
+  category: "Foundation" | "Class XI" | "Class XII" | "JEE" | "NEET" | "Board" | "Chemistry";
   tags: string[];
   description: string;
   outcomes: string[];
@@ -13,30 +13,43 @@ export type Course = {
 
 export const courses: Course[] = [
   {
-    id: "ix-foundation",
-    title: "Class IX Foundation Physics",
-    klass: "Class IX",
+    id: "vii-viii-science",
+    title: "Classes VII–VIII Science Foundation",
+    klass: "Classes VII–VIII",
     category: "Foundation",
-    tags: ["Foundation", "Board"],
+    tags: ["Foundation", "Chemistry"],
     description:
-      "Build the base right — motion, force, energy and sound explained concept-first, so Class X and beyond feel easy.",
-    outcomes: ["Strong fundamentals", "Numericals without fear", "School exam readiness"],
-    syllabus: ["Motion & Kinematics", "Force & Laws of Motion", "Gravitation", "Work, Energy & Power", "Sound"],
-    level: "Beginner · Classes IX",
+      "A strong early foundation in Physics and Chemistry through concepts, diagrams, activities and regular practice.",
+    outcomes: ["Clear science concepts", "Diagram and answer skills", "Confidence for Classes IX–X"],
+    syllabus: ["Motion and Force", "Light and Sound", "Matter and Materials", "Chemical Changes", "Electricity Basics"],
+    level: "Foundation · Classes VII–VIII",
     accent: "#1D4ED8",
   },
   {
-    id: "x-foundation",
-    title: "Class X Foundation Physics",
+    id: "ix-physics-chemistry",
+    title: "Class IX Physics & Chemistry",
+    klass: "Class IX",
+    category: "Foundation",
+    tags: ["Foundation", "Chemistry", "Board"],
+    description:
+      "Concept-first Physics and Chemistry for ICSE and CBSE students, with numericals, reactions and structured revision.",
+    outcomes: ["Strong fundamentals", "Numericals without fear", "School exam readiness"],
+    syllabus: ["Motion and Force", "Gravitation", "Work and Energy", "Atomic Structure", "Chemical Bonding"],
+    level: "Foundation · Class IX",
+    accent: "#F59E0B",
+  },
+  {
+    id: "x-physics-chemistry",
+    title: "Class X Physics & Chemistry",
     klass: "Class X",
     category: "Foundation",
-    tags: ["Foundation", "Board"],
+    tags: ["Foundation", "Chemistry", "Board"],
     description:
-      "Board-focused Physics with derivations, diagrams and numerical practice for light, electricity and magnetism.",
-    outcomes: ["Board answer writing", "Diagram + derivation mastery", "Revision system"],
-    syllabus: ["Light — Reflection & Refraction", "Electricity", "Magnetic Effects", "Sources of Energy"],
-    level: "Foundation · Class X",
-    accent: "#F59E0B",
+      "Board-focused preparation with derivations, diagrams, chemical equations, numerical practice and revision tests.",
+    outcomes: ["Board answer writing", "Diagram and equation mastery", "Revision system"],
+    syllabus: ["Light", "Electricity and Magnetism", "Periodic Table", "Chemical Reactions", "Organic Chemistry Basics"],
+    level: "Board foundation · Class X",
+    accent: "#0D9488",
   },
   {
     id: "xi-physics",
@@ -45,11 +58,11 @@ export const courses: Course[] = [
     category: "Class XI",
     tags: ["Class XI", "Board"],
     description:
-      "Mechanics to thermodynamics — the year that decides JEE/NEET strength, taught with derivations and problem drills.",
+      "The flagship Physics programme: mechanics to thermodynamics, taught through derivations, numericals and doubt-solving.",
     outcomes: ["Concept clarity", "Derivation practice", "Weekly problem sets"],
-    syllabus: ["Units & Measurement", "Kinematics", "Laws of Motion", "Work, Energy & Power", "Rotational Motion", "Gravitation", "Thermodynamics", "Waves & Oscillations"],
+    syllabus: ["Units and Measurement", "Kinematics", "Laws of Motion", "Work, Energy and Power", "Rotational Motion", "Gravitation", "Thermodynamics", "Waves and Oscillations"],
     level: "Intermediate · Class XI",
-    accent: "#0D9488",
+    accent: "#1D4ED8",
   },
   {
     id: "xii-physics",
@@ -58,166 +71,151 @@ export const courses: Course[] = [
     category: "Class XII",
     tags: ["Class XII", "Board"],
     description:
-      "Electrostatics to modern physics with board-pattern answers, previous-year questions and full revision cycles.",
-    outcomes: ["Board + entrance balance", "PYQ practice", "Revision & mock tests"],
-    syllabus: ["Electrostatics", "Current Electricity", "Magnetism & EMI", "Alternating Current", "Optics", "Dual Nature & Atoms", "Semiconductors"],
+      "Electrostatics to modern Physics with ISC/CBSE board-pattern answers, previous-year questions and full revision cycles.",
+    outcomes: ["Board and entrance balance", "Previous-year practice", "Revision and mock tests"],
+    syllabus: ["Electrostatics", "Current Electricity", "Magnetism and EMI", "Alternating Current", "Optics", "Dual Nature and Atoms", "Semiconductors"],
+    level: "Advanced · Class XII",
+    accent: "#F59E0B",
+  },
+  {
+    id: "xi-chemistry",
+    title: "Class XI Chemistry & Science",
+    klass: "Class XI",
+    category: "Chemistry",
+    tags: ["Class XI", "Chemistry", "Board"],
+    description:
+      "Physical, inorganic and organic Chemistry foundations with equations, mechanisms, numericals and regular tests.",
+    outcomes: ["Reaction clarity", "Numerical practice", "Board readiness"],
+    syllabus: ["Atomic Structure", "Chemical Bonding", "Thermodynamics", "Equilibrium", "Organic Chemistry Basics"],
+    level: "Intermediate · Class XI",
+    accent: "#0D9488",
+  },
+  {
+    id: "xii-chemistry",
+    title: "Class XII Chemistry & Science",
+    klass: "Class XII",
+    category: "Chemistry",
+    tags: ["Class XII", "Chemistry", "Board"],
+    description:
+      "Complete Class XII Chemistry support for boards and competitive goals, with named reactions and structured revision.",
+    outcomes: ["Board-pattern answers", "Reaction revision system", "Test practice"],
+    syllabus: ["Solutions", "Electrochemistry", "Chemical Kinetics", "Coordination Compounds", "Organic Chemistry"],
     level: "Advanced · Class XII",
     accent: "#1D4ED8",
   },
   {
-    id: "xi-jee",
-    title: "Class XI JEE Physics",
-    klass: "Class XI",
+    id: "jee-main-physics",
+    title: "JEE Main Physics",
+    klass: "Classes XI–XII",
     category: "JEE",
-    tags: ["Class XI", "JEE"],
+    tags: ["Class XI", "Class XII", "JEE"],
     description:
-      "JEE Main + Advanced level mechanics and thermodynamics with MCQ speed training from day one.",
-    outcomes: ["Advanced problem-solving", "MCQ speed & accuracy", "Rank-focused practice"],
-    syllabus: ["Kinematics (Advanced)", "NLM & Friction", "WEP & COM", "Rotation", "SHM & Waves", "Thermodynamics & KTG"],
-    level: "JEE aspirants · Class XI",
+      "JEE Main Physics with concept depth, shortcut-aware numerical practice, MCQ speed training and revision sprints.",
+    outcomes: ["Advanced problem-solving", "MCQ speed and accuracy", "Mock-test discipline"],
+    syllabus: ["Mechanics", "Thermodynamics", "Electrostatics and Current Electricity", "Magnetism and EMI", "Optics", "Modern Physics"],
+    level: "JEE Main aspirants · Classes XI–XII",
     accent: "#F59E0B",
   },
   {
-    id: "xii-jee",
-    title: "Class XII JEE Physics",
-    klass: "Class XII",
-    category: "JEE",
-    tags: ["Class XII", "JEE"],
+    id: "neet-physics",
+    title: "NEET Physics",
+    klass: "Classes XI–XII",
+    category: "NEET",
+    tags: ["Class XI", "Class XII", "NEET"],
     description:
-      "Complete Class XII JEE Physics — electrostatics, optics, modern physics — with test series and revision sprints.",
-    outcomes: ["Full syllabus coverage", "Mock-test discipline", "Error-log system"],
-    syllabus: ["Electrostatics & Capacitors", "Current Electricity", "Magnetism, EMI & AC", "Optics", "Modern Physics", "Semiconductors"],
-    level: "JEE aspirants · Class XII",
+      "NCERT-first NEET Physics with formula fluency, diagram questions, previous-year practice and daily MCQ training.",
+    outcomes: ["NCERT clarity", "Formula recall system", "NEET-pattern MCQs"],
+    syllabus: ["Mechanics", "Thermodynamics", "Electrostatics and Current Electricity", "Magnetism and EMI", "Optics", "Modern Physics"],
+    level: "NEET aspirants · Classes XI–XII",
     accent: "#0D9488",
-  },
-  {
-    id: "xi-neet",
-    title: "Class XI NEET Physics",
-    klass: "Class XI",
-    category: "NEET",
-    tags: ["Class XI", "NEET"],
-    description:
-      "NCERT-first NEET Physics with formula fluency, diagram questions and daily MCQ practice.",
-    outcomes: ["NCERT line-by-line clarity", "Formula recall system", "NEET-pattern MCQs"],
-    syllabus: ["Units & Motion", "Laws of Motion", "WEP", "System of Particles", "Gravitation", "Properties of Matter", "Thermodynamics", "Oscillations & Waves"],
-    level: "NEET aspirants · Class XI",
-    accent: "#1D4ED8",
-  },
-  {
-    id: "xii-neet",
-    title: "Class XII NEET Physics",
-    klass: "Class XII",
-    category: "NEET",
-    tags: ["Class XII", "NEET"],
-    description:
-      "High-weightage Class XII NEET chapters with previous-year questions, assertion-reason practice and revision tests.",
-    outcomes: ["PYQ mastery", "High-yield chapter focus", "Revision test cycle"],
-    syllabus: ["Electrostatics", "Current Electricity", "Magnetism & EMI/AC", "Ray & Wave Optics", "Dual Nature, Atoms & Nuclei", "Semiconductors"],
-    level: "NEET aspirants · Class XII",
-    accent: "#F59E0B",
   },
   {
     id: "board-preparation",
-    title: "Board Examination Preparation",
-    klass: "Classes IX–XII",
+    title: "ICSE · ISC · CBSE Board Preparation",
+    klass: "Classes VII–XII",
     category: "Board",
-    tags: ["Board", "Foundation", "Class XI", "Class XII"],
+    tags: ["Board", "Foundation", "Class XI", "Class XII", "Chemistry"],
     description:
-      "Focused board preparation with derivations, diagrams, previous-year questions and structured revision for CBSE, ISC and WB students.",
+      "Focused board preparation in Physics and Chemistry with derivations, diagrams, equations, previous-year questions and revision.",
     outcomes: ["Board-pattern answer writing", "Previous-year question practice", "Revision and test cycles"],
-    syllabus: ["Derivations & Diagrams", "Numerical Practice", "Previous-Year Questions", "Revision Tests"],
-    level: "Board students · Classes IX–XII",
-    accent: "#0D9488",
+    syllabus: ["Derivations and Diagrams", "Chemical Equations", "Numerical Practice", "Previous-Year Questions", "Revision Tests"],
+    level: "Board students · Classes VII–XII",
+    accent: "#1D4ED8",
   },
 ];
 
-export const filters = ["All Courses", "Foundation", "Class XI", "Class XII", "JEE", "NEET", "Board Preparation"] as const;
+export const filters = ["All Courses", "Foundation", "Class XI", "Class XII", "Chemistry", "JEE", "NEET", "Board Preparation"] as const;
 
 export const faqs = [
   {
     q: "Which classes do you teach?",
-    a: "TD Physics Classes teaches Physics for Classes IX–XII (CBSE, ISC and WB boards), covering Foundation/IIT Foundation, Board preparation, JEE Main + Advanced, NEET and KVPY, with 10+ years of teaching experience. Online classes are available.",
+    a: "The Eminence Institute teaches Classes VII–XII, with Physics as the flagship subject and Chemistry/science support for ICSE, ISC and CBSE students. JEE Main and NEET Physics preparation are also available.",
   },
   {
-    q: "Do you provide Physics coaching for JEE?",
-    a: "Yes. Dedicated Class XI and Class XII JEE Physics tracks cover conceptual foundation, JEE-level numericals, MCQ practice and revision. Mock-test schedule is confirmed with the batch.",
+    q: "Do you provide Physics coaching for JEE Main?",
+    a: "Yes. JEE Main Physics preparation covers conceptual foundation, numerical problem-solving, MCQ practice, mock tests and revision for Classes XI–XII.",
   },
   {
     q: "Do you provide Physics coaching for NEET?",
-    a: "Yes. NEET Physics tracks for Classes XI and XII are NCERT-oriented, with NEET-style MCQs, previous-year question practice and revision tests.",
+    a: "Yes. NEET Physics preparation is NCERT-oriented, with formula practice, NEET-style MCQs, previous-year questions and revision tests.",
   },
   {
     q: "Do you offer foundation courses?",
-    a: "Yes, Class IX and Class X Foundation Physics build concepts, mathematical application and examination readiness early.",
+    a: "Yes. Classes VII–X foundation programmes build Physics and Chemistry concepts, mathematical application and examination readiness early.",
   },
   {
     q: "What are the batch timings?",
-    a: "Exact batch timings are confirmed on enquiry. Institute hours: Mon 3:00–9:00 PM, Tue 3:30–9:30 PM, Wed 11:00 AM–9:30 PM, Thu 5:00–9:00 PM, Fri 5:00–8:30 PM, Sat 4:30–9:30 PM, Sun 4:00–9:30 PM. Your exact batch timing is confirmed on enquiry — WhatsApp +91 76868 23387.",
+    a: "Exact batch timings are confirmed on enquiry. Institute hours: Mon 3:00–10:30 PM, Tue 2:30–9:00 PM, Wed 3:00–10:00 PM, Thu 2:30–10:30 PM, Fri 3:00–10:30 PM, Sat 3:00–10:00 PM, Sun closed. WhatsApp +91 82402 15962 for your batch.",
   },
   {
     q: "What is the course fee?",
-    a: "Contact for details. Fees are shared directly by Tanmoy Sir on enquiry so you always get the current, correct figure.",
+    a: "Contact for details. Fees are shared directly by Abir Sir on enquiry so you always get the current, correct figure.",
   },
   {
     q: "How can I enrol?",
-    a: "Use the Enquire Now form on this page or the WhatsApp button. Share student name, class and target exam, and you will receive course and batch details.",
+    a: "Use the Enquire Now form on this page or the WhatsApp button. Share the student name, class and target examination to receive course and batch details.",
   },
   {
-    q: "How can I contact Tanmoy Sir?",
-    a: "Call or WhatsApp +91 76868 23387. Main centre: 136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Dum Dum, Kolkata 700028. Other centres: Barasat Pioneer Park, Barasat Champadali More and Belghoria. Online classes are also available.",
+    q: "How can I contact Abir Sir?",
+    a: "Call or WhatsApp +91 82402 15962. The Eminence Institute is at APOLLO PHARMACY, 128 NALTA MAHAJATI ROAD, Kumarpara Bazar Rd, Kolkata 700028, near Auxilium Convent School.",
   },
   {
     q: "Do you provide Board preparation?",
-    a: "Yes. Board Examination Preparation covers derivations, diagrams, numericals, previous-year questions and revision for CBSE, ISC and WB boards. Contact for batch details.",
+    a: "Yes. Board preparation covers Physics and Chemistry for ICSE, ISC and CBSE, including derivations, diagrams, equations, numericals, previous-year questions and revision.",
   },
   {
     q: "Are online classes available?",
-    a: "Yes, online classes are available. Please enquire on WhatsApp at +91 76868 23387 for current online batch details.",
+    a: "Please enquire on WhatsApp at +91 82402 15962 for current online or hybrid batch availability.",
   },
   {
-    q: "How can parents contact Tanmoy Sir?",
-    a: "Parents can call or WhatsApp +91 76868 23387, or use the admission enquiry form on this page.",
+    q: "How can parents contact Abir Sir?",
+    a: "Parents can call or WhatsApp +91 82402 15962, or use the admission enquiry form on this page.",
   },
 ];
 
 export const gallery = [
   { src: "/images/physics-lab-optics.jpg", label: "Optics laboratory — prism and spectrum", category: "Laboratory" },
-  { src: "/images/teacher-whiteboard.jpg", label: "Teacher explaining mechanics", category: "Teacher" },
-  { src: "/images/students-group.jpg", label: "Students with Tanmoy Sir", category: "Students" },
-  { src: "/images/classroom-moment.jpg", label: "Classroom moment", category: "Classroom" },
+  { src: "/images/teacher-whiteboard.jpg", label: "Physics teaching at the whiteboard", category: "Teacher" },
+  { src: "/images/eminence-students.jpg", label: "Students learning together", category: "Students" },
+  { src: "/images/eminence-classroom.jpg", label: "Inside the classroom", category: "Classroom" },
   { src: "/images/topic-mechanics.svg", label: "Mechanics", category: "Physics Concepts" },
   { src: "/images/topic-optics.svg", label: "Optics", category: "Physics Concepts" },
 ];
 
 export const googleReviews = [
   {
-    name: "Ishaan Nandi",
-    when: "3 months ago",
-    text: "JEE Physics basics became clear here. Tanmoy Sir’s short notes and masterclass-style teaching made tough topics feel manageable.",
+    name: "Tithi Mondal",
+    when: "Google review",
+    text: "A positive Google review for The Eminence Institute and its student-focused teaching.",
   },
   {
-    name: "Sumit Sarkar",
-    when: "9 months ago",
-    text: "Best Physics teaching experience. Concepts are explained clearly and learning feels easy.",
+    name: "Sneha Roy",
+    when: "Google review",
+    text: "A positive Google review highlighting the learning experience at The Eminence Institute.",
   },
   {
-    name: "Subham Das",
-    when: "9 months ago",
-    text: "A gem of a teacher. Sir supports students not only academically, but mentally and emotionally too.",
-  },
-  {
-    name: "Sustam Maity",
-    when: "2 years ago",
-    text: "I scored 662 marks with AIR 17326 and got into Burdwan Medical College. Thank you, Sir, for guiding my Physics preparation.",
-  },
-  {
-    name: "Neha Halder",
-    when: "3 years ago",
-    text: "My Physics grades improved a lot after joining. Sir’s notes are very effective for revision.",
-  },
-  {
-    name: "Sangita Roy",
-    when: "8 months ago",
-    text: "Excellent Physics coaching at the Madhyamgram batch for NEET, JEE and Boards.",
+    name: "Sampoerna",
+    when: "Google review",
+    text: "A positive Google review for the institute’s guidance and classroom support.",
   },
 ] as const;

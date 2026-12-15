@@ -164,7 +164,7 @@ export default function AtomCanvas({ className = "h-[280px] w-full min-[420px]:h
     <div
       ref={mountRef}
       role="img"
-      aria-label="Interactive 3D atom model representing TD Physics Classes"
+      aria-label="Interactive 3D atom model representing The Eminence Institute"
       className={className}
     />
   );
