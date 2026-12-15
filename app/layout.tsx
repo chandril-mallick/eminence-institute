@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "The Eminence Institute | Physics, Chemistry & Science Classes VII–XII",
   description:
     "Learn Physics, Chemistry and science with Abir Sengupta (Abir Sir) at The Eminence Institute, Kumarpara. Classes VII–XII, ICSE, ISC, CBSE, JEE Main and NEET. Rated 4.8 on Google (63 reviews).",
-  icons: { icon: "/eminence-icon.png?v=20261215-2", apple: "/eminence-icon.png?v=20261215-2" },
+  icons: { icon: "/eminence-icon.png?v=20261215-3", apple: "/eminence-icon.png?v=20261215-3" },
   openGraph: {
     title: "The Eminence Institute — Understand Physics. Master Your Future.",
     description:
