@@ -7,6 +7,7 @@ export type Course = {
   description: string;
   outcomes: string[];
   syllabus: string[];
+  level: string;
   accent: string;
 };
 
@@ -21,6 +22,7 @@ export const courses: Course[] = [
       "Build the base right — motion, force, energy and sound explained concept-first, so Class X and beyond feel easy.",
     outcomes: ["Strong fundamentals", "Numericals without fear", "School exam readiness"],
     syllabus: ["Motion & Kinematics", "Force & Laws of Motion", "Gravitation", "Work, Energy & Power", "Sound"],
+    level: "Beginner · Classes IX",
     accent: "#1D4ED8",
   },
   {
@@ -33,6 +35,7 @@ export const courses: Course[] = [
       "Board-focused Physics with derivations, diagrams and numerical practice for light, electricity and magnetism.",
     outcomes: ["Board answer writing", "Diagram + derivation mastery", "Revision system"],
     syllabus: ["Light — Reflection & Refraction", "Electricity", "Magnetic Effects", "Sources of Energy"],
+    level: "Foundation · Class X",
     accent: "#F59E0B",
   },
   {
@@ -45,6 +48,7 @@ export const courses: Course[] = [
       "Mechanics to thermodynamics — the year that decides JEE/NEET strength, taught with derivations and problem drills.",
     outcomes: ["Concept clarity", "Derivation practice", "Weekly problem sets"],
     syllabus: ["Units & Measurement", "Kinematics", "Laws of Motion", "Work, Energy & Power", "Rotational Motion", "Gravitation", "Thermodynamics", "Waves & Oscillations"],
+    level: "Intermediate · Class XI",
     accent: "#0D9488",
   },
   {
@@ -57,6 +61,7 @@ export const courses: Course[] = [
       "Electrostatics to modern physics with board-pattern answers, previous-year questions and full revision cycles.",
     outcomes: ["Board + entrance balance", "PYQ practice", "Revision & mock tests"],
     syllabus: ["Electrostatics", "Current Electricity", "Magnetism & EMI", "Alternating Current", "Optics", "Dual Nature & Atoms", "Semiconductors"],
+    level: "Advanced · Class XII",
     accent: "#1D4ED8",
   },
   {
@@ -69,6 +74,7 @@ export const courses: Course[] = [
       "JEE Main + Advanced level mechanics and thermodynamics with MCQ speed training from day one.",
     outcomes: ["Advanced problem-solving", "MCQ speed & accuracy", "Rank-focused practice"],
     syllabus: ["Kinematics (Advanced)", "NLM & Friction", "WEP & COM", "Rotation", "SHM & Waves", "Thermodynamics & KTG"],
+    level: "JEE aspirants · Class XI",
     accent: "#F59E0B",
   },
   {
@@ -81,6 +87,7 @@ export const courses: Course[] = [
       "Complete Class XII JEE Physics — electrostatics, optics, modern physics — with test series and revision sprints.",
     outcomes: ["Full syllabus coverage", "Mock-test discipline", "Error-log system"],
     syllabus: ["Electrostatics & Capacitors", "Current Electricity", "Magnetism, EMI & AC", "Optics", "Modern Physics", "Semiconductors"],
+    level: "JEE aspirants · Class XII",
     accent: "#0D9488",
   },
   {
@@ -93,6 +100,7 @@ export const courses: Course[] = [
       "NCERT-first NEET Physics with formula fluency, diagram questions and daily MCQ practice.",
     outcomes: ["NCERT line-by-line clarity", "Formula recall system", "NEET-pattern MCQs"],
     syllabus: ["Units & Motion", "Laws of Motion", "WEP", "System of Particles", "Gravitation", "Properties of Matter", "Thermodynamics", "Oscillations & Waves"],
+    level: "NEET aspirants · Class XI",
     accent: "#1D4ED8",
   },
   {
@@ -105,11 +113,25 @@ export const courses: Course[] = [
       "High-weightage Class XII NEET chapters with previous-year questions, assertion-reason practice and revision tests.",
     outcomes: ["PYQ mastery", "High-yield chapter focus", "Revision test cycle"],
     syllabus: ["Electrostatics", "Current Electricity", "Magnetism & EMI/AC", "Ray & Wave Optics", "Dual Nature, Atoms & Nuclei", "Semiconductors"],
+    level: "NEET aspirants · Class XII",
     accent: "#F59E0B",
+  },
+  {
+    id: "board-preparation",
+    title: "Board Examination Preparation",
+    klass: "Classes IX–XII",
+    category: "Board",
+    tags: ["Board", "Foundation", "Class XI", "Class XII"],
+    description:
+      "Focused board preparation with derivations, diagrams, previous-year questions and structured revision for CBSE, ISC and WB students.",
+    outcomes: ["Board-pattern answer writing", "Previous-year question practice", "Revision and test cycles"],
+    syllabus: ["Derivations & Diagrams", "Numerical Practice", "Previous-Year Questions", "Revision Tests"],
+    level: "Board students · Classes IX–XII",
+    accent: "#0D9488",
   },
 ];
 
-export const filters = ["All Courses", "Foundation", "Class XI", "Class XII", "JEE", "NEET", "Board"] as const;
+export const filters = ["All Courses", "Foundation", "Class XI", "Class XII", "JEE", "NEET", "Board Preparation"] as const;
 
 export const faqs = [
   {
@@ -130,11 +152,11 @@ export const faqs = [
   },
   {
     q: "What are the batch timings?",
-    a: "Institute hours: Mon 3:00–9:00 PM, Tue 3:30–9:30 PM, Wed 11:00 AM–9:30 PM, Thu 5:00–9:00 PM, Fri 5:00–8:30 PM, Sat 4:30–9:30 PM, Sun 4:00–9:30 PM. Your exact batch timing is confirmed on enquiry — WhatsApp +91 76868 23387.",
+    a: "Exact batch timings are confirmed on enquiry. Institute hours: Mon 3:00–9:00 PM, Tue 3:30–9:30 PM, Wed 11:00 AM–9:30 PM, Thu 5:00–9:00 PM, Fri 5:00–8:30 PM, Sat 4:30–9:30 PM, Sun 4:00–9:30 PM. Your exact batch timing is confirmed on enquiry — WhatsApp +91 76868 23387.",
   },
   {
     q: "What is the course fee?",
-    a: "Fees are shared directly by Tanmoy Sir on enquiry so you always get the current, correct figure. No fee is published on this demo page.",
+    a: "Contact for details. Fees are shared directly by Tanmoy Sir on enquiry so you always get the current, correct figure.",
   },
   {
     q: "How can I enrol?",
@@ -144,21 +166,33 @@ export const faqs = [
     q: "How can I contact Tanmoy Sir?",
     a: "Call or WhatsApp +91 76868 23387. Main centre: 136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Dum Dum, Kolkata 700028. Other centres: Barasat Pioneer Park, Barasat Champadali More and Belghoria. Online classes are also available.",
   },
+  {
+    q: "Do you provide Board preparation?",
+    a: "Yes. Board Examination Preparation covers derivations, diagrams, numericals, previous-year questions and revision for CBSE, ISC and WB boards. Contact for batch details.",
+  },
+  {
+    q: "Are online classes available?",
+    a: "Yes, online classes are available. Please enquire on WhatsApp at +91 76868 23387 for current online batch details.",
+  },
+  {
+    q: "How can parents contact Tanmoy Sir?",
+    a: "Parents can call or WhatsApp +91 76868 23387, or use the admission enquiry form on this page.",
+  },
 ];
 
 export const gallery = [
-  { src: "/images/physics-lab-optics.jpg", label: "Optics Lab — Prism & Spectrum (illustrative)", category: "Lab" },
-  { src: "/images/teacher-whiteboard.jpg", label: "Mechanics at the Whiteboard (illustrative)", category: "Classroom" },
-  { src: "/images/students-group.jpg", label: "Students with Tanmoy Sir (real institute photo)", category: "Students" },
-  { src: "/images/classroom-moment.jpg", label: "Classroom Moment (real institute photo)", category: "Classroom" },
-  { src: "/images/topic-mechanics.svg", label: "Mechanics", category: "Topics" },
-  { src: "/images/topic-optics.svg", label: "Optics", category: "Topics" },
-  { src: "/images/topic-electricity.svg", label: "Electricity", category: "Topics" },
-  { src: "/images/topic-waves.svg", label: "Waves & Sound", category: "Topics" },
-  { src: "/images/topic-thermodynamics.svg", label: "Thermodynamics", category: "Topics" },
-  { src: "/images/topic-modern-physics.svg", label: "Modern Physics", category: "Topics" },
-  { src: "/images/topic-gravitation.svg", label: "Gravitation", category: "Topics" },
-  { src: "/images/topic-magnetism.svg", label: "Magnetism", category: "Topics" },
+  { src: "/images/physics-lab-optics.jpg", label: "Optics laboratory — prism and spectrum (illustrative image)", category: "Laboratory" },
+  { src: "/images/teacher-whiteboard.jpg", label: "Teacher explaining mechanics (illustrative image)", category: "Teacher" },
+  { src: "/images/students-group.jpg", label: "Students with Tanmoy Sir (real institute photograph)", category: "Students" },
+  { src: "/images/classroom-moment.jpg", label: "Classroom moment (real institute photograph)", category: "Classroom" },
+  { src: "/images/topic-mechanics.svg", label: "Mechanics", category: "Physics Concepts" },
+  { src: "/images/topic-optics.svg", label: "Optics", category: "Physics Concepts" },
+  { src: "/images/topic-electricity.svg", label: "Electricity", category: "Physics Concepts" },
+  { src: "/images/topic-waves.svg", label: "Waves & Sound", category: "Physics Concepts" },
+  { src: "/images/topic-thermodynamics.svg", label: "Thermodynamics", category: "Physics Concepts" },
+  { src: "/images/topic-modern-physics.svg", label: "Modern Physics", category: "Physics Concepts" },
+  { src: "/images/topic-gravitation.svg", label: "Gravitation", category: "Physics Concepts" },
+  { src: "/images/topic-magnetism.svg", label: "Magnetism", category: "Physics Concepts" },
 ];
 
 export const googleReviews = [

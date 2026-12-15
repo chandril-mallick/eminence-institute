@@ -76,7 +76,7 @@ const onboardingScreens = [
     title: "Your Physics journey starts here.",
     text: "Pick your course, send a quick admission enquiry, and try the mock course-buying flow. No real payment is taken on this demo.",
     formula: "KE = ½mv²",
-    chips: ["Explore 8 courses", "5-step admission enquiry", "Mock checkout · ₹0 due"],
+    chips: ["Explore 9 courses", "5-step admission enquiry", "Mock checkout · ₹0 due"],
   },
 ];
 
@@ -179,7 +179,7 @@ export default function Site() {
   };
 
   const visibleCourses = useMemo(
-    () => (filter === "All Courses" ? courses : courses.filter((c) => c.tags.includes(filter))),
+    () => (filter === "All Courses" ? courses : courses.filter((c) => c.tags.includes(filter === "Board Preparation" ? "Board" : filter))),
     [filter]
   );
   const visibleGallery = gallery.filter((g) => galleryFilter === "All" || g.category === galleryFilter);
@@ -235,11 +235,10 @@ export default function Site() {
             </p>
             <h1 className="text-balance mt-5 font-display text-[clamp(2.35rem,11vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight">
               Understand Physics.
-              <span className="relative block text-amberx">Master Your Future.<svg className="absolute -bottom-2 left-0 w-56 text-amberx" viewBox="0 0 220 12" fill="none" aria-hidden="true"><path d="M3 9C60 3 160 3 217 8" stroke="currentColor" strokeWidth="5" strokeLinecap="round"/></svg></span>
+              <span className="relative block text-amberx">Master Your Future.<svg className="absolute -bottom-2 left-0 w-[min(14rem,72vw)] text-amberx" viewBox="0 0 220 12" fill="none" aria-hidden="true"><path d="M3 9C60 3 160 3 217 8" stroke="currentColor" strokeWidth="5" strokeLinecap="round"/></svg></span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-cyansoft sm:text-lg">
-              Build strong concepts, solve challenging problems and prepare confidently for board
-              examinations, JEE and NEET with Tanmoy Sir.
+              Build strong concepts, solve challenging problems and prepare confidently for school examinations, JEE and NEET with Tanmoy Sir.
             </p>
             <div className="mt-7 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
               <a href="#courses" className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-amberx px-6 text-center font-display font-extrabold text-navy transition hover:brightness-110 sm:px-7">
@@ -283,7 +282,7 @@ export default function Site() {
       </section>
 
       {/* ABOUT + TEACHER */}
-      <section id="about" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+      <section id="about" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <figure className="overflow-hidden rounded-3xl shadow-xl shadow-navy/10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -295,12 +294,13 @@ export default function Site() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">About the Institute</p>
             <h2 className="mt-3 font-display text-3xl font-extrabold leading-tight text-navy sm:text-4xl">
-              Physics is not about memorising formulas. It is about understanding how the world works.
+              Physics is not about memorising formulas. It’s about understanding how the world works.
             </h2>
             <p className="mt-5 leading-relaxed text-muted">
-              TD Physics Classes is a coaching centre for Physics for NEET, JEE and Boards, led by
-              Tanmoy Sir. Students from Class IX foundation to Class XII competitive preparation
-              learn through concepts first, then derivations, then disciplined problem-solving. With 10+ years of teaching and association with medical & engineering coaching of national reputation, Tanmoy Sir also covers KVPY and IIT Foundation, for CBSE, ISC and WB boards. Online classes are available.
+              TD Physics Classes focuses on concept-based Physics education, structured preparation
+              and individual doubt-solving for school students and competitive examination aspirants.
+              Courses cover Classes IX–XII for CBSE, ISC and WB boards, including Foundation, Board
+              preparation, JEE, NEET, KVPY and IIT Foundation. Online classes are available.
             </p>
             <ul className="mt-6 space-y-3 font-semibold text-ink">
               {["Concept-first teaching philosophy", "Structured batches for Boards, JEE & NEET", "Doubt-solving and personal academic guidance", "Revision and examination-focused practice"].map((t) => (
@@ -329,8 +329,8 @@ export default function Site() {
             </p>
             <dl className="mt-7 grid gap-4 text-sm sm:grid-cols-2">
               {[
-                ["Experience", "10+ years teaching Physics"],
-                ["Associated with", "Medical & engineering coaching of national reputation"],
+                ["Experience", "10+ years teaching Physics (as listed on Google Business Profile)"],
+                ["Teaching focus", "Boards, JEE, NEET, KVPY and IIT Foundation"],
                 ["Expertise", "NEET · JEE Main + Advanced · KVPY · Boards IX–XII"],
                 ["Philosophy", "Understand first. Memorise never."],
               ].map(([k, v]) => (
@@ -355,8 +355,8 @@ export default function Site() {
             One subject. Every goal.
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-center text-muted">
-            Eight focused Physics tracks — Foundation, Class XI–XII, JEE, NEET and Board preparation.
-            Fees and batch timings are shared on enquiry.
+            Nine focused Physics tracks — Foundation, Class XI–XII, JEE, NEET and Board preparation.
+            Contact for details about fees and batch timings.
           </p>
           <div className="no-scrollbar snap-rail -mx-4 mt-9 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0" role="tablist" aria-label="Course filters">
             {filters.map((f) => (
@@ -373,9 +373,10 @@ export default function Site() {
               </button>
             ))}
           </div>
-          <div className="rail tilt-scene -mx-4 mt-10 px-4 sm:-mx-6 sm:px-6">
+          <p className="mt-6 text-center text-xs font-bold uppercase tracking-widest text-muted lg:hidden">Swipe to explore courses →</p>
+          <div className="rail tilt-scene -mx-4 mt-4 px-4 sm:-mx-6 sm:px-6" aria-label="Courses carousel">
             {visibleCourses.map((c) => (
-              <article key={c.id} className="fade-up tilt-card clean-card flex w-[82vw] max-w-[340px] flex-col p-5 sm:w-[360px]">
+              <article key={c.id} className="fade-up tilt-card clean-card flex w-[min(82vw,340px)] flex-col p-5 sm:w-[360px]">
                 <div className="flex items-center justify-between">
                   <span className="rounded-full px-3 py-1 text-xs font-extrabold text-navy" style={{ background: c.accent, color: c.accent === "#F59E0B" ? "#0F172A" : "#FFFFFF" }}>
                     {c.category}
@@ -389,7 +390,8 @@ export default function Site() {
                     <li key={o}>✓ {o}</li>
                   ))}
                 </ul>
-                <p className="mt-4 text-xs font-semibold text-muted">Fee & batch timing on enquiry</p>
+                <p className="mt-3 text-xs font-bold text-tealx">{c.level}</p>
+                <p className="mt-1 text-xs font-semibold text-muted">Fee and batch timing: contact for details</p>
                 <div className="mt-5 flex gap-2">
                   <button onClick={() => setSelected(c)} className="min-h-[46px] flex-1 rounded-full font-display text-sm font-extrabold text-navy ring-2 ring-navy transition hover:bg-navy hover:text-white">
                     View Details
@@ -401,7 +403,7 @@ export default function Site() {
                     }}
                     className="min-h-[46px] flex-1 rounded-full bg-amberx font-display text-sm font-extrabold text-navy transition hover:brightness-110"
                   >
-                    Buy / Enrol
+                    Enquire Now
                   </button>
                 </div>
               </article>
@@ -412,17 +414,17 @@ export default function Site() {
       </section>
 
       {/* METHODOLOGY + WHY */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+      <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
         <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">Teaching Methodology</p>
         <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">How Physics is taught here</h2>
         <ol className="rail tilt-scene -mx-4 mt-10 px-4 sm:-mx-6 sm:px-6">
           {[
             ["01", "Understand the Concept", "Real-world intuition before any formula."],
-            ["02", "Formula & Derivation", "Derive it once, remember it forever."],
-            ["03", "Solve Problems", "Graded numericals and MCQ practice."],
-            ["04", "Revise & Evaluate", "Tests, error logs and revision cycles."],
+            ["02", "Learn the Formula and Derivation", "Derive it once, remember it for longer."],
+            ["03", "Practise Numerical Problems", "Graded numericals and MCQ practice."],
+            ["04", "Revise and Test Your Understanding", "Tests, error logs and revision cycles."],
           ].map(([n, t, d]) => (
-            <li key={n} className="tilt-card relative w-[78vw] max-w-[300px] rounded-2xl bg-navy p-6 text-white sm:w-[300px]">
+            <li key={n} className="tilt-card relative w-[min(78vw,300px)] rounded-2xl bg-navy p-6 text-white sm:w-[300px]">
               <span className="font-mono text-5xl font-extrabold text-amberx/60">{n}</span>
               <h3 className="mt-3 font-display text-lg font-extrabold">{t}</h3>
               <p className="mt-2 text-sm text-cyansoft">{d}</p>
@@ -442,7 +444,7 @@ export default function Site() {
             ["★", "4.9★ Student Trust", "274 Google reviews from students & parents."],
             ["∑", "Physics-Only Focus", "One subject, taught deeply by Tanmoy Sir."],
           ].map(([icon, t, d]) => (
-            <div key={t} className="tilt-card clean-card w-[76vw] max-w-[290px] p-5 sm:w-[290px]">
+            <div key={t} className="tilt-card clean-card w-[min(76vw,290px)] p-5 sm:w-[290px]">
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-cyanx/15 text-xl font-extrabold text-cyanx" aria-hidden="true">{icon}</div>
               <h4 className="mt-4 font-display font-extrabold text-navy">{t}</h4>
               <p className="mt-1.5 text-sm text-muted">{d}</p>
@@ -455,8 +457,8 @@ export default function Site() {
       <section aria-label="Physics diagrams" className="overflow-hidden bg-mist py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <p className="eyebrow mx-auto flex w-fit bg-amberx/20 text-navy">See It · Draw It · Solve It</p>
-          <h2 className="text-balance mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">Physics, visualised diagram by diagram</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-center text-muted">Board, JEE and NEET toppers draw first. Every chapter at TD Physics is taught with clean diagrams, derivations and numericals.</p>
+          <h2 className="text-balance mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">Visualise Physics. Understand Every Concept.</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-muted">Explore Physics through diagrams, real-world examples, derivations and numerical problem-solving.</p>
         </div>
         <div className="no-scrollbar snap-rail mx-auto mt-10 flex max-w-7xl gap-4 overflow-x-auto px-4 pb-2 sm:px-6 lg:grid lg:grid-cols-4 lg:overflow-visible">
           {[
@@ -465,7 +467,7 @@ export default function Site() {
             ["/images/diagram-lens.svg", "Convex Lens", "Ray diagrams made simple"],
             ["/images/diagram-wave.svg", "Waves & SHM", "Amplitude, wavelength & frequency"],
           ].map(([src, title, text]) => (
-            <figure key={src} className="card-lift w-[82vw] max-w-[340px] shrink-0 overflow-hidden rounded-[1.75rem] bg-navy shadow-lg sm:w-[46vw] lg:w-auto lg:max-w-none">
+            <figure key={src} className="card-lift w-[min(82vw,340px)] shrink-0 overflow-hidden rounded-[1.75rem] bg-navy shadow-lg sm:w-[46vw] lg:w-auto lg:max-w-none">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={`${title} physics diagram`} loading="lazy" className="aspect-[10/7] w-full object-cover" />
               <figcaption className="p-5"><span className="block font-display font-extrabold text-white">{title}</span><span className="mt-1 block text-sm text-cyansoft">{text}</span></figcaption>
@@ -480,31 +482,30 @@ export default function Site() {
           <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-amberx">Results & Success Stories</p>
           <h2 className="mt-3 text-center font-display text-3xl font-extrabold sm:text-4xl">Student achievements</h2>
           <p className="mx-auto mt-4 max-w-2xl text-center text-cyansoft">
-            Demonstration layout — real student results, photos and testimonials will be published
-            here by the institute with student and parent consent. No ranks or scores are claimed on this demo.
+Verified achievements are shown separately from content awaiting confirmation.
           </p>
-          <div className="rail tilt-scene -mx-4 mt-10 px-4 sm:-mx-6 sm:px-6">
-            {[["Board Results","/images/mock-board.svg"],["JEE Achievements","/images/mock-jee.svg"],["NEET Achievements","/images/mock-neet.svg"],["KVPY & Foundation","/images/mock-olympiad.svg"],["Student Showcase","/images/mock-topper.svg"],["Doubt-Solving","/images/mock-doubt.svg"]].map(([cat,src]) => (
-              <article key={cat} className="tilt-card w-[78vw] max-w-[320px] overflow-hidden rounded-2xl bg-white text-ink sm:w-[320px]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={`${cat} mock showcase image`} loading="lazy" className="aspect-[3/2] w-full object-cover" />
-                <div className="p-5">
-                  <span className="rounded-full bg-amberx px-2.5 py-0.5 text-[11px] font-extrabold text-navy">DEMO · MOCK IMAGE</span>
-                  <h3 className="mt-3 font-display text-lg font-extrabold text-navy">{cat}</h3>
-                  <p className="mt-1 text-sm text-muted">Real student photo, name & achievement added with consent.</p>
-                </div>
-              </article>
-            ))}
+          <div className="mx-auto mt-10 grid max-w-4xl gap-4 text-left sm:grid-cols-2">
+            <article className="rounded-2xl bg-white p-6 text-ink">
+              <span className="rounded-full bg-tealx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white">From a Google review</span>
+              <h3 className="mt-4 font-display text-xl font-extrabold text-navy">Sustam Maity</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">In a Google review, Sustam Maity shared scoring 662 marks with AIR 17326 and joining Burdwan Medical College, thanking Tanmoy Sir for guidance in Physics.</p>
+              <a href="#reviews" className="mt-4 inline-flex min-h-[44px] items-center font-display text-sm font-extrabold text-cobalt underline decoration-amberx decoration-2 underline-offset-4">Read the review below</a>
+            </article>
+            <article className="rounded-2xl border border-white/15 bg-white/5 p-6">
+              <span className="rounded-full bg-amberx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-navy">Awaiting verified updates</span>
+              <h3 className="mt-4 font-display text-xl font-extrabold">Student achievements will be updated here</h3>
+              <p className="mt-2 text-sm leading-relaxed text-cyansoft">Verified Board, JEE and NEET achievements will be published with student and parent permission. Sample layouts are not presented as real results.</p>
+            </article>
           </div>
         </div>
       </section>
 
       {/* GALLERY */}
-      <section id="gallery" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+      <section id="gallery" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
         <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">Photo Gallery</p>
         <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">Inside the classroom</h2>
         <div className="no-scrollbar snap-rail -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
-          {["All", "Classroom", "Students", "Lab", "Topics"].map((c) => (
+          {["All", "Classroom", "Students", "Teacher", "Laboratory", "Physics Concepts"].map((c) => (
             <button
               key={c}
               onClick={() => setGalleryFilter(c)}
@@ -547,13 +548,13 @@ export default function Site() {
               <div><p className="font-display text-2xl font-extrabold leading-none text-navy">4.9 <span className="text-lg text-amberx">★★★★★</span></p><p className="mt-1 text-xs font-bold text-muted">274 Google reviews · verify on Maps</p></div>
             </div>
           </div>
-          <p className="mt-3 max-w-2xl text-sm text-muted">Real Google reviews from TD Physics students, shortened respectfully for readability. Swipe sideways to read more, or open Google Maps for all 274 reviews.</p>
+          <p className="mt-3 max-w-2xl text-sm text-muted">Reviews shown from the TD Physics Classes Google Business Profile (4.9 stars, 274 reviews), shortened for readability. Swipe to read more, or read the full reviews on Google.</p>
         </div>
         <div className="rail tilt-scene mx-auto mt-8 max-w-7xl px-4 pb-2 sm:px-6" aria-label="Real Google reviews, swipe sideways">
           {googleReviews.map((review) => {
             const initials = review.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
             return (
-              <article key={review.name} className="tilt-card clean-card flex w-[84vw] max-w-[340px] flex-col p-5 sm:w-[340px]">
+              <article key={review.name} className="tilt-card clean-card flex w-[min(84vw,340px)] flex-col p-5 sm:w-[340px]">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-navy font-display text-sm font-extrabold text-white" aria-hidden="true">{initials}</span>
@@ -572,12 +573,12 @@ export default function Site() {
           })}
         </div>
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <a href="https://www.google.com/maps/search/?api=1&query=TD+Physics+Classes+Tanmoy+Sir+Dum+Dum+Kolkata" target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-navy px-6 font-display text-sm font-extrabold text-white"><GoogleG className="h-5 w-5" /> Read all 274 reviews on Google</a>
+          <a href="https://www.google.com/maps/search/?api=1&query=TD+Physics+Classes+Tanmoy+Sir+Dum+Dum+Kolkata" target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-navy px-6 font-display text-sm font-extrabold text-white"><GoogleG className="h-5 w-5" /> Read Reviews on Google</a>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:py-24">
+      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
         <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">FAQ</p>
         <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">Questions, answered</h2>
         <label className="mt-9 block">
@@ -629,7 +630,7 @@ export default function Site() {
       </section>
 
       {/* CONTACT */}
-      <section id="contact" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
+      <section id="contact" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">Contact & Location</p>
@@ -645,7 +646,7 @@ export default function Site() {
               ].map(([k, v]) => (
                 <div key={k} className="border-b border-border py-4">
                   <dt className="text-xs font-bold uppercase tracking-wider text-cyanx">{k}</dt>
-                  <dd className="mt-1 font-semibold text-ink">{v}</dd>
+                  <dd className="mt-1 font-semibold text-ink">{k === "Phone / WhatsApp" ? (<><a className="underline decoration-amberx decoration-2 underline-offset-4" href="tel:+917686823387">{v}</a>{" · "}<a className="underline decoration-tealx decoration-2 underline-offset-4" href="https://wa.me/917686823387" target="_blank" rel="noreferrer">WhatsApp</a></>) : v}</dd>
                 </div>
               ))}
             </dl>
@@ -778,7 +779,7 @@ export default function Site() {
             }}
             className="mt-7 min-h-[52px] w-full rounded-full bg-amberx font-display font-extrabold text-navy"
           >
-            Buy / Enrol in {selected.title} — mock checkout
+            Enquire Now — {selected.title}
           </button>
         </Modal>
       )}
@@ -870,6 +871,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
     batch: "Evening (to confirm)",
     contact: "WhatsApp",
     payment: "UPI (mock)",
+    question: "",
   });
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
@@ -886,19 +888,19 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
   };
 
   const next = () => {
-    if (step === 1) {
-      if (!form.student.trim()) return setError("Please enter the student's full name.");
+    if (step === 1 && !form.student.trim()) return setError("Please enter the student's full name.");
+    if (step === 2) {
       if (!/^[6-9]\d{9}$/.test(form.phone.replace(/[\s-]/g, "").replace(/^\+91/, "")))
-        return setError("Please enter a valid 10-digit Indian mobile number — Tanmoy Sir's team will use it for batch and fee details.");
+        return setError("Please enter a valid 10-digit Indian mobile number for batch and fee details.");
       if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) return setError("That email looks incomplete. Please check it, or leave it blank.");
     }
-    if (step === 3 && !agreed)
+    if (step === 4 && !agreed)
       return setError("Please tick the mock-checkout confirmation so it is clear no real payment is being taken.");
     setError("");
-    if (step === 3) {
+    if (step === 4) {
       setReference(`TD-${new Date().getFullYear()}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`);
     }
-    setStep(Math.min(step + 1, 4));
+    setStep(Math.min(step + 1, 5));
   };
 
   const reset = () => {
@@ -912,10 +914,10 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
     "min-h-[52px] w-full rounded-xl border border-border bg-white px-4 font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-muted/70 focus:border-cyanx focus:ring-2 focus:ring-cyanx/25";
   const labelCls = "mb-1.5 block text-sm font-bold text-navy";
   const helpCls = "mt-1.5 text-xs font-medium leading-relaxed text-muted";
-  const stepLabels = ["Course", "Student", "Preferences", "Mock checkout", "Done"];
+  const stepLabels = ["Course", "Student", "Guardian contact", "Preferences", "Review & confirm"];
   const whatsappText = `Hello Tanmoy Sir, I completed the TD Physics Classes admission enquiry demo for ${form.student || "my child"} (${course.title}, ${form.klass}, target ${form.target}, centre ${form.centre}). Reference: ${reference || "to be generated"}. Please share batch timing and fee details.`;
 
-  if (step === 4) {
+  if (step === 5) {
     return (
       <div className="fade-up rounded-2xl bg-white p-6 text-center text-ink sm:p-10">
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-tealx/15 text-4xl text-tealx" aria-hidden="true">✓</div>
@@ -997,7 +999,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
 
       {step === 0 && (
         <fieldset className="mt-7">
-          <legend className="font-display text-xl font-extrabold text-navy">1. Choose the course to buy / enrol in</legend>
+          <legend className="font-display text-xl font-extrabold text-navy">1. Choose a course</legend>
           <p className="mt-1.5 text-sm text-muted">Tap a course. You can change it later — fees and batch timings are confirmed by Tanmoy Sir on enquiry.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {courses.map((c) => (
@@ -1021,16 +1023,9 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
       {step === 1 && (
         <div className="mt-7">
           <h3 className="font-display text-xl font-extrabold text-navy">2. Student details</h3>
-          <p className="mt-1.5 text-sm text-muted">Only name and mobile are required. Everything stays on this device in the demo.</p>
+          <p className="mt-1.5 text-sm text-muted">Only the student name is required in this step. Everything stays on this device in the demo.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div><label className={labelCls} htmlFor="student">Student full name *</label><input id="student" className={inputCls} value={form.student} onChange={set("student")} autoComplete="name" placeholder="e.g. Aarav Sharma" /></div>
-            <div><label className={labelCls} htmlFor="guardian">Parent / guardian name</label><input id="guardian" className={inputCls} value={form.guardian} onChange={set("guardian")} autoComplete="name" placeholder="Optional" /></div>
-            <div>
-              <label className={labelCls} htmlFor="phone">Mobile number *</label>
-              <input id="phone" className={inputCls} value={form.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" placeholder="10-digit mobile" aria-describedby="phone-help" />
-              <p id="phone-help" className={helpCls}>Used for batch timing, fee and admission updates.</p>
-            </div>
-            <div><label className={labelCls} htmlFor="email">Email</label><input id="email" className={inputCls} value={form.email} onChange={set("email")} type="email" autoComplete="email" placeholder="Optional" /></div>
             <div>
               <label className={labelCls} htmlFor="klass">Current class</label>
               <select id="klass" className={inputCls} value={form.klass} onChange={set("klass")}>
@@ -1044,7 +1039,20 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
 
       {step === 2 && (
         <div className="mt-7">
-          <h3 className="font-display text-xl font-extrabold text-navy">3. Course preferences</h3>
+          <h3 className="font-display text-xl font-extrabold text-navy">3. Parent / guardian contact details</h3>
+          <p className="mt-1.5 text-sm text-muted">A mobile number is required so batch and fee details can be shared.</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div><label className={labelCls} htmlFor="guardian">Parent / guardian name</label><input id="guardian" className={inputCls} value={form.guardian} onChange={set("guardian")} autoComplete="name" placeholder="Optional" /></div>
+            <div><label className={labelCls} htmlFor="phone">Mobile number *</label><input id="phone" className={inputCls} value={form.phone} onChange={set("phone")} inputMode="tel" autoComplete="tel" placeholder="10-digit mobile" aria-describedby="phone-help" /><p id="phone-help" className={helpCls}>Used for batch timing, fee and admission updates.</p></div>
+            <div><label className={labelCls} htmlFor="email">Email</label><input id="email" className={inputCls} value={form.email} onChange={set("email")} type="email" autoComplete="email" placeholder="Optional" /></div>
+            <div><label className={labelCls} htmlFor="contactMethod">Preferred contact method</label><select id="contactMethod" className={inputCls} value={form.contact} onChange={set("contact")}>{["WhatsApp", "Phone call", "Email"].map((k) => <option key={k}>{k}</option>)}</select><p className={helpCls}>Fastest: WhatsApp on +91 76868 23387.</p></div>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="mt-7">
+          <h3 className="font-display text-xl font-extrabold text-navy">4. Preferences or a question</h3>
           <p className="mt-1.5 text-sm text-muted">Tell us the goal and centre — exact batch timing is confirmed after enquiry.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
@@ -1065,20 +1073,14 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
                 {["Morning (to confirm)", "Evening (to confirm)", "Weekend (to confirm)", "Any"].map((k) => <option key={k}>{k}</option>)}
               </select>
             </div>
-            <div>
-              <label className={labelCls} htmlFor="contactMethod">Preferred contact method</label>
-              <select id="contactMethod" className={inputCls} value={form.contact} onChange={set("contact")}>
-                {["WhatsApp", "Phone call", "Email"].map((k) => <option key={k}>{k}</option>)}
-              </select>
-              <p className={helpCls}>Fastest: WhatsApp on +91 76868 23387.</p>
-            </div>
+            <div className="sm:col-span-2"><label className={labelCls} htmlFor="question">Your question (optional)</label><textarea id="question" className={`${inputCls} min-h-[96px] py-3`} value={form.question} onChange={(e)=>{setForm({...form,question:e.target.value}); if(error)setError("");}} placeholder="Ask about batches, boards, online classes or anything else" /></div>
           </div>
         </div>
       )}
 
-      {step === 3 && (
+      {step === 4 && (
         <div className="mt-7">
-          <h3 className="font-display text-xl font-extrabold text-navy">4. Review & mock checkout</h3>
+          <h3 className="font-display text-xl font-extrabold text-navy">5. Review and confirm</h3>
           <p className="mt-1.5 text-sm text-muted">This is a demonstration checkout. No real payment gateway opens and no money is charged.</p>
           <div className="mt-5 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
             <dl className="grid content-start gap-x-5 gap-y-1 sm:grid-cols-2">
@@ -1093,6 +1095,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
                 ["Centre / mode", form.centre],
                 ["Batch preference", form.batch],
                 ["Contact via", form.contact],
+                ["Question", form.question || "—"],
               ].map(([k, v]) => (
                 <div key={k} className="border-b border-border px-1 py-2.5">
                   <dt className="text-xs font-bold uppercase tracking-wider text-muted">{k}</dt>
@@ -1140,7 +1143,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
           </button>
         )}
         <button onClick={next} className="min-h-[52px] flex-1 rounded-full bg-amberx font-display font-extrabold text-navy transition hover:brightness-110">
-          {step === 0 ? "Continue with this course →" : step === 3 ? "Confirm mock admission · Pay ₹0" : "Continue →"}
+          {step === 0 ? "Continue with this course →" : step === 4 ? "Confirm mock admission · Pay ₹0" : "Continue →"}
         </button>
       </div>
       <p className="mt-3 text-center text-xs font-semibold text-muted">Demo only · No data sent or stored online · Real fee & batch confirmed by Tanmoy Sir</p>
