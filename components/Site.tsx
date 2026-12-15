@@ -7,7 +7,7 @@ import { courses, filters, faqs, gallery, type Course } from "@/lib/data";
 const AtomCanvas = dynamic(() => import("./AtomCanvas"), {
   ssr: false,
   loading: () => (
-    <div className="grid h-[340px] place-items-center text-8xl text-cyanx sm:h-[440px] lg:h-[520px]" aria-hidden="true">
+    <div className="grid h-[280px] place-items-center text-8xl text-cyanx min-[420px]:h-[340px] sm:h-[440px] lg:h-[520px]" aria-hidden="true">
       ∑
     </div>
   ),
@@ -26,15 +26,15 @@ const NAV = [
 function Logo({ dark = false }: { dark?: boolean }) {
   return (
     <a href="#home" className="flex items-center gap-3" aria-label="TD Physics Classes home">
-      <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-navy text-2xl font-extrabold text-cyanx ring-1 ring-cyanx/40">
+      <span className="relative grid h-10 w-10 shrink-0 sm:h-11 sm:w-11 place-items-center rounded-xl bg-navy text-2xl font-extrabold text-cyanx ring-1 ring-cyanx/40">
         ∑
         <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amberx" aria-hidden="true" />
       </span>
       <span className="leading-tight">
-        <span className={`block font-display text-lg font-extrabold tracking-tight ${dark ? "text-navy" : "text-white"}`}>
+        <span className={`block truncate font-display text-base font-extrabold tracking-tight min-[380px]:text-lg ${dark ? "text-navy" : "text-white"}`}>
           TD Physics Classes
         </span>
-        <span className={`block text-[11px] font-semibold uppercase tracking-[0.18em] ${dark ? "text-muted" : "text-cyansoft"}`}>
+        <span className={`hidden text-[11px] font-semibold uppercase tracking-[0.18em] min-[420px]:block ${dark ? "text-muted" : "text-cyansoft"}`}>
           Tanmoy Sir · JEE · NEET · Boards
         </span>
       </span>
@@ -121,6 +121,17 @@ export default function Site() {
   const [whatsappOpen, setWhatsappOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [enrollCourse, setEnrollCourse] = useState<Course | null>(null);
+  const [activeSection, setActiveSection] = useState("home");
+
+  useEffect(() => {
+    const ids = ["home", "courses", "enroll", "gallery", "contact"];
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActiveSection(e.target.id)),
+      { rootMargin: "-35% 0px -55% 0px" }
+    );
+    ids.forEach((id) => { const el = document.getElementById(id); if (el) observer.observe(el); });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     try {
@@ -156,7 +167,7 @@ export default function Site() {
 
       {/* NAV */}
       <header className="sticky top-0 z-50 bg-navy/95 shadow-lg shadow-navy/20 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 sm:py-3">
           <Logo />
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
             {NAV.map(([label, href]) => (
@@ -208,12 +219,12 @@ export default function Site() {
             </span>
           ))}
         </div>
-        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-16 pt-12 sm:px-6 lg:grid-cols-2 lg:pb-24 lg:pt-16">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-12 pt-9 sm:gap-8 sm:px-6 sm:pb-16 sm:pt-12 lg:grid-cols-2 lg:pb-24 lg:pt-16">
           <div className="fade-up">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cyansoft ring-1 ring-cyanx/30">
               Learn · Explore · Excel
             </p>
-            <h1 className="mt-5 font-display text-[2.75rem] font-extrabold leading-[1.02] tracking-tight sm:text-7xl">
+            <h1 className="text-balance mt-5 font-display text-[clamp(2.35rem,11vw,4.5rem)] font-extrabold leading-[1.02] tracking-tight">
               Understand Physics.
               <span className="relative block text-cyanx">Master Your Future.<svg className="absolute -bottom-2 left-0 w-56 text-amberx" viewBox="0 0 220 12" fill="none" aria-hidden="true"><path d="M3 9C60 3 160 3 217 8" stroke="currentColor" strokeWidth="5" strokeLinecap="round"/></svg></span>
             </h1>
@@ -221,15 +232,15 @@ export default function Site() {
               Build strong concepts, solve challenging problems and prepare confidently for board
               examinations, JEE and NEET with Tanmoy Sir.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#courses" className="inline-flex min-h-[52px] items-center rounded-full bg-amberx px-7 font-display font-extrabold text-navy transition hover:brightness-110">
+            <div className="mt-7 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
+              <a href="#courses" className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-amberx px-6 text-center font-display font-extrabold text-navy transition hover:brightness-110 sm:px-7">
                 Explore Courses
               </a>
-              <a href="#enroll" className="inline-flex min-h-[52px] items-center rounded-full px-7 font-display font-extrabold text-white ring-2 ring-cyanx transition hover:bg-cyanx/15">
+              <a href="#enroll" className="inline-flex min-h-[52px] items-center justify-center rounded-full px-6 text-center font-display font-extrabold text-white ring-2 ring-cyanx transition hover:bg-cyanx/15 sm:px-7">
                 Enquire Now
               </a>
             </div>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold text-cyansoft">
+            <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px] font-semibold text-cyansoft sm:flex sm:flex-wrap sm:gap-x-6 sm:text-sm">
               <span>
                 <span className="text-amberx">★★★★★</span> 4.9 · 274 Google reviews
               </span>
@@ -245,8 +256,8 @@ export default function Site() {
               Interactive atom — move your cursor
             </p>
             <figure className="relative mt-6 overflow-hidden rounded-[2rem] ring-1 ring-white/15 shadow-2xl">
-              <span className="absolute left-4 top-4 z-10 rounded-2xl bg-white/95 px-4 py-2 text-sm font-extrabold text-navy shadow-lg">★ 4.9 <span className="font-semibold text-muted">· 274 reviews</span></span>
-              <span className="absolute bottom-14 right-4 z-10 rounded-2xl bg-navy/90 px-4 py-2 text-sm font-extrabold text-white shadow-lg ring-1 ring-cyanx/40">JEE · NEET · Boards</span>
+              <span className="absolute left-3 top-3 z-10 rounded-2xl bg-white/95 px-3 py-1.5 text-xs font-extrabold text-navy shadow-lg sm:left-4 sm:top-4 sm:px-4 sm:py-2 sm:text-sm">★ 4.9 <span className="font-semibold text-muted">· 274 reviews</span></span>
+              <span className="absolute bottom-14 right-3 z-10 rounded-2xl bg-navy/90 px-3 py-1.5 text-xs font-extrabold text-white shadow-lg ring-1 ring-cyanx/40 sm:right-4 sm:px-4 sm:py-2 sm:text-sm">JEE · NEET · Boards</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/images/hero-physics-classroom.jpg" alt="Illustrative physics classroom with teacher explaining projectile motion and circuits" className="aspect-[16/10] w-full object-cover" loading="eager" />
               <figcaption className="bg-white/5 px-5 py-3 text-xs font-semibold text-cyansoft">Concept-first classroom learning · Illustrative image</figcaption>
@@ -258,7 +269,7 @@ export default function Site() {
       <div className="overflow-hidden bg-amberx py-3" aria-hidden="true"><div className="ticker-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-extrabold uppercase tracking-widest text-navy">{Array(2).fill(["Physics IX–XII","JEE Main + Advanced","NEET","KVPY","IIT Foundation","CBSE · ISC · WB","Online Classes","Dum Dum · Barasat · Belghoria"]).flat().map((t,i)=>(<span key={i}>∑ {t}</span>))}</div></div>
       {/* HIGHLIGHTS */}
       <section aria-label="Highlights" className="border-b border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-10 sm:px-6 lg:grid-cols-6">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-8 sm:grid-cols-3 sm:gap-4 sm:px-6 sm:py-10 lg:grid-cols-6">
           {[
             ["∑", "Foundation to Advanced"],
             ["✎", "Board Preparation"],
@@ -351,14 +362,14 @@ export default function Site() {
             Eight focused Physics tracks — Foundation, Class XI–XII, JEE, NEET and Board preparation.
             Fees and batch timings are shared on enquiry.
           </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-2" role="tablist" aria-label="Course filters">
+          <div className="no-scrollbar snap-rail -mx-4 mt-9 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0" role="tablist" aria-label="Course filters">
             {filters.map((f) => (
               <button
                 key={f}
                 role="tab"
                 aria-selected={filter === f}
                 onClick={() => setFilter(f)}
-                className={`min-h-[44px] rounded-full px-5 text-sm font-bold transition ${
+                className={`min-h-[44px] shrink-0 rounded-full px-5 text-sm font-bold transition ${
                   filter === f ? "bg-navy text-white" : "bg-mist text-ink ring-1 ring-slate-200 hover:ring-cyanx"
                 }`}
               >
@@ -444,6 +455,29 @@ export default function Site() {
         </div>
       </section>
 
+      {/* VISUAL PHYSICS DIAGRAMS */}
+      <section aria-label="Physics diagrams" className="overflow-hidden bg-mist py-16 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <p className="eyebrow mx-auto flex w-fit bg-amberx/20 text-navy">See It · Draw It · Solve It</p>
+          <h2 className="text-balance mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">Physics, visualised diagram by diagram</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-muted">Board, JEE and NEET toppers draw first. Every chapter at TD Physics is taught with clean diagrams, derivations and numericals.</p>
+        </div>
+        <div className="no-scrollbar snap-rail mx-auto mt-10 flex max-w-7xl gap-4 overflow-x-auto px-4 pb-2 sm:px-6 lg:grid lg:grid-cols-4 lg:overflow-visible">
+          {[
+            ["/images/diagram-projectile.svg", "Projectile Motion", "Range, height & time of flight"],
+            ["/images/diagram-circuit.svg", "Electric Circuit", "Ohm's law in real circuits"],
+            ["/images/diagram-lens.svg", "Convex Lens", "Ray diagrams made simple"],
+            ["/images/diagram-wave.svg", "Waves & SHM", "Amplitude, wavelength & frequency"],
+          ].map(([src, title, text]) => (
+            <figure key={src} className="card-lift w-[82vw] max-w-[340px] shrink-0 overflow-hidden rounded-[1.75rem] bg-navy shadow-lg sm:w-[46vw] lg:w-auto lg:max-w-none">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={`${title} physics diagram`} loading="lazy" className="aspect-[10/7] w-full object-cover" />
+              <figcaption className="p-5"><span className="block font-display font-extrabold text-white">{title}</span><span className="mt-1 block text-sm text-cyansoft">{text}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
       {/* RESULTS */}
       <section id="results" className="bg-navy py-16 text-white lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -471,26 +505,26 @@ export default function Site() {
       <section id="gallery" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
         <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">Photo Gallery</p>
         <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">Inside the classroom</h2>
-        <div className="mt-8 flex flex-wrap justify-center gap-2">
+        <div className="no-scrollbar snap-rail -mx-4 mt-8 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0">
           {["All", "Classroom", "Students", "Lab", "Topics"].map((c) => (
             <button
               key={c}
               onClick={() => setGalleryFilter(c)}
               aria-pressed={galleryFilter === c}
-              className={`min-h-[42px] rounded-full px-5 text-sm font-bold transition ${galleryFilter === c ? "bg-navy text-white" : "bg-white ring-1 ring-slate-200 hover:ring-cyanx"}`}
+              className={`min-h-[42px] shrink-0 rounded-full px-5 text-sm font-bold transition ${galleryFilter === c ? "bg-navy text-white" : "bg-white ring-1 ring-slate-200 hover:ring-cyanx"}`}
             >
               {c}
             </button>
           ))}
         </div>
-        <div className="mt-10 columns-1 gap-5 sm:columns-2 lg:columns-3">
+        <div className="mt-10 columns-2 gap-3 sm:gap-5 lg:columns-3">
           {visibleGallery.map((g) => {
             const idx = gallery.indexOf(g);
             return (
-              <button key={g.src} onClick={() => setLightbox(idx)} className="card-lift group relative mb-5 block w-full overflow-hidden rounded-[1.75rem] text-left shadow-md ring-1 ring-slate-200/60">
+              <button key={g.src} onClick={() => setLightbox(idx)} className="card-lift group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-3xl text-left shadow-md ring-1 ring-slate-200/60 sm:mb-5 sm:rounded-[1.75rem]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={g.src} alt={g.label} loading="lazy" className="w-full object-cover transition duration-500 group-hover:scale-105" />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/95 via-navy/70 to-transparent px-5 pb-4 pt-12 text-sm font-bold text-white">
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy/95 via-navy/70 to-transparent px-3 pb-3 pt-10 text-xs font-bold leading-snug text-white sm:px-5 sm:pb-4 sm:pt-12 sm:text-sm">
                   {g.label} <span className="font-semibold text-cyansoft">· {g.category}</span>
                 </span>
               </button>
@@ -621,7 +655,7 @@ export default function Site() {
               >
                 Open in Google Maps
               </a>
-              <a href="#enroll" className="mt-6 inline-flex min-h-[50px] items-center rounded-full bg-amberx px-7 font-display font-extrabold text-navy">
+              <a href="#enroll" className="ml-0 mt-3 inline-flex min-h-[50px] items-center rounded-full bg-amberx px-7 font-display font-extrabold text-navy sm:ml-3 sm:mt-6">
                 Enquire Now
               </a>
             </div>
@@ -630,8 +664,8 @@ export default function Site() {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-navy pb-28 pt-14 text-white sm:pb-14">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 md:grid-cols-4">
+      <footer className="bg-navy pb-36 pt-14 text-white lg:pb-14">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           <div>
             <Logo />
             <p className="mt-4 text-sm leading-relaxed text-cyansoft">
@@ -675,22 +709,39 @@ export default function Site() {
         </div>
       </footer>
 
-      {/* Mobile sticky CTA + WhatsApp */}
-      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 bg-navy/95 p-3 backdrop-blur sm:hidden">
-        <a href="#enroll" className="grid min-h-[50px] place-items-center rounded-full bg-amberx font-display font-extrabold text-navy">Enquire Now</a>
-        <button onClick={() => setWhatsappOpen(true)} className="min-h-[50px] rounded-full bg-[#25D366] font-display font-extrabold text-navy">WhatsApp</button>
-      </div>
+      {/* Mobile / tablet bottom navigation — app-style, Pinterest/coaching inspired */}
+      <nav aria-label="Bottom" className="bottom-nav fixed inset-x-0 bottom-0 z-40 lg:hidden">
+        <div className="mx-auto grid max-w-xl grid-cols-5 items-end gap-1 rounded-t-[1.75rem] border-t border-white/10 bg-navy/95 px-2 pt-2 shadow-[0_-12px_36px_rgba(11,23,48,.35)] backdrop-blur">
+          {[
+            ["home", "#home", "⌂", "Home"],
+            ["courses", "#courses", "∑", "Courses"],
+          ].map(([id, href, icon, label]) => (
+            <a key={id} href={href} aria-current={activeSection === id ? "page" : undefined} className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold transition ${activeSection === id ? "bg-white/10 text-amberx" : "text-cyansoft"}`}>
+              <span className="text-xl leading-none" aria-hidden="true">{icon}</span>{label}
+            </a>
+          ))}
+          <a href="#enroll" aria-current={activeSection === "enroll" ? "page" : undefined} className="relative -mt-7 flex min-h-[68px] flex-col items-center justify-center gap-0.5 rounded-full bg-amberx text-[11px] font-extrabold text-navy shadow-xl shadow-amberx/30 ring-4 ring-mist">
+            <span className="text-2xl leading-none" aria-hidden="true">✎</span>Enquire
+          </a>
+          <a href="#gallery" aria-current={activeSection === "gallery" ? "page" : undefined} className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold transition ${activeSection === "gallery" ? "bg-white/10 text-amberx" : "text-cyansoft"}`}>
+            <span className="text-xl leading-none" aria-hidden="true">▦</span>Gallery
+          </a>
+          <button onClick={() => setWhatsappOpen(true)} aria-label="Open WhatsApp enquiry" className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold text-[#25D366]">
+            <span className="text-xl leading-none" aria-hidden="true">✆</span>WhatsApp
+          </button>
+        </div>
+      </nav>
       <button
         onClick={() => setWhatsappOpen(true)}
         aria-label="Open WhatsApp enquiry"
-        className="fixed bottom-24 right-5 z-40 hidden h-16 w-16 place-items-center rounded-full bg-[#25D366] text-3xl shadow-xl shadow-navy/30 transition hover:scale-105 sm:bottom-6 sm:grid"
+        className="fixed bottom-6 right-5 z-40 hidden h-16 w-16 place-items-center rounded-full bg-[#25D366] text-3xl shadow-xl shadow-navy/30 transition hover:scale-105 lg:grid"
       >
         <span aria-hidden="true">✆</span>
       </button>
       <a
         href="#home"
         aria-label="Back to top"
-        className="fixed bottom-24 left-5 z-40 hidden h-12 w-12 place-items-center rounded-full bg-navy font-extrabold text-white shadow-lg sm:bottom-6 sm:grid"
+        className="fixed bottom-6 left-5 z-40 hidden h-12 w-12 place-items-center rounded-full bg-navy font-extrabold text-white shadow-lg lg:grid"
       >
         ↑
       </a>
@@ -760,7 +811,7 @@ export default function Site() {
             ready below.
           </p>
           <p className="mt-4 rounded-2xl bg-mist p-5 font-semibold leading-relaxed text-ink ring-1 ring-slate-200">{whatsappMessage}</p>
-          <div className="mt-5 flex gap-3">
+          <div className="mt-5 grid gap-3 sm:flex">
             <a
               href={`https://wa.me/917686823387?text=${encodeURIComponent(whatsappMessage)}`}
               target="_blank" rel="noreferrer"
@@ -796,8 +847,8 @@ function Modal({ children, onClose, label }: { children: React.ReactNode; onClos
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-[70] overflow-y-auto bg-navy/80 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
-      <div className="fade-up relative mx-auto my-8 w-full max-w-2xl rounded-3xl bg-white p-7 shadow-2xl sm:p-9" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-[70] flex items-end overflow-y-auto bg-navy/80 backdrop-blur-sm sm:items-start sm:p-4" role="dialog" aria-modal="true" aria-label={label} onClick={onClose}>
+      <div className="fade-up relative mx-auto max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-t-[2rem] bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:my-8 sm:max-h-none sm:rounded-3xl sm:p-9" onClick={(e) => e.stopPropagation()}>
         <button onClick={onClose} aria-label="Close" className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-mist font-extrabold text-navy ring-1 ring-slate-200">
           ✕
         </button>

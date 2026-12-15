@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,6 +11,13 @@ export const metadata: Metadata = {
       "Physics coaching for Classes IX–XII, JEE, NEET and Boards with Tanmoy Sir. Learn. Explore. Excel.",
     type: "website",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0B1730",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
