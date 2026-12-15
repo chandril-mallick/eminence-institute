@@ -770,7 +770,7 @@ Real student success, powered by concept clarity and consistent practice.
       </section>
 
       {/* FOOTER (separate global element) */}
-      <footer className="bg-navy pb-[calc(10rem+env(safe-area-inset-bottom))] pt-14 text-white lg:pb-14">
+      <footer className="bg-navy pb-[calc(7rem+env(safe-area-inset-bottom))] pt-14 text-white lg:pb-14">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           <div>
             <Logo />
@@ -816,8 +816,8 @@ Real student success, powered by concept clarity and consistent practice.
       </footer>
 
       {/* Mobile / tablet bottom navigation — app-style, Pinterest/coaching inspired */}
-      <nav aria-label="Bottom" className="bottom-nav fixed inset-x-0 bottom-0 z-40 lg:hidden">
-        <div className="mx-auto grid max-w-xl grid-cols-5 items-end gap-1 rounded-t-[1.75rem] border-t border-white/10 bg-navy/95 px-1.5 pt-2 shadow-[0_-12px_36px_rgba(15,23,42,.35)] backdrop-blur min-[380px]:px-2">
+      <nav aria-label="Bottom" className="bottom-nav fixed inset-x-0 bottom-0 z-40 rounded-t-[1.75rem] border-t border-white/10 bg-navy shadow-[0_-12px_36px_rgba(15,23,42,.35)] lg:hidden">
+        <div className="mx-auto grid w-full max-w-xl grid-cols-5 items-end gap-1 px-1.5 pb-2 pt-2 min-[380px]:px-2">
           {[
             ["home", "#home", "⌂", "Home"],
             ["courses", "#courses", "∑", "Courses"],

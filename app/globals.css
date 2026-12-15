@@ -65,7 +65,7 @@ h1,h2,h3{letter-spacing:-.02em}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 html,body{max-width:100%;overflow-x:clip}
-body{padding-bottom:env(safe-area-inset-bottom)}
+body{padding-bottom:0}
 img,svg,video,canvas{max-width:100%}
 button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid #F59E0B;outline-offset:3px;border-radius:8px}
@@ -73,7 +73,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .no-scrollbar::-webkit-scrollbar{display:none}
 .snap-rail{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .snap-rail>*{scroll-snap-align:start}
-.bottom-nav{padding-bottom:max(.55rem,env(safe-area-inset-bottom))}
+.bottom-nav{bottom:0;margin:0;padding-bottom:env(safe-area-inset-bottom);background:#0F172A}
 .text-balance{text-wrap:balance}
 @media(max-width:640px){
  html{scroll-padding-top:88px}
@@ -111,9 +111,11 @@ h2{font-size:clamp(1.65rem,7vw,2.5rem);line-height:1.15}
 
 /* 12-section restructure: bottom-nav cutoff, 320-430px audit */
 @media(max-width:1023px){
-  /* Reserve space for fixed bottom nav + raised Enquire so last content/footer is never hidden */
-  body{padding-bottom:calc(5.75rem + env(safe-area-inset-bottom))}
-  .bottom-nav{padding-bottom:max(.5rem,env(safe-area-inset-bottom))}
+  /* Nav sits flush at viewport bottom: safe-area inset is inside the
+     navy nav surface (no transparent blank strip below it). Footer
+     padding alone reserves clearance, so body needs no extra padding. */
+  body{padding-bottom:0}
+  .bottom-nav{bottom:0;margin-bottom:0;padding-bottom:env(safe-area-inset-bottom)}
   .bottom-nav a,.bottom-nav button{min-width:0}
   section[id],div[id="contact"]{scroll-margin-top:5.5rem}
 }
