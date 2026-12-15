@@ -124,3 +124,7 @@ h2{font-size:clamp(1.65rem,7vw,2.5rem);line-height:1.15}
 .rail{scroll-padding-inline:1rem}
 img{height:auto}
 iframe{max-width:100%}
+
+/* Mobile aesthetic flat design: side-rounded sections, no heavy cards */
+.aesthetic-side{border-radius:2rem .75rem 2rem .75rem}
+@media(min-width:640px){.aesthetic-side{border-radius:2.5rem 1rem 2.5rem 1rem}}

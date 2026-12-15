@@ -74,6 +74,28 @@ function ContactIcon({ kind }: { kind: string }) {
   );
 }
 
+function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.8l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1.1 2.2-.2 3.9a11.6 11.6 0 0 0 4.5 4c1.7.8 2.3.9 3.1.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/>
+    </svg>
+  );
+}
+
+function PhoneIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />
+    </svg>
+  );
+}
+
+function LineIcon({ d, className = "h-5 w-5" }: { d: React.ReactNode; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+  );
+}
+
 function CarouselControls({ targetRef, label }: { targetRef: RefObject<HTMLDivElement | HTMLOListElement | null>; label: string }) {
   const scroll = (dir: 1 | -1) => targetRef.current?.scrollBy({ left: dir * Math.min(targetRef.current.clientWidth * 0.85, 380), behavior: "smooth" });
   return (
@@ -358,40 +380,48 @@ export default function Site() {
 
       {/* TANMOY SIR (Section 3) */}
       <section data-section="3-tanmoy-sir" id="teacher" className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16 lg:pb-24">
-        <div className="grid overflow-hidden rounded-3xl bg-navy text-white shadow-xl lg:grid-cols-[1fr_1.4fr]">
-          <figure className="relative min-h-[320px]">
+        <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
+          <figure className="aesthetic-side relative min-h-[300px] overflow-hidden sm:min-h-[380px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/classroom-celebration.jpg" alt="Tanmoy Sir with a student at a TD Physics Classes classroom celebration, from the institute Google profile" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
           </figure>
-          <div className="p-8 sm:p-12">
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-amberx">Meet Your Teacher</p>
-            <h3 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">Tanmoy Sir</h3>
-            <p className="mt-1 font-semibold text-cyansoft">Physics Educator — TD Physics Classes</p>
-            <p className="mt-5 leading-relaxed text-cyansoft">
+          <div className="px-1 sm:px-2">
+            <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">Meet Your Teacher</p>
+            <h3 className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl">Tanmoy Sir</h3>
+            <p className="mt-1 font-semibold text-tealx">Physics Educator — TD Physics Classes</p>
+            <p className="mt-5 leading-relaxed text-muted">
               Tanmoy Sir teaches Physics for Classes IX–XII with a simple promise: understand the
               concept, and the formula takes care of itself. His classroom focuses on clarity,
               numerical practice and exam temperament for Boards, JEE and NEET.
             </p>
-            <dl className="mt-7 grid gap-4 text-sm sm:grid-cols-2">
+            <dl className="mt-7 grid gap-x-8 gap-y-5 text-sm sm:grid-cols-2">
               {[
-                ["Experience", "10+ years teaching Physics (as listed on Google Business Profile)"],
-                ["Teaching focus", "Boards, JEE, NEET, KVPY and IIT Foundation"],
-                ["Expertise", "NEET · JEE Main + Advanced · KVPY · Boards IX–XII"],
-                ["Philosophy", "Understand first. Memorise never."],
-              ].map(([k, v]) => (
-                <div key={k} className="border-t border-white/10 py-3">
-                  <dt className="text-xs font-bold uppercase tracking-wider text-amberx">{k}</dt>
-                  <dd className="mt-1 font-semibold">{v}</dd>
+                ["Experience", "10+ years teaching Physics (as listed on Google Business Profile)", <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3.5 2" /></>],
+                ["Teaching focus", "Boards, JEE, NEET, KVPY and IIT Foundation", <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>],
+                ["Expertise", "NEET · JEE Main + Advanced · KVPY · Boards IX–XII", <path d="M18 5H8l6 7-6 7h10" />],
+                ["Philosophy", "Understand first. Memorise never.", <><circle cx="12" cy="12" r="8.5" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>],
+              ].map(([k, v, icon]) => (
+                <div key={k as string} className="flex gap-3.5">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amberx/20 text-navy" aria-hidden="true">
+                    <LineIcon d={icon as React.ReactNode} />
+                  </span>
+                  <div className="min-w-0 pt-0.5">
+                    <dt className="text-xs font-bold uppercase tracking-wider text-cyanx">{k}</dt>
+                    <dd className="mt-1 font-semibold leading-snug text-ink">{v}</dd>
+                  </div>
                 </div>
               ))}
             </dl>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#enroll" className="inline-flex min-h-[50px] items-center rounded-full bg-amberx px-7 font-display font-extrabold text-navy transition hover:brightness-110">
-                Enquire with Tanmoy Sir
+              <a href="#enroll" className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-amberx px-6 font-display font-extrabold text-navy transition hover:brightness-110">
+                Enquire with Tanmoy Sir <span aria-hidden="true">→</span>
               </a>
-              <button onClick={() => setWhatsappOpen(true)} className="min-h-[50px] rounded-full px-7 font-display font-extrabold text-white ring-2 ring-tealx transition hover:bg-tealx/15">
-                WhatsApp Sir
+              <button onClick={() => setWhatsappOpen(true)} className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-tealx px-6 font-display font-extrabold text-white transition hover:brightness-110">
+                <WhatsAppIcon /> WhatsApp Sir
               </button>
+              <a href="tel:+917686823387" className="inline-flex min-h-[50px] items-center gap-2 rounded-full px-6 font-display font-extrabold text-navy ring-2 ring-navy/20 transition hover:ring-navy">
+                <PhoneIcon className="h-[18px] w-[18px]" /> Call Sir
+              </a>
             </div>
           </div>
         </div>
@@ -468,21 +498,21 @@ export default function Site() {
       <section data-section="5-methodology" id="methodology" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:py-24">
         <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">Teaching Methodology</p>
         <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">How Physics is taught here</h2>
-        <ol ref={methodologyRailRef} className="rail tilt-scene -mx-4 mt-10 px-4 sm:-mx-6 sm:px-6" aria-label="Teaching methodology carousel">
+        <ol ref={methodologyRailRef} className="rail -mx-4 mt-10 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-8 lg:overflow-visible lg:px-0" aria-label="Teaching methodology carousel">
           {[
             ["01", "Understand the Concept", "Real-world intuition before any formula."],
             ["02", "Learn the Formula and Derivation", "Derive it once, remember it for longer."],
             ["03", "Practise Numerical Problems", "Graded numericals and MCQ practice."],
             ["04", "Revise and Test Your Understanding", "Tests, error logs and revision cycles."],
           ].map(([n, t, d]) => (
-            <li key={n} className="tilt-card relative w-[min(78vw,300px)] rounded-2xl bg-navy p-6 text-white sm:w-[300px]">
-              <span className="font-mono text-5xl font-extrabold text-amberx/60">{n}</span>
-              <h3 className="mt-3 font-display text-lg font-extrabold">{t}</h3>
-              <p className="mt-2 text-sm text-cyansoft">{d}</p>
+            <li key={n} className="aesthetic-side relative w-[min(74vw,280px)] border-l-4 border-amberx bg-white py-6 pl-6 pr-5 sm:w-[280px] lg:w-auto">
+              <span className="font-mono text-4xl font-extrabold text-cyanx/35">{n}</span>
+              <h3 className="mt-3 font-display text-lg font-extrabold text-navy">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{d}</p>
             </li>
           ))}
         </ol>
-        <CarouselControls targetRef={methodologyRailRef} label="teaching methodology" />
+        <div className="lg:hidden"><CarouselControls targetRef={methodologyRailRef} label="teaching methodology" /></div>
       </section>
 
       {/* WHY CHOOSE (Section 6) */}
@@ -588,21 +618,21 @@ Real student success, powered by concept clarity and consistent practice.
             </button>
           ))}
         </div>
-        <div className="mt-10 columns-2 gap-3 sm:gap-5 lg:columns-3">
+        <div className="mt-8 grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
           {visibleGallery.map((g) => {
             const idx = gallery.indexOf(g);
             return (
-              <button key={g.src} onClick={() => setLightbox(idx)} className="card-lift group relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-3xl text-left shadow-md ring-1 ring-border/60 sm:mb-5 sm:rounded-[1.75rem]">
+              <button key={g.src} onClick={() => setLightbox(idx)} className="group relative block aspect-square w-full overflow-hidden rounded-2xl text-left sm:rounded-3xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.src} alt={g.label} loading="lazy" className="w-full object-cover transition duration-500 group-hover:scale-105" />
-                <span className="absolute inset-x-0 bottom-0 bg-navy/90 px-3 py-3 text-xs font-bold leading-snug text-white sm:px-5 sm:py-4 sm:text-sm">
-                  {g.label} <span className="font-semibold text-cyansoft">· {g.category}</span>
+                <img src={g.src} alt={g.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <span className="absolute inset-x-0 bottom-0 truncate bg-navy/85 px-2.5 py-2 text-[10px] font-bold text-white sm:px-4 sm:py-3 sm:text-sm">
+                  {g.label} <span className="hidden font-semibold text-cyansoft sm:inline">· {g.category}</span>
                 </span>
               </button>
             );
           })}
         </div>
-        <p className="text-center text-sm text-muted">
+        <p className="mt-6 text-center text-sm text-muted">
           Classroom moments, student celebrations and Physics concepts — a glimpse of learning at TD Physics Classes.
         </p>
       </section>
@@ -774,8 +804,8 @@ Real student success, powered by concept clarity and consistent practice.
               <li>Online classes available</li>
               <li>★ 4.9 · 274 Google reviews</li>
             </ul>
-            <button onClick={() => setWhatsappOpen(true)} className="mt-5 min-h-[46px] rounded-full bg-[#0D9488] px-6 font-display text-sm font-extrabold text-navy">
-              WhatsApp Enquiry
+            <button onClick={() => setWhatsappOpen(true)} className="mt-5 inline-flex min-h-[46px] items-center gap-2 rounded-full bg-tealx px-6 font-display text-sm font-extrabold text-white">
+              <WhatsAppIcon /> WhatsApp Enquiry
             </button>
           </div>
         </div>
@@ -803,7 +833,7 @@ Real student success, powered by concept clarity and consistent practice.
             <span className="text-xl leading-none" aria-hidden="true">▦</span>Gallery
           </a>
           <button onClick={() => setWhatsappOpen(true)} aria-label="Open WhatsApp enquiry" className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold text-[#0D9488]">
-            <span className="text-xl leading-none" aria-hidden="true">✆</span>WhatsApp
+            <WhatsAppIcon className="h-6 w-6" />WhatsApp
           </button>
         </div>
       </nav>
@@ -896,7 +926,7 @@ Real student success, powered by concept clarity and consistent practice.
               target="_blank" rel="noreferrer"
               className="grid min-h-[50px] flex-1 place-items-center rounded-full bg-[#0D9488] font-display font-extrabold text-navy"
             >
-              Open WhatsApp
+              <span className="inline-flex items-center gap-2"><WhatsAppIcon /> Open WhatsApp</span>
             </a>
             <button
               onClick={async () => {
@@ -1000,7 +1030,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
 
   if (step === 5) {
     return (
-      <div className="fade-up rounded-2xl bg-white p-6 text-center text-ink sm:p-10">
+      <div className="aesthetic-side fade-up bg-white p-6 text-center text-ink sm:p-10">
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-tealx/15 text-4xl text-tealx" aria-hidden="true">✓</div>
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.22em] text-tealx">Admission enquiry confirmed · No payment taken today</p>
         <h3 className="mt-2 font-display text-3xl font-extrabold text-navy">You&apos;re on the list, {form.student.split(" ")[0] || "student"}!</h3>
@@ -1033,7 +1063,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
             rel="noreferrer"
             className="grid min-h-[52px] place-items-center rounded-full bg-[#0D9488] px-7 font-display font-extrabold text-white"
           >
-            Send enquiry on WhatsApp
+            <span className="inline-flex items-center gap-2"><WhatsAppIcon /> Send enquiry on WhatsApp</span>
           </a>
           <button onClick={reset} className="min-h-[52px] rounded-full px-7 font-display font-extrabold text-navy ring-2 ring-navy">
             Buy another course
@@ -1044,7 +1074,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
   }
 
   return (
-    <div className="rounded-2xl bg-white p-5 text-ink shadow-2xl shadow-navy/30 sm:p-8">
+    <div className="aesthetic-side bg-white p-5 text-ink sm:p-8">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyanx">Admission enquiry + course buying</p>
         <p className="shrink-0 rounded-full bg-mist px-3 py-1 text-xs font-extrabold text-navy ring-1 ring-border">Step {step + 1} of 5</p>
