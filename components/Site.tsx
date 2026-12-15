@@ -42,6 +42,17 @@ function Logo({ dark = false }: { dark?: boolean }) {
   );
 }
 
+function GoogleG({ className = "h-6 w-6" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 48 48" aria-label="Google" role="img">
+      <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
+      <path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+      <path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/>
+    </svg>
+  );
+}
+
 const onboardingScreens = [
   {
     kicker: "Welcome to TD Physics Classes",
@@ -220,7 +231,7 @@ export default function Site() {
           ))}
         </div>
         <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-12 pt-9 sm:gap-8 sm:px-6 sm:pb-16 sm:pt-12 lg:grid-cols-2 lg:pb-24 lg:pt-16">
-          <div className="fade-up">
+          <div className="fade-up relative z-10">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cyansoft ring-1 ring-cyanx/30">
               Learn · Explore · Excel
             </p>
@@ -240,22 +251,19 @@ export default function Site() {
                 Enquire Now
               </a>
             </div>
-            <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px] font-semibold text-cyansoft sm:flex sm:flex-wrap sm:gap-x-6 sm:text-sm">
-              <span>
-                <span className="text-amberx">★★★★★</span> 4.9 · 274 Google reviews
-              </span>
-              <span>Classes IX–XII</span>
-              <span>10+ years teaching</span>
-              <span>Online classes</span>
-              <span>JEE · NEET · Boards</span>
-            </div>
+            <a href="#reviews" className="mt-7 flex w-fit max-w-full items-center gap-3 rounded-full bg-white py-2 pl-3 pr-4 text-navy shadow-lg">
+              <GoogleG className="h-6 w-6 shrink-0" />
+              <span className="text-sm font-extrabold">4.9 <span className="text-amberx">★★★★★</span></span>
+              <span className="truncate text-xs font-semibold text-muted">274 Google reviews</span>
+            </a>
+            <p className="mt-4 text-sm font-semibold text-cyansoft">Classes IX–XII · 10+ years · Online classes · JEE · NEET · Boards</p>
           </div>
-          <div className="relative">
-            <AtomCanvas />
-            <p className="text-center text-xs font-semibold uppercase tracking-[0.2em] text-cyanx/70">
+          <div className="pointer-events-none absolute inset-0 lg:pointer-events-auto lg:relative" aria-hidden="false">
+            <AtomCanvas className="hero-atom-bg absolute inset-0 h-full w-full lg:relative lg:h-[520px]" />
+            <p className="hidden text-center text-xs font-semibold uppercase tracking-[0.2em] text-cyanx/70 lg:block">
               Interactive atom — move your cursor
             </p>
-            <figure className="relative mt-6 overflow-hidden rounded-[2rem] ring-1 ring-white/15 shadow-2xl">
+            <figure className="relative mt-6 hidden overflow-hidden rounded-[2rem] ring-1 ring-white/15 shadow-2xl lg:block">
               <span className="absolute left-3 top-3 z-10 rounded-2xl bg-white/95 px-3 py-1.5 text-xs font-extrabold text-navy shadow-lg sm:left-4 sm:top-4 sm:px-4 sm:py-2 sm:text-sm">★ 4.9 <span className="font-semibold text-muted">· 274 reviews</span></span>
               <span className="absolute bottom-14 right-3 z-10 rounded-2xl bg-navy/90 px-3 py-1.5 text-xs font-extrabold text-white shadow-lg ring-1 ring-cyanx/40 sm:right-4 sm:px-4 sm:py-2 sm:text-sm">JEE · NEET · Boards</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -269,19 +277,9 @@ export default function Site() {
       <div className="overflow-hidden bg-amberx py-3" aria-hidden="true"><div className="ticker-track flex w-max gap-10 whitespace-nowrap font-display text-sm font-extrabold uppercase tracking-widest text-navy">{Array(2).fill(["Physics IX–XII","JEE Main + Advanced","NEET","KVPY","IIT Foundation","CBSE · ISC · WB","Online Classes","Dum Dum · Barasat · Belghoria"]).flat().map((t,i)=>(<span key={i}>∑ {t}</span>))}</div></div>
       {/* HIGHLIGHTS */}
       <section aria-label="Highlights" className="border-b border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 py-8 sm:grid-cols-3 sm:gap-4 sm:px-6 sm:py-10 lg:grid-cols-6">
-          {[
-            ["∑", "Foundation to Advanced"],
-            ["✎", "Board Preparation"],
-            ["⚛", "JEE Preparation"],
-            ["✚", "NEET Preparation"],
-            ["◎", "Concept-Based Teaching"],
-            ["♡", "Personal Guidance"],
-          ].map(([icon, label]) => (
-            <div key={label} className="card-lift rounded-[1.75rem] bg-mist px-3 py-6 text-center ring-1 ring-slate-200/70">
-              <div className="text-2xl text-cyanx" aria-hidden="true">{icon}</div>
-              <p className="mt-1 text-sm font-bold text-ink">{label}</p>
-            </div>
+        <div className="no-scrollbar mx-auto flex max-w-7xl gap-8 overflow-x-auto px-4 py-5 sm:px-6 lg:justify-between">
+          {[["∑","Foundation to Advanced"],["✎","Board Preparation"],["⚛","JEE Preparation"],["✚","NEET Preparation"],["◎","Concept-Based"],["♡","Personal Guidance"]].map(([icon,label])=>(
+            <span key={label} className="flex shrink-0 items-center gap-2 text-sm font-bold text-ink"><span className="text-lg text-cyanx" aria-hidden="true">{icon}</span>{label}</span>
           ))}
         </div>
       </section>
@@ -338,7 +336,7 @@ export default function Site() {
                 ["Expertise", "NEET · JEE Main + Advanced · KVPY · Boards IX–XII"],
                 ["Philosophy", "Understand first. Memorise never."],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                <div key={k} className="border-t border-white/10 py-3">
                   <dt className="text-xs font-bold uppercase tracking-wider text-cyanx">{k}</dt>
                   <dd className="mt-1 font-semibold">{v}</dd>
                 </div>
@@ -377,9 +375,9 @@ export default function Site() {
               </button>
             ))}
           </div>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="rail tilt-scene -mx-4 mt-10 px-4 sm:-mx-6 sm:px-6">
             {visibleCourses.map((c) => (
-              <article key={c.id} className="fade-up flex flex-col rounded-3xl bg-mist p-6 ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-navy/10">
+              <article key={c.id} className="fade-up tilt-card clean-card flex w-[82vw] max-w-[340px] flex-col p-5 sm:w-[360px]">
                 <div className="flex items-center justify-between">
                   <span className="rounded-full px-3 py-1 text-xs font-extrabold text-navy" style={{ background: c.accent }}>
                     {c.category}
@@ -389,11 +387,11 @@ export default function Site() {
                 <h3 className="mt-4 font-display text-xl font-extrabold leading-snug text-navy">{c.title}</h3>
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{c.description}</p>
                 <ul className="mt-4 space-y-1.5 text-sm font-semibold text-ink">
-                  {c.outcomes.map((o) => (
+                  {c.outcomes.slice(0,2).map((o) => (
                     <li key={o}>✓ {o}</li>
                   ))}
                 </ul>
-                <p className="mt-4 text-xs font-semibold text-muted">Duration · Batch timing · Fee — shared on enquiry</p>
+                <p className="mt-4 text-xs font-semibold text-muted">Fee & batch timing on enquiry</p>
                 <div className="mt-5 flex gap-2">
                   <button onClick={() => setSelected(c)} className="min-h-[46px] flex-1 rounded-full font-display text-sm font-extrabold text-navy ring-2 ring-navy transition hover:bg-navy hover:text-white">
                     View Details
@@ -419,14 +417,14 @@ export default function Site() {
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
         <p className="eyebrow mx-auto flex w-fit bg-cyanx/10 text-cyanx">Teaching Methodology</p>
         <h2 className="mt-3 text-center font-display text-3xl font-extrabold text-navy sm:text-4xl">How Physics is taught here</h2>
-        <ol className="mt-12 grid gap-6 md:grid-cols-4">
+        <ol className="rail tilt-scene -mx-4 mt-10 px-4 sm:-mx-6 sm:px-6">
           {[
             ["01", "Understand the Concept", "Real-world intuition before any formula."],
             ["02", "Formula & Derivation", "Derive it once, remember it forever."],
             ["03", "Solve Problems", "Graded numericals and MCQ practice."],
             ["04", "Revise & Evaluate", "Tests, error logs and revision cycles."],
           ].map(([n, t, d]) => (
-            <li key={n} className="relative rounded-3xl bg-navy p-7 text-white">
+            <li key={n} className="tilt-card relative w-[78vw] max-w-[300px] rounded-2xl bg-navy p-6 text-white sm:w-[300px]">
               <span className="font-display text-5xl font-extrabold text-cyanx/30">{n}</span>
               <h3 className="mt-3 font-display text-lg font-extrabold">{t}</h3>
               <p className="mt-2 text-sm text-cyansoft">{d}</p>
@@ -435,7 +433,7 @@ export default function Site() {
         </ol>
 
         <h3 className="mt-20 text-center font-display text-3xl font-extrabold text-navy">Why choose TD Physics?</h3>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rail tilt-scene -mx-4 mt-8 px-4 sm:-mx-6 sm:px-6">
           {[
             ["◎", "Concept-Oriented Teaching", "Understanding over rote learning, always."],
             ["▦", "Structured Learning", "Chapter-wise plan for Boards, JEE & NEET."],
@@ -446,7 +444,7 @@ export default function Site() {
             ["★", "4.9★ Student Trust", "274 Google reviews from students & parents."],
             ["∑", "Physics-Only Focus", "One subject, taught deeply by Tanmoy Sir."],
           ].map(([icon, t, d]) => (
-            <div key={t} className="card-lift rounded-[1.75rem] bg-white p-7 ring-1 ring-slate-200">
+            <div key={t} className="tilt-card clean-card w-[76vw] max-w-[290px] p-5 sm:w-[290px]">
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-cyanx/15 text-xl font-extrabold text-cyanx" aria-hidden="true">{icon}</div>
               <h4 className="mt-4 font-display font-extrabold text-navy">{t}</h4>
               <p className="mt-1.5 text-sm text-muted">{d}</p>
@@ -487,14 +485,16 @@ export default function Site() {
             Demonstration layout — real student results, photos and testimonials will be published
             here by the institute with student and parent consent. No ranks or scores are claimed on this demo.
           </p>
-          <div className="mt-12 grid gap-6 md:grid-cols-3">
-            {["Board Results", "JEE Achievements", "NEET Achievements"].map((cat) => (
-              <article key={cat} className="rounded-3xl bg-white/5 p-7 ring-1 ring-white/10">
-                <span className="rounded-full bg-amberx px-3 py-1 text-xs font-extrabold text-navy">DEMO</span>
-                <div className="mt-5 grid h-20 w-20 place-items-center rounded-full bg-cyanx/15 text-4xl" aria-hidden="true">🎓</div>
-                <h3 className="mt-5 font-display text-xl font-extrabold">{cat}</h3>
-                <p className="mt-2 text-sm text-cyansoft">Student name · Exam year · Achievement — to be added with consent.</p>
-                <p className="mt-4 text-sm italic text-cyansoft/80">“Testimonial placeholder — real student words will appear here.”</p>
+          <div className="rail tilt-scene -mx-4 mt-10 px-4 sm:-mx-6 sm:px-6">
+            {[["Board Results","/images/mock-board.svg"],["JEE Achievements","/images/mock-jee.svg"],["NEET Achievements","/images/mock-neet.svg"],["KVPY & Foundation","/images/mock-olympiad.svg"],["Student Showcase","/images/mock-topper.svg"],["Doubt-Solving","/images/mock-doubt.svg"]].map(([cat,src]) => (
+              <article key={cat} className="tilt-card w-[78vw] max-w-[320px] overflow-hidden rounded-2xl bg-white text-ink sm:w-[320px]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={`${cat} mock showcase image`} loading="lazy" className="aspect-[3/2] w-full object-cover" />
+                <div className="p-5">
+                  <span className="rounded-full bg-amberx px-2.5 py-0.5 text-[11px] font-extrabold text-navy">DEMO · MOCK IMAGE</span>
+                  <h3 className="mt-3 font-display text-lg font-extrabold text-navy">{cat}</h3>
+                  <p className="mt-1 text-sm text-muted">Real student photo, name & achievement added with consent.</p>
+                </div>
               </article>
             ))}
           </div>
@@ -537,38 +537,35 @@ export default function Site() {
       </section>
 
       {/* REVIEWS */}
-      <section id="reviews" className="bg-white py-20 lg:py-28">
+      <section id="reviews" className="overflow-hidden bg-white py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.6fr]">
-            <div className="rounded-3xl bg-mist p-8 text-center ring-1 ring-slate-200">
-              <p className="font-display text-6xl font-extrabold text-navy">4.9</p>
-              <p className="mt-2 text-2xl text-amberx" aria-label="4.9 out of 5 stars">★★★★★</p>
-              <p className="mt-2 font-bold text-ink">274 Google reviews</p>
-              <p className="mt-3 text-sm text-muted">
-                TD PHYSICS CLASSES — Tanmoy Sir, Physics for NEET, JEE & Boards. Rating as shown on
-                Google; please verify on Google Maps before admission.
-              </p>
-            </div>
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">Google Reviews</p>
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.25em] text-cyanx"><GoogleG className="h-5 w-5" /> Google Reviews</p>
               <h2 className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl">Trusted by students & parents</h2>
-              <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                {[1, 2].map((i) => (
-                  <article key={i} className="rounded-3xl bg-mist p-6 ring-1 ring-slate-200">
-                    <p className="text-amberx" aria-hidden="true">★★★★★</p>
-                    <p className="mt-3 text-sm leading-relaxed text-muted">
-                      Verified Google review will be displayed here. Individual reviews are not
-                      reproduced on this demo to avoid misquoting students.
-                    </p>
-                    <p className="mt-4 text-sm font-bold text-ink">Google reviewer · Date on Google</p>
-                  </article>
-                ))}
-              </div>
-              <p className="mt-6 text-sm font-semibold text-muted">
-                Search “TD Physics Classes Tanmoy Sir” on Google Maps to read all 274 reviews.
-              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <GoogleG className="h-9 w-9" />
+              <div><p className="font-display text-2xl font-extrabold leading-none text-navy">4.9 <span className="text-lg text-amberx">★★★★★</span></p><p className="mt-1 text-xs font-bold text-muted">274 Google reviews · verify on Maps</p></div>
             </div>
           </div>
+          <p className="mt-3 max-w-2xl text-sm text-muted">Swipe through review previews. Cards below are demo-labelled placeholders — individual Google reviews are not copied or invented here; read the real 274 reviews on Google Maps.</p>
+        </div>
+        <div className="rail tilt-scene mx-auto mt-8 max-w-7xl px-4 sm:px-6">
+          {["Concept clarity","Doubt-solving","JEE preparation","NEET preparation","Board preparation","Personal guidance"].map((theme,i) => (
+            <article key={theme} className="tilt-card clean-card w-[80vw] max-w-[320px] p-5 sm:w-[320px]">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2"><GoogleG className="h-6 w-6" /><span className="text-sm font-extrabold text-navy">Google review</span></span>
+                <span className="rounded-full bg-amberx/20 px-2 py-0.5 text-[10px] font-extrabold text-navy">DEMO PREVIEW</span>
+              </div>
+              <p className="mt-3 text-amberx" aria-label="5 star preview">★★★★★</p>
+              <p className="mt-2 min-h-[72px] text-sm leading-relaxed text-muted">Verified student/parent review on {theme.toLowerCase()} will be shown here exactly as published on Google.</p>
+              <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-bold text-ink">Google reviewer {i+1} · Date shown on Google</p>
+            </article>
+          ))}
+        </div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <a href="https://www.google.com/maps/search/?api=1&query=TD+Physics+Classes+Tanmoy+Sir+Dum+Dum+Kolkata" target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-navy px-6 font-display text-sm font-extrabold text-white"><GoogleG className="h-5 w-5" /> Read all 274 reviews on Google</a>
         </div>
       </section>
 
@@ -624,7 +621,7 @@ export default function Site() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">Contact & Location</p>
             <h2 className="mt-3 font-display text-3xl font-extrabold text-navy sm:text-4xl">Visit TD Physics Classes</h2>
-            <dl className="mt-8 space-y-5">
+            <dl className="mt-6">
               {[
                 ["Institute", "TD PHYSICS CLASSES — Tanmoy Sir, Physics for NEET, JEE & Boards"],
                 ["Address", "136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Dum Dum, Kolkata 700028"],
@@ -633,31 +630,18 @@ export default function Site() {
                 ["Online classes", "Available — enquire on WhatsApp"],
                 ["Hours", "Mon 3:00–9:00 PM · Tue 3:30–9:30 PM · Wed 11:00 AM–9:30 PM · Thu 5:00–9:00 PM · Fri 5:00–8:30 PM · Sat 4:30–9:30 PM · Sun 4:00–9:30 PM"],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+                <div key={k} className="border-b border-slate-200 py-4">
                   <dt className="text-xs font-bold uppercase tracking-wider text-cyanx">{k}</dt>
                   <dd className="mt-1 font-semibold text-ink">{v}</dd>
                 </div>
               ))}
             </dl>
           </div>
-          <div className="grid min-h-[420px] place-items-center rounded-3xl bg-navy2 p-8 text-center text-white">
-            <div>
-              <div className="text-6xl" aria-hidden="true">◎</div>
-              <h3 className="mt-4 font-display text-2xl font-extrabold">Find Us in Dum Dum</h3>
-              <p className="mx-auto mt-2 max-w-sm text-cyansoft">
-                136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Dum Dum, Kolkata 700028.
-                Also at Barasat Pioneer Park, Barasat Champadali More and Belghoria.
-              </p>
-              <a
-                href="https://www.google.com/maps/search/?api=1&query=TD+Physics+Classes+Tanmoy+Sir+J+N+Tewari+Rd+Dum+Dum+Kolkata+700028"
-                target="_blank" rel="noreferrer"
-                className="mt-6 inline-flex min-h-[50px] items-center rounded-full bg-cyanx px-7 font-display font-extrabold text-navy"
-              >
-                Open in Google Maps
-              </a>
-              <a href="#enroll" className="ml-0 mt-3 inline-flex min-h-[50px] items-center rounded-full bg-amberx px-7 font-display font-extrabold text-navy sm:ml-3 sm:mt-6">
-                Enquire Now
-              </a>
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <iframe title="TD Physics Classes location map — Gora Bazar, Dum Dum, Kolkata 700028" src="https://www.google.com/maps?q=136%2C%201A%2C%20J%20N%20Tewari%20Rd%2C%20Gora%20Bazar%2C%20Rajbari%2C%20Dum%20Dum%2C%20Kolkata%20700028&output=embed" className="h-[360px] w-full border-0 sm:h-[420px]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+            <div className="flex flex-wrap items-center justify-between gap-3 p-5">
+              <div><h3 className="font-display font-extrabold text-navy">Find us in Dum Dum</h3><p className="mt-0.5 text-sm text-muted">136, 1A, J N Tewari Rd, Gora Bazar, Rajbari, Kolkata 700028</p></div>
+              <a href="https://www.google.com/maps/search/?api=1&query=TD+Physics+Classes+Tanmoy+Sir+J+N+Tewari+Rd+Dum+Dum+Kolkata+700028" target="_blank" rel="noreferrer" className="inline-flex min-h-[46px] items-center rounded-full bg-navy px-5 font-display text-sm font-extrabold text-white">Directions →</a>
             </div>
           </div>
         </div>
@@ -898,12 +882,12 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
   };
 
   const inputCls =
-    "min-h-[52px] w-full rounded-2xl bg-white px-4 font-semibold text-ink ring-1 ring-slate-300 outline-none focus:ring-2 focus:ring-cyanx";
+    "min-h-[50px] w-full rounded-xl border border-slate-300 bg-white px-4 font-semibold text-ink outline-none focus:border-cyanx";
   const labelCls = "mb-1.5 block text-sm font-bold text-navy";
 
   if (step === 4) {
     return (
-      <div className="fade-up rounded-3xl bg-white p-8 text-center text-ink sm:p-12">
+      <div className="fade-up rounded-2xl bg-white p-8 text-center text-ink sm:p-10">
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-cyanx/15 text-4xl" aria-hidden="true">✓</div>
         <h3 className="mt-5 font-display text-3xl font-extrabold text-navy">Your enquiry has been received!</h3>
         <p className="mt-3 text-muted">
@@ -930,7 +914,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
   }
 
   return (
-    <div className="rounded-3xl bg-white p-6 text-ink shadow-2xl sm:p-9">
+    <div className="rounded-2xl bg-white p-5 text-ink sm:p-8">
       <ol className="flex items-center gap-1.5" aria-label={`Step ${step + 1} of 5`}>
         {["Course", "Student", "Preferences", "Review", "Done"].map((label, i) => (
           <li key={label} className="flex-1">
@@ -949,7 +933,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
             {courses.map((c) => (
               <label
                 key={c.id}
-                className={`cursor-pointer rounded-2xl p-4 ring-2 transition ${courseId === c.id ? "bg-navy text-white ring-navy" : "bg-mist ring-transparent hover:ring-cyanx"}`}
+                className={`cursor-pointer rounded-xl border p-3.5 transition ${courseId === c.id ? "border-navy bg-navy text-white" : "border-slate-200 bg-white hover:border-cyanx"}`}
               >
                 <input type="radio" name="course" value={c.id} checked={courseId === c.id} onChange={() => setCourseId(c.id)} className="sr-only" />
                 <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: c.accent }}>{c.category}</span>
@@ -1024,7 +1008,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
               ["Batch preference", form.batch],
               ["Contact via", form.contact],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-2xl bg-mist px-4 py-3 ring-1 ring-slate-200">
+              <div key={k} className="border-b border-slate-100 px-1 py-3">
                 <dt className="text-xs font-bold uppercase tracking-wider text-muted">{k}</dt>
                 <dd className="mt-0.5 font-bold text-ink">{v}</dd>
               </div>

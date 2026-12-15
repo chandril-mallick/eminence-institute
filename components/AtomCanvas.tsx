@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 /** Interactive 3D atom — Three.js. Mouse-responsive, reduced-motion aware. */
-export default function AtomCanvas() {
+export default function AtomCanvas({ className = "h-[280px] w-full min-[420px]:h-[340px] sm:h-[440px] lg:h-[520px]" }: { className?: string }) {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -165,7 +165,7 @@ export default function AtomCanvas() {
       ref={mountRef}
       role="img"
       aria-label="Interactive 3D atom model representing TD Physics Classes"
-      className="h-[280px] w-full min-[420px]:h-[340px] sm:h-[440px] lg:h-[520px]"
+      className={className}
     />
   );
 }
