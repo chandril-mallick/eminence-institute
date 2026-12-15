@@ -9,6 +9,7 @@ export type Course = {
   syllabus: string[];
   level: string;
   accent: string;
+  fee: number; // monthly fee in INR shown at checkout
 };
 
 export const courses: Course[] = [
@@ -24,6 +25,7 @@ export const courses: Course[] = [
     syllabus: ["Motion and Force", "Light and Sound", "Matter and Materials", "Chemical Changes", "Electricity Basics"],
     level: "Foundation · Classes VII–VIII",
     accent: "#1D4ED8",
+    fee: 1000,
   },
   {
     id: "ix-physics-chemistry",
@@ -37,6 +39,7 @@ export const courses: Course[] = [
     syllabus: ["Motion and Force", "Gravitation", "Work and Energy", "Atomic Structure", "Chemical Bonding"],
     level: "Foundation · Class IX",
     accent: "#F59E0B",
+    fee: 1200,
   },
   {
     id: "x-physics-chemistry",
@@ -50,6 +53,7 @@ export const courses: Course[] = [
     syllabus: ["Light", "Electricity and Magnetism", "Periodic Table", "Chemical Reactions", "Organic Chemistry Basics"],
     level: "Board foundation · Class X",
     accent: "#0D9488",
+    fee: 1200,
   },
   {
     id: "xi-physics",
@@ -63,6 +67,7 @@ export const courses: Course[] = [
     syllabus: ["Units and Measurement", "Kinematics", "Laws of Motion", "Work, Energy and Power", "Rotational Motion", "Gravitation", "Thermodynamics", "Waves and Oscillations"],
     level: "Intermediate · Class XI",
     accent: "#1D4ED8",
+    fee: 1500,
   },
   {
     id: "xii-physics",
@@ -76,6 +81,7 @@ export const courses: Course[] = [
     syllabus: ["Electrostatics", "Current Electricity", "Magnetism and EMI", "Alternating Current", "Optics", "Dual Nature and Atoms", "Semiconductors"],
     level: "Advanced · Class XII",
     accent: "#F59E0B",
+    fee: 1500,
   },
   {
     id: "xi-chemistry",
@@ -89,6 +95,7 @@ export const courses: Course[] = [
     syllabus: ["Atomic Structure", "Chemical Bonding", "Thermodynamics", "Equilibrium", "Organic Chemistry Basics"],
     level: "Intermediate · Class XI",
     accent: "#0D9488",
+    fee: 1200,
   },
   {
     id: "xii-chemistry",
@@ -102,6 +109,7 @@ export const courses: Course[] = [
     syllabus: ["Solutions", "Electrochemistry", "Chemical Kinetics", "Coordination Compounds", "Organic Chemistry"],
     level: "Advanced · Class XII",
     accent: "#1D4ED8",
+    fee: 1200,
   },
   {
     id: "jee-main-physics",
@@ -115,6 +123,7 @@ export const courses: Course[] = [
     syllabus: ["Mechanics", "Thermodynamics", "Electrostatics and Current Electricity", "Magnetism and EMI", "Optics", "Modern Physics"],
     level: "JEE Main aspirants · Classes XI–XII",
     accent: "#F59E0B",
+    fee: 2000,
   },
   {
     id: "neet-physics",
@@ -128,6 +137,7 @@ export const courses: Course[] = [
     syllabus: ["Mechanics", "Thermodynamics", "Electrostatics and Current Electricity", "Magnetism and EMI", "Optics", "Modern Physics"],
     level: "NEET aspirants · Classes XI–XII",
     accent: "#0D9488",
+    fee: 2000,
   },
   {
     id: "board-preparation",
@@ -141,6 +151,7 @@ export const courses: Course[] = [
     syllabus: ["Derivations and Diagrams", "Chemical Equations", "Numerical Practice", "Previous-Year Questions", "Revision Tests"],
     level: "Board students · Classes VII–XII",
     accent: "#1D4ED8",
+    fee: 1500,
   },
 ];
 
@@ -169,11 +180,11 @@ export const faqs = [
   },
   {
     q: "What is the course fee?",
-    a: "Contact for details. Fees are shared directly by Abir Sir on enquiry so you always get the current, correct figure.",
+    a: "Course fees start at ₹1,000/month (Classes VII–VIII) and go up to ₹2,000/month for JEE Main and NEET Physics, plus a one-time ₹500 admission fee. Tap Enroll Now on any course to see its exact fee and pay online. Final fee is confirmed personally by Abir Sir.",
   },
   {
     q: "How can I enrol?",
-    a: "Use the Enquire Now form on this page or the WhatsApp button. Share the student name, class and target examination to receive course and batch details.",
+    a: "Tap Enroll Now on your course, read the course details, add student details and pay securely with PhonePe, Google Pay, UPI or card. You can also enquire on WhatsApp at +91 82402 15962.",
   },
   {
     q: "How can I contact Abir Sir?",
@@ -206,16 +217,16 @@ export const googleReviews = [
   {
     name: "Tithi Mondal",
     when: "Google review",
-    text: "A positive Google review for The Eminence Institute and its student-focused teaching.",
+    text: "He is very kind and approachable and i had a lot of fun while learning.",
   },
   {
     name: "Sneha Roy",
     when: "Google review",
-    text: "A positive Google review highlighting the learning experience at The Eminence Institute.",
+    text: "A great teacher and a wonderful learning experience!!!!",
   },
   {
     name: "Sampoerna",
     when: "Google review",
-    text: "A positive Google review for the institute’s guidance and classroom support.",
+    text: "Overall a pretty decent experience .",
   },
 ] as const;

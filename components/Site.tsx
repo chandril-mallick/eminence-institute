@@ -136,9 +136,9 @@ const onboardingScreens = [
   {
     kicker: "Start Learning",
     title: "Your Physics journey starts here.",
-    text: "Pick your course, send a quick admission enquiry, and complete a quick admission enquiry. No payment is taken online today.",
+    text: "Pick your course, read the details, add student details and complete your admission payment securely with PhonePe, Google Pay, UPI or card.",
     formula: "KE = ½mv²",
-    chips: ["Explore 10 courses", "5-step admission enquiry", "Easy admission enquiry · ₹0 due today"],
+    chips: ["Explore 10 courses", "Enroll & pay online", "PhonePe · Google Pay · UPI · Card"],
   },
 ];
 
@@ -185,7 +185,7 @@ function Onboarding({ onDone }: { onDone: (destination?: string) => void }) {
           {last ? (
             <div className="mx-auto mt-7 grid max-w-md gap-3 sm:grid-cols-2">
               <button onClick={() => onDone("#courses")} className="min-h-[52px] rounded-full bg-amberx px-6 font-display font-extrabold text-navy transition hover:brightness-110">Explore Courses →</button>
-              <button onClick={() => onDone("#enroll")} className="min-h-[52px] rounded-full px-6 font-display font-extrabold text-white ring-2 ring-cyanx transition hover:bg-cyanx/15">Admission Enquiry</button>
+              <a href="/checkout" className="grid min-h-[52px] place-items-center rounded-full px-6 font-display font-extrabold text-white ring-2 ring-cyanx transition hover:bg-cyanx/15">Enroll Now →</a>
             </div>
           ) : (
             <div className="mt-7 flex items-center justify-center gap-3">
@@ -284,8 +284,8 @@ export default function Site() {
               </a>
             ))}
           </nav>
-          <a href="#enroll" className="inline-flex min-h-[44px] items-center rounded-full bg-amberx px-5 font-display text-sm font-extrabold text-navy transition hover:brightness-110">
-            Enquire Now
+          <a href="/checkout" className="inline-flex min-h-[44px] items-center rounded-full bg-amberx px-5 font-display text-sm font-extrabold text-navy transition hover:brightness-110">
+            Enroll Now
           </a>
         </div>
       </header>
@@ -319,8 +319,8 @@ export default function Site() {
               <a href="#courses" className="inline-flex min-h-[52px] items-center justify-center rounded-full bg-amberx px-6 text-center font-display font-extrabold text-navy transition hover:brightness-110 sm:px-7">
                 Explore Courses
               </a>
-              <a href="#enroll" className="inline-flex min-h-[52px] items-center justify-center rounded-full px-6 text-center font-display font-extrabold text-white ring-2 ring-cyanx transition hover:bg-cyanx/15 sm:px-7">
-                Enquire Now
+              <a href="/checkout" className="inline-flex min-h-[52px] items-center justify-center rounded-full px-6 text-center font-display font-extrabold text-white ring-2 ring-cyanx transition hover:bg-cyanx/15 sm:px-7">
+                Enroll Now →
               </a>
             </div>
             <a href="#reviews" className="mt-7 flex w-fit max-w-full items-center gap-3 rounded-full bg-white py-2 pl-3 pr-4 text-navy shadow-lg">
@@ -424,8 +424,8 @@ export default function Site() {
               ))}
             </dl>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#enroll" className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-amberx px-6 font-display font-extrabold text-navy transition hover:brightness-110">
-                Enquire with Abir Sir <span aria-hidden="true">→</span>
+              <a href="/checkout" className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-amberx px-6 font-display font-extrabold text-navy transition hover:brightness-110">
+                Enroll with Abir Sir <span aria-hidden="true">→</span>
               </a>
               <button onClick={() => setWhatsappOpen(true)} className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-tealx px-6 font-display font-extrabold text-white transition hover:brightness-110">
                 <WhatsAppIcon /> WhatsApp Sir
@@ -447,7 +447,7 @@ export default function Site() {
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-center text-muted">
             Ten focused tracks — Physics flagship, Chemistry and science, Classes VII–XII, JEE Main, NEET and board preparation.
-            Fees and batch timings are shared personally on enquiry, so every student joins the right batch.
+            Tap Enroll Now to read full course details and complete admission payment online. Batch timings are confirmed personally by Abir Sir.
           </p>
           <div className="no-scrollbar snap-rail -mx-4 mt-9 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0" role="tablist" aria-label="Course filters">
             {filters.map((f) => (
@@ -482,20 +482,17 @@ export default function Site() {
                   ))}
                 </ul>
                 <p className="mt-3 text-xs font-bold text-tealx">{c.level}</p>
-                <p className="mt-1 text-xs font-semibold text-muted">Fee & batch timing shared on enquiry</p>
+                <p className="mt-1 text-sm font-extrabold text-navy">₹{c.fee.toLocaleString("en-IN")}<span className="text-xs font-bold text-muted">/month · batch timing by Abir Sir</span></p>
                 <div className="mt-5 flex gap-2">
                   <button onClick={() => setSelected(c)} className="min-h-[46px] flex-1 rounded-full font-display text-sm font-extrabold text-navy ring-2 ring-navy transition hover:bg-navy hover:text-white">
                     View Details
                   </button>
-                  <button
-                    onClick={() => {
-                      setEnrollCourse(c);
-                      document.getElementById("enroll")?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                    className="min-h-[46px] flex-1 rounded-full bg-amberx font-display text-sm font-extrabold text-navy transition hover:brightness-110"
+                  <a
+                    href={`/checkout?course=${c.id}`}
+                    className="grid min-h-[46px] flex-1 place-items-center rounded-full bg-amberx font-display text-sm font-extrabold text-navy transition hover:brightness-110"
                   >
-                    Enquire Now
-                  </button>
+                    Enroll Now
+                  </a>
                 </div>
               </article>
             ))}
@@ -726,17 +723,21 @@ Real student success, powered by concept clarity and consistent practice.
       <section data-section="12-admission-contact" id="enroll" className="scroll-mt-20">
         <div className="bg-navy py-16 text-white lg:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-amberx">Admission Enquiry</p>
+          <p className="text-center text-xs font-bold uppercase tracking-[0.25em] text-amberx">Admission Open · Enroll Now</p>
           <h2 className="mt-3 text-center font-display text-3xl font-extrabold sm:text-4xl">Start your Physics journey</h2>
           <p className="mx-auto mt-4 max-w-xl text-center text-cyansoft">
-            Choose a course, add student details, review your preferences and confirm your enquiry. No payment is taken online — Abir Sir confirms your batch and fee personally.
+            Enroll online in minutes: read your course details, add student details and pay securely with PhonePe, Google Pay, UPI or card. Prefer to talk first? Send the enquiry below.
           </p>
           <ul className="mt-6 flex flex-wrap justify-center gap-2 text-xs font-bold" aria-label="Admission reassurance">
-            {["₹0 due today", "Real fee confirmed by Abir Sir", "WhatsApp follow-up ready", "Kumarpara · Near Auxilium Convent School"].map((chip) => (
+            {["PhonePe · Google Pay · UPI · Card", "Instant payment confirmation", "WhatsApp follow-up ready", "Kumarpara · Near Auxilium Convent School"].map((chip) => (
               <li key={chip} className="rounded-full bg-white/10 px-3.5 py-1.5 text-white ring-1 ring-white/15">{chip}</li>
             ))}
           </ul>
-          <div className="mt-10">
+          <a href={enrollCourse ? `/checkout?course=${enrollCourse.id}` : "/checkout"} className="mx-auto mt-9 grid min-h-[58px] w-full max-w-xl place-items-center rounded-full bg-amberx px-8 text-center font-display text-lg font-extrabold text-navy shadow-xl shadow-amberx/25 transition hover:brightness-110">
+            Enroll Now & Pay Online →
+          </a>
+          <p className="mt-4 text-center text-sm font-bold text-cyansoft">— or send a quick enquiry first —</p>
+          <div className="mt-6">
             <EnrollForm preselected={enrollCourse} />
           </div>
         </div>
@@ -839,8 +840,8 @@ Real student success, powered by concept clarity and consistent practice.
               <span className="text-xl leading-none" aria-hidden="true">{icon}</span>{label}
             </a>
           ))}
-          <a href="#enroll" aria-current={activeSection === "enroll" ? "page" : undefined} className="relative -mt-7 flex min-h-[68px] flex-col items-center justify-center gap-0.5 rounded-full bg-amberx text-[11px] font-extrabold text-navy shadow-xl shadow-amberx/30 ring-4 ring-mist">
-            <span className="text-2xl leading-none" aria-hidden="true">✎</span>Enquire
+          <a href="/checkout" className="relative -mt-7 flex min-h-[68px] flex-col items-center justify-center gap-0.5 rounded-full bg-amberx text-[11px] font-extrabold text-navy shadow-xl shadow-amberx/30 ring-4 ring-mist">
+            <span className="text-2xl leading-none" aria-hidden="true">✎</span>Enroll
           </a>
           <a href="#gallery" aria-current={activeSection === "gallery" ? "page" : undefined} className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold transition ${activeSection === "gallery" ? "bg-white/10 text-amberx" : "text-cyansoft"}`}>
             <span className="text-xl leading-none" aria-hidden="true">▦</span>Gallery
@@ -850,8 +851,8 @@ Real student success, powered by concept clarity and consistent practice.
           </button>
         </div>
       </nav>
-      <a href="#enroll" className="fixed bottom-7 right-24 z-40 hidden min-h-[52px] items-center rounded-full bg-amberx px-6 font-display text-sm font-extrabold text-navy shadow-xl shadow-navy/25 transition hover:brightness-110 lg:inline-flex">
-        Enquire Now
+      <a href="/checkout" className="fixed bottom-7 right-24 z-40 hidden min-h-[52px] items-center rounded-full bg-amberx px-6 font-display text-sm font-extrabold text-navy shadow-xl shadow-navy/25 transition hover:brightness-110 lg:inline-flex">
+        Enroll Now
       </a>
       <button
         onClick={() => setWhatsappOpen(true)}
@@ -891,20 +892,16 @@ Real student success, powered by concept clarity and consistent practice.
             ))}
           </ul>
           <div className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-            {["Duration — shared on enquiry", "Batch timing — shared on enquiry", "Fee — shared on enquiry"].map((t) => (
+            {[`Fee — ₹${selected.fee.toLocaleString("en-IN")}/month + ₹500 admission`, "Batch timing — confirmed by Abir Sir", "Pay via PhonePe · Google Pay · UPI · Card"].map((t) => (
               <p key={t} className="rounded-xl bg-amberx/15 px-4 py-3 font-bold text-ink ring-1 ring-amberx/40">{t}</p>
             ))}
           </div>
-          <button
-            onClick={() => {
-              setEnrollCourse(selected);
-              setSelected(null);
-              document.getElementById("enroll")?.scrollIntoView({ behavior: "smooth" });
-            }}
-            className="mt-7 min-h-[52px] w-full rounded-full bg-amberx font-display font-extrabold text-navy"
+          <a
+            href={`/checkout?course=${selected.id}`}
+            className="mt-7 grid min-h-[54px] w-full place-items-center rounded-full bg-amberx px-6 text-center font-display font-extrabold text-navy transition hover:brightness-110"
           >
-            Enquire Now — {selected.title}
-          </button>
+            Enroll Now — {selected.title} →
+          </a>
         </Modal>
       )}
 
@@ -1038,12 +1035,12 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
     "min-h-[52px] w-full rounded-xl border border-border bg-white px-4 font-semibold text-ink outline-none transition placeholder:font-medium placeholder:text-muted/70 focus:border-cyanx focus:ring-2 focus:ring-cyanx/25";
   const labelCls = "mb-1.5 block text-sm font-bold text-navy";
   const helpCls = "mt-1.5 text-xs font-medium leading-relaxed text-muted";
-  const stepLabels = ["Course", "Student", "Guardian contact", "Preferences", "Review & confirm"];
+  const stepLabels = ["Course", "Student", "Guardian", "Preferences", "Review"];
   const whatsappText = `Hello Abir Sir, I completed the The Eminence Institute admission enquiry for ${form.student || "my child"} (${course.title}, ${form.klass}, target ${form.target}, centre ${form.centre}). Reference: ${reference || "to be generated"}. Please share batch timing and fee details.`;
 
   if (step === 5) {
     return (
-      <div className="aesthetic-side fade-up bg-white p-6 text-center text-ink sm:p-10">
+      <div className="fade-up rounded-3xl bg-white p-5 text-center text-ink sm:p-8">
         <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-tealx/15 text-4xl text-tealx" aria-hidden="true">✓</div>
         <p className="mt-5 text-xs font-bold uppercase tracking-[0.22em] text-tealx">Admission enquiry confirmed · No payment taken today</p>
         <h3 className="mt-2 font-display text-3xl font-extrabold text-navy">You&apos;re on the list, {form.student.split(" ")[0] || "student"}!</h3>
@@ -1087,9 +1084,9 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
   }
 
   return (
-    <div className="aesthetic-side bg-white p-5 text-ink sm:p-8">
+    <div className="rounded-3xl bg-white p-4 text-ink ring-1 ring-border sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyanx">Admission enquiry + course buying</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-cyanx">Admission enquiry</p>
         <p className="shrink-0 rounded-full bg-mist px-3 py-1 text-xs font-extrabold text-navy ring-1 ring-border">Step {step + 1} of 5</p>
       </div>
       <ol className="mt-4 flex items-start gap-1.5" aria-label={`Step ${step + 1} of 5: ${stepLabels[step]}`}>
@@ -1104,31 +1101,31 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
               className="block w-full text-left disabled:cursor-default"
             >
               <span className={`block h-2 rounded-full transition ${i <= step ? "bg-amberx" : "bg-border"}`} />
-              <span className={`mt-1.5 hidden text-[11px] font-bold uppercase tracking-wide sm:block ${i === step ? "text-navy" : "text-muted"}`}>{label}</span>
+              <span className={`mt-1.5 block text-[9px] font-bold uppercase leading-tight tracking-wide min-[420px]:text-[11px] ${i === step ? "text-navy" : "text-muted"}`}>{label}</span>
             </button>
           </li>
         ))}
       </ol>
 
       {step > 0 && (
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist px-4 py-3 ring-1 ring-border">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-mist px-4 py-3 ring-1 ring-border">
           <p className="text-sm font-semibold text-muted">
             Selected course <span className="block font-display text-base font-extrabold text-navy sm:inline">{course.title}</span>
-            <span className="block text-xs font-bold text-tealx sm:inline"> · ₹0 due today · fee shared on enquiry</span>
+            <span className="block text-xs font-bold text-tealx sm:inline"> · ₹{course.fee.toLocaleString("en-IN")}/month</span>
           </p>
           <button type="button" onClick={() => setStep(0)} className="min-h-[40px] rounded-full px-4 text-sm font-extrabold text-navy ring-1 ring-border transition hover:ring-cyanx">Change</button>
         </div>
       )}
 
       {step === 0 && (
-        <fieldset className="mt-7">
+        <fieldset className="mt-5">
           <legend className="font-display text-xl font-extrabold text-navy">1. Choose a course</legend>
-          <p className="mt-1.5 text-sm text-muted">Tap a course. You can change it later — fees and batch timings are confirmed by Abir Sir on enquiry.</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <p className="mt-1 text-sm text-muted">Tap a course to select it. Batch timing is confirmed by Abir Sir.</p>
+          <div className="mt-3 divide-y divide-border overflow-hidden rounded-2xl ring-1 ring-border">
             {courses.map((c) => (
               <label
                 key={c.id}
-                className={`cursor-pointer rounded-2xl border p-4 transition ${courseId === c.id ? "border-navy bg-navy text-white shadow-lg" : "border-border bg-white hover:border-cyanx"}`}
+                className={`block cursor-pointer px-4 py-3 transition ${courseId === c.id ? "bg-navy text-white" : "bg-white hover:bg-mist"}`}
               >
                 <input type="radio" name="course" value={c.id} checked={courseId === c.id} onChange={() => setCourseId(c.id)} className="sr-only" />
                 <span className="flex items-center justify-between gap-2">
@@ -1136,7 +1133,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
                   <span aria-hidden="true" className={`grid h-6 w-6 place-items-center rounded-full text-xs font-extrabold ${courseId === c.id ? "bg-amberx text-navy" : "bg-mist text-muted ring-1 ring-border"}`}>{courseId === c.id ? "✓" : ""}</span>
                 </span>
                 <span className="mt-1.5 block font-display font-extrabold leading-snug">{c.title}</span>
-                <span className={`mt-1 block text-xs font-semibold ${courseId === c.id ? "text-cyansoft" : "text-muted"}`}>Fee shared on enquiry · ₹0 due today</span>
+                <span className={`mt-0.5 block text-xs font-bold ${courseId === c.id ? "text-amberx" : "text-tealx"}`}>₹{c.fee.toLocaleString("en-IN")}/month · Enroll online anytime</span>
               </label>
             ))}
           </div>
@@ -1144,7 +1141,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
       )}
 
       {step === 1 && (
-        <div className="mt-7">
+        <div className="mt-5">
           <h3 className="font-display text-xl font-extrabold text-navy">2. Student details</h3>
           <p className="mt-1.5 text-sm text-muted">Only the student name is required in this step. Your details help Sir suggest the right batch.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -1161,7 +1158,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
       )}
 
       {step === 2 && (
-        <div className="mt-7">
+        <div className="mt-5">
           <h3 className="font-display text-xl font-extrabold text-navy">3. Parent / guardian contact details</h3>
           <p className="mt-1.5 text-sm text-muted">A mobile number is required so batch and fee details can be shared.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -1174,7 +1171,7 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
       )}
 
       {step === 3 && (
-        <div className="mt-7">
+        <div className="mt-5">
           <h3 className="font-display text-xl font-extrabold text-navy">4. Preferences or a question</h3>
           <p className="mt-1.5 text-sm text-muted">Tell us the goal and centre — exact batch timing is confirmed after enquiry.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -1202,10 +1199,10 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
       )}
 
       {step === 4 && (
-        <div className="mt-7">
+        <div className="mt-5">
           <h3 className="font-display text-xl font-extrabold text-navy">5. Review and confirm</h3>
           <p className="mt-1.5 text-sm text-muted">Review your enquiry before confirming. No payment is charged online today.</p>
-          <div className="mt-5 grid gap-5 lg:grid-cols-[1.15fr_1fr]">
+          <div className="mt-4">
             <dl className="grid content-start gap-x-5 gap-y-1 sm:grid-cols-2">
               {[
                 ["Course", course.title],
@@ -1226,10 +1223,10 @@ function EnrollForm({ preselected }: { preselected: Course | null }) {
                 </div>
               ))}
             </dl>
-            <div className="h-fit rounded-2xl bg-mist p-5 ring-1 ring-border">
+            <div className="mt-4 rounded-2xl bg-mist p-4 ring-1 ring-border">
               <h4 className="font-display font-extrabold text-navy">Order summary</h4>
               <dl className="mt-4 space-y-3 text-sm font-semibold">
-                <div className="flex justify-between gap-4"><dt className="text-muted">{course.title}</dt><dd className="text-right text-ink">Fee on enquiry</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-muted">{course.title}</dt><dd className="text-right text-ink">₹{course.fee.toLocaleString("en-IN")}/month</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-muted">Admission enquiry</dt><dd className="text-tealx">Free</dd></div>
                 <div className="flex justify-between gap-4 border-t border-border pt-3 font-display text-base font-extrabold text-navy"><dt>Due today</dt><dd>₹0</dd></div>
               </dl>
