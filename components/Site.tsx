@@ -32,11 +32,11 @@ function Logo({ variant = "horizontal" }: { variant?: "horizontal" | "stacked" }
     <a href="#home" className="inline-flex shrink-0 items-center" aria-label="The Eminence Institute home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={variant === "stacked" ? "/eminence-logo.png" : "/eminence-logo-horizontal.png"}
+        src={variant === "stacked" ? "/eminence-logo.png?v=20261215-2" : "/eminence-logo-horizontal.png?v=20261215-2"}
         alt="The Eminence Institute"
         width={variant === "stacked" ? 1080 : 2676}
         height={variant === "stacked" ? 983 : 640}
-        className={`brand-logo w-auto ${variant === "stacked" ? "h-32" : "h-11"}`}
+        loading="eager" className={`brand-logo w-auto ${variant === "stacked" ? "h-32" : "h-11"}`}
       />
     </a>
   );
@@ -53,7 +53,7 @@ function MobileFloatingLogo({ visible }: { visible: boolean }) {
     >
       {/* Transparent logo floating directly on the hero — no card behind it */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/eminence-logo-horizontal.png" alt="The Eminence Institute" width={2676} height={640} className="brand-logo floating-logo h-10 w-auto" />
+      <img decoding="async" src="/eminence-logo-horizontal.png?v=20261215-2" alt="The Eminence Institute" width={2676} height={640} className="brand-logo floating-logo h-10 w-auto" loading="eager" />
     </a>
   );
 }
@@ -167,7 +167,7 @@ function Onboarding({ onDone }: { onDone: (destination?: string) => void }) {
         <div key={step} className="fade-up w-full text-center">
           <div className="mx-auto mb-6 w-fit">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eminence-logo.png" alt="The Eminence Institute" width={1080} height={983} className="brand-logo floating-logo mx-auto h-44 w-auto sm:h-52" />
+            <img decoding="async" src="/eminence-logo.png?v=20261215-2" alt="The Eminence Institute" width={1080} height={983} className="brand-logo floating-logo mx-auto h-44 w-auto sm:h-52" loading="eager" />
           </div>
           <p className="text-xs font-bold uppercase tracking-[0.25em] text-amberx">{s.kicker}</p>
           <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{s.title}</h1>
@@ -339,7 +339,7 @@ export default function Site() {
               <span className="absolute left-3 top-3 z-10 rounded-2xl bg-white/95 px-3 py-1.5 text-xs font-extrabold text-navy shadow-lg sm:left-4 sm:top-4 sm:px-4 sm:py-2 sm:text-sm">★ 4.8 <span className="font-semibold text-muted">· 63 reviews</span></span>
               <span className="absolute bottom-14 right-3 z-10 rounded-2xl bg-navy/90 px-3 py-1.5 text-xs font-extrabold text-white shadow-lg ring-1 ring-cyanx/40 sm:right-4 sm:px-4 sm:py-2 sm:text-sm">JEE Main · NEET · Boards</span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/images/hero-physics-classroom.jpg" alt="Physics classroom with teacher explaining projectile motion and circuits" className="aspect-[16/10] w-full object-cover" loading="eager" />
+              <img decoding="async" src="/images/hero-physics-classroom.jpg?v=20261215-2" alt="Physics classroom with teacher explaining projectile motion and circuits" className="aspect-[16/10] w-full object-cover" loading="eager" fetchPriority="high" />
               <figcaption className="bg-white/5 px-5 py-3 text-xs font-semibold text-cyansoft">Concept-first classroom learning at The Eminence Institute</figcaption>
             </figure>
           </div>
@@ -360,7 +360,7 @@ export default function Site() {
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <figure className="overflow-hidden rounded-3xl shadow-xl shadow-navy/10">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/students-problem-solving.jpg" alt="Students solving physics numerical problems and asking doubts" className="h-full w-full object-cover" loading="lazy" />
+            <img decoding="async" src="/images/students-problem-solving.jpg?v=20261215-2" alt="Students solving physics numerical problems and asking doubts" className="h-full w-full object-cover" loading="lazy" />
             <figcaption className="bg-white px-5 py-3 text-xs font-semibold text-muted">
               Students learning Physics through concepts, numericals and doubt-solving. More classroom photographs are shown in the gallery below.
             </figcaption>
@@ -394,7 +394,7 @@ export default function Site() {
         <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
           <figure className="aesthetic-side relative min-h-[300px] overflow-hidden sm:min-h-[380px]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/abir-sir-teacher.jpg" alt="Abir Sengupta, Physics teacher at The Eminence Institute, explaining Physics at a whiteboard" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
+            <img decoding="async" src="/images/abir-sir-teacher.jpg?v=20261215-2" alt="Abir Sengupta, Physics teacher at The Eminence Institute, explaining Physics at a whiteboard" className="absolute inset-0 h-full w-full object-cover object-top" loading="lazy" />
           </figure>
           <div className="px-1 sm:px-2">
             <p className="text-xs font-bold uppercase tracking-[0.25em] text-cyanx">Meet Your Teacher</p>
@@ -559,14 +559,14 @@ export default function Site() {
         </div>
         <div ref={diagramsRailRef} className="no-scrollbar snap-rail mx-auto mt-10 flex max-w-7xl gap-4 overflow-x-auto px-4 pb-2 sm:px-6 lg:grid lg:grid-cols-4 lg:overflow-visible" aria-label="Physics diagrams carousel">
           {[
-            ["/images/diagram-projectile.svg", "Projectile Motion", "Range, height & time of flight"],
-            ["/images/diagram-circuit.svg", "Electric Circuit", "Ohm's law in real circuits"],
-            ["/images/diagram-lens.svg", "Convex Lens", "Ray diagrams made simple"],
-            ["/images/diagram-wave.svg", "Waves & SHM", "Amplitude, wavelength & frequency"],
+            ["/images/diagram-projectile.svg?v=20261215-2", "Projectile Motion", "Range, height & time of flight"],
+            ["/images/diagram-circuit.svg?v=20261215-2", "Electric Circuit", "Ohm's law in real circuits"],
+            ["/images/diagram-lens.svg?v=20261215-2", "Convex Lens", "Ray diagrams made simple"],
+            ["/images/diagram-wave.svg?v=20261215-2", "Waves & SHM", "Amplitude, wavelength & frequency"],
           ].map(([src, title, text]) => (
             <figure key={src} className="card-lift w-[min(82vw,340px)] shrink-0 overflow-hidden rounded-[1.75rem] bg-navy shadow-lg sm:w-[46vw] lg:w-auto lg:max-w-none">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src} alt={`${title} physics diagram`} loading="lazy" className="aspect-[10/7] w-full object-cover" />
+              <img decoding="async" src={src} alt={`${title} physics diagram`} loading="lazy" className="aspect-[10/7] w-full object-cover" />
               <figcaption className="p-5"><span className="block font-display font-extrabold text-white">{title}</span><span className="mt-1 block text-sm text-cyansoft">{text}</span></figcaption>
             </figure>
           ))}
@@ -584,13 +584,13 @@ Real student success, powered by concept clarity and consistent practice.
           </p>
           <div className="mt-10 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["/images/achievement-board.jpg", "ICSE 2024 · Physics", "Shaili Das · 94 in Physics", "Shaili Das of Auxilium Convent School scored 94 in ICSE 2024 Physics."],
-              ["/images/achievement-jee.jpg", "CBSE XII 2026 · Physics", "Physics 92", "A CBSE Class XII 2026 student from Aditya Academy scored 92 in Physics."],
-              ["/images/achievement-neet.jpg", "JEE Main · NEET", "Concepts for competitive Physics", "Numerical speed, derivations and problem-solving practice built for JEE Main and NEET Physics."],
+              ["/images/achievement-board.jpg?v=20261215-2", "ICSE 2024 · Physics", "Shaili Das · 94 in Physics", "Shaili Das of Auxilium Convent School scored 94 in ICSE 2024 Physics."],
+              ["/images/achievement-jee.jpg?v=20261215-2", "CBSE XII 2026 · Physics", "Physics 92", "A CBSE Class XII 2026 student from Aditya Academy scored 92 in Physics."],
+              ["/images/achievement-neet.jpg?v=20261215-2", "JEE Main · NEET", "Concepts for competitive Physics", "Numerical speed, derivations and problem-solving practice built for JEE Main and NEET Physics."],
             ].map(([src, tag, title, text]) => (
               <article key={src} className="card-lift overflow-hidden rounded-[1.75rem] bg-white text-ink shadow-lg">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={title} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                <img decoding="async" src={src} alt={title} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                 <div className="p-5">
                   <span className="rounded-full bg-amberx px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide text-navy">{tag}</span>
                   <h3 className="mt-3 font-display text-lg font-extrabold leading-snug text-navy">{title}</h3>
@@ -632,7 +632,7 @@ Real student success, powered by concept clarity and consistent practice.
             return (
               <button key={g.src} onClick={() => setLightbox(idx)} className="group relative block aspect-square w-full overflow-hidden rounded-2xl text-left sm:rounded-3xl">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={g.src} alt={g.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <img decoding="async" src={g.src} alt={g.label} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                 <span className="absolute inset-x-0 bottom-0 truncate bg-navy/85 px-2.5 py-2 text-[10px] font-bold text-white sm:px-4 sm:py-3 sm:text-sm">
                   {g.label} <span className="hidden font-semibold text-cyansoft sm:inline">· {g.category}</span>
                 </span>
@@ -911,7 +911,7 @@ Real student success, powered by concept clarity and consistent practice.
           <button onClick={() => setLightbox(null)} aria-label="Close" className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-xl text-white">✕</button>
           <figure className="max-h-[85vh] max-w-3xl">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={gallery[lightbox].src} alt={gallery[lightbox].label} className="max-h-[75vh] w-auto rounded-3xl object-contain" />
+            <img decoding="async" src={gallery[lightbox].src} alt={gallery[lightbox].label} className="max-h-[75vh] w-auto rounded-3xl object-contain" />
             <figcaption className="mt-4 text-center font-bold text-white">{gallery[lightbox].label}</figcaption>
           </figure>
           <div className="absolute bottom-[calc(6.5rem+env(safe-area-inset-bottom))] flex gap-3 lg:bottom-6">

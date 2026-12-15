@@ -205,12 +205,12 @@ export const faqs = [
 ];
 
 export const gallery = [
-  { src: "/images/physics-lab-optics.jpg", label: "Optics laboratory — prism and spectrum", category: "Laboratory" },
-  { src: "/images/teacher-whiteboard.jpg", label: "Physics teaching at the whiteboard", category: "Teacher" },
-  { src: "/images/eminence-students.jpg", label: "Students learning together", category: "Students" },
-  { src: "/images/eminence-classroom.jpg", label: "Inside the classroom", category: "Classroom" },
-  { src: "/images/topic-mechanics.svg", label: "Mechanics", category: "Physics Concepts" },
-  { src: "/images/topic-optics.svg", label: "Optics", category: "Physics Concepts" },
+  { src: "/images/physics-lab-optics.jpg?v=20261215-2", label: "Optics laboratory — prism and spectrum", category: "Laboratory" },
+  { src: "/images/teacher-whiteboard.jpg?v=20261215-2", label: "Physics teaching at the whiteboard", category: "Teacher" },
+  { src: "/images/eminence-students.jpg?v=20261215-2", label: "Students learning together", category: "Students" },
+  { src: "/images/eminence-classroom.jpg?v=20261215-2", label: "Inside the classroom", category: "Classroom" },
+  { src: "/images/topic-mechanics.svg?v=20261215-2", label: "Mechanics", category: "Physics Concepts" },
+  { src: "/images/topic-optics.svg?v=20261215-2", label: "Optics", category: "Physics Concepts" },
 ];
 
 export const googleReviews = [
