@@ -25,9 +25,9 @@ const NAV = [
 
 function Logo() {
   return (
-    <a href="#home" className="inline-flex shrink-0 items-center logo-clearspace rounded-2xl bg-white ring-1 ring-border" aria-label="TD Physics Classes home">
+    <a href="#home" className="inline-flex shrink-0 items-center logo-clearspace" aria-label="TD Physics Classes home">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/td-physics-primary-logo.svg" alt="TD Physics Classes" width={340} height={84} className="brand-logo h-11 w-auto" />
+      <img src="/td-physics-dark-logo.svg" alt="TD Physics Classes" width={340} height={84} className="brand-logo h-12 w-auto" />
     </a>
   );
 }
@@ -37,10 +37,10 @@ function MobileFloatingLogo() {
     <a
       href="#home"
       aria-label="TD Physics Classes home"
-      className="fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-50 -translate-x-1/2 logo-clearspace rounded-[1.4rem] bg-white ring-1 ring-border lg:hidden"
+      className="fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-50 -translate-x-1/2 logo-clearspace lg:hidden"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/td-physics-stacked-logo.svg" alt="TD Physics Classes" width={210} height={140} className="brand-logo h-14 w-auto sm:h-16" />
+      <img src="/td-physics-dark-logo.svg" alt="TD Physics Classes" width={340} height={84} className="brand-logo floating-logo h-12 w-auto sm:h-14" />
     </a>
   );
 }
@@ -95,9 +95,9 @@ function Onboarding({ onDone }: { onDone: () => void }) {
         ))}
       </div>
       <div key={step} className="fade-up relative w-full max-w-xl text-center">
-        <div className="mx-auto mb-6 w-fit logo-clearspace rounded-[1.75rem] bg-white ring-1 ring-border">
+        <div className="mx-auto mb-6 w-fit logo-clearspace">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/td-physics-stacked-logo.svg" alt="TD Physics Classes" width={210} height={140} className="brand-logo h-24 w-auto" />
+          <img src="/td-physics-dark-logo.svg" alt="TD Physics Classes" width={340} height={84} className="brand-logo h-16 w-auto sm:h-20" />
         </div>
         <p className="text-xs font-bold uppercase tracking-[0.25em] text-amberx">{s.kicker}</p>
         <h1 className="mt-4 font-display text-4xl font-extrabold leading-tight sm:text-5xl">{s.title}</h1>
@@ -212,7 +212,7 @@ export default function Site() {
             </span>
           ))}
         </div>
-        <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-12 pt-32 sm:gap-8 sm:px-6 sm:pb-16 sm:pt-36 lg:grid-cols-2 lg:pb-24 lg:pt-16">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-6 px-4 pb-12 pt-28 sm:gap-8 sm:px-6 sm:pb-16 sm:pt-32 lg:grid-cols-2 lg:pb-24 lg:pt-16">
           <div className="fade-up relative z-10">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-cyansoft ring-1 ring-cyanx/30">
               Learn · Explore · Excel

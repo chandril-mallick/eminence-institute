@@ -1,0 +1,10 @@
+<?xml version="1.0" standalone="no"?>
+<svg id="logo-dark-svg" width="290" height="72" viewBox="0 0 340 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="10" width="64" height="64" rx="14" fill="#1D4ED8"/>
+              <path d="M14 28H38V35H29.5V58H22.5V35H14V28Z" fill="#FFFFFF"/>
+              <path d="M36 37H44C50.6274 37 56 41.701 56 47.5C56 53.299 50.6274 58 44 58H36V37ZM43 43.5V51.5H44C46.7614 51.5 49 49.7091 49 47.5C49 45.2909 46.7614 43.5 44 43.5H43Z" fill="#FFFFFF"/>
+              <circle cx="50" cy="30" r="5" fill="#F59E0B"/>
+              <text x="82" y="45" fill="#FFFFFF" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="30" letter-spacing="-0.8">TD PHYSICS</text>
+              <rect x="83" y="54" width="26" height="4" rx="2" fill="#F59E0B"/>
+              <text x="117" y="61" fill="#CBD5E1" font-family="Plus Jakarta Sans, Inter, sans-serif" font-weight="800" font-size="13.5" letter-spacing="4.2">CLASSES</text>
+            </svg>

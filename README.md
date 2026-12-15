@@ -41,4 +41,4 @@ npm start
 ## Brand Guidelines V1.0
 - Colours (solid only, no gradients, 60/30/10): Quantum Cobalt `#1D4ED8`, Obsidian Slate `#0F172A`, Kinetic Amber `#F59E0B`, Vector Teal `#0D9488`, Chalk `#F8FAFC`, Border `#E2E8F0`, Graphite `#475569`.
 - Fonts: Plus Jakarta Sans (display), Inter (body), JetBrains Mono (equations/data).
-- Logo: keep clear space around it, never stretch, no shadow/filter. Mobile: centred floating logo + bottom nav; desktop: primary logo in nav.
+- Logo: dark-surface logo (`public/td-physics-dark-logo.svg`) floats transparent with NO white card behind it — mobile centred floating logo + bottom nav, desktop nav, footer and onboarding (all dark surfaces). Keep clear space, never stretch. Mobile floating logo has a soft dark halo so the white wordmark stays readable over light sections while scrolling.

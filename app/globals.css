@@ -76,10 +76,10 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .bottom-nav{padding-bottom:max(.55rem,env(safe-area-inset-bottom))}
 .text-balance{text-wrap:balance}
 @media(max-width:640px){
- html{scroll-padding-top:112px}
+ html{scroll-padding-top:88px}
  .eyebrow{font-size:.65rem;letter-spacing:.18em;padding:.4rem .8rem;text-align:center}
 }
-@media(min-width:641px) and (max-width:1023px){html{scroll-padding-top:120px}}
+@media(min-width:641px) and (max-width:1023px){html{scroll-padding-top:96px}}
 
 /* Clean visual redesign: side rails + subtle 3D, fewer heavy cards */
 .rail{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:.75rem}
@@ -93,6 +93,9 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @media(min-width:1024px){.hero-atom-bg{opacity:1}}
 @media(prefers-reduced-motion:reduce){.tilt-card{transform:none;transition:none}}
 
-/* Logo rules: clear space around, never stretch, no shadow/filter on logo */
-.brand-logo{object-fit:contain;filter:none;box-shadow:none}
+/* Logo rules: clear space around, never stretch. Dark-surface logo floats
+   transparent (no white card); mobile floating logo gets a soft dark halo so
+   the white wordmark stays readable over light sections while scrolling. */
+.brand-logo{object-fit:contain;box-shadow:none}
+.floating-logo{filter:drop-shadow(0 1px 3px rgba(15,23,42,.55)) drop-shadow(0 2px 10px rgba(15,23,42,.35))}
 .logo-clearspace{padding:.5rem 1rem}
