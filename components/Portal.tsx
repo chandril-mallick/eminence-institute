@@ -6,7 +6,7 @@ import { useAuth } from "@/components/AuthProvider";
 
 /** Shared shell for login / dashboard / admin / exam / score pages.
  *  Uses the existing Eminence brand colours (navy, amberx, cobalt, tealx). */
-export default function Portal({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
+export default function Portal({ title, children, wide, loginHref = "/login" }: { title: string; children: ReactNode; wide?: boolean; loginHref?: string }) {
   const { profile, configured } = useAuth();
   return (
     <div className="min-h-screen bg-chalk text-ink">
@@ -17,22 +17,24 @@ export default function Portal({ title, children, wide }: { title: string; child
           </a>
           <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-amberx">{title}</span>
           <nav className="ml-auto flex flex-wrap items-center gap-2 text-sm font-semibold">
-            <a className="rounded-full px-3 py-1.5 hover:bg-white/10" href="/dashboard">Mock Tests</a>
+            {profile?.role === "student" && (
+              <a className="rounded-full px-3 py-1.5 hover:bg-white/10" href="/dashboard">Mock Tests</a>
+            )}
             {profile?.role === "admin" && (
-              <a className="rounded-full px-3 py-1.5 hover:bg-white/10" href="/admin">Admin</a>
+              <a className="rounded-full px-3 py-1.5 hover:bg-white/10" href="/admin">Admin Dashboard</a>
             )}
             {profile ? (
               <>
                 <span className="hidden max-w-[180px] truncate text-cyansoft sm:inline">{profile.name || profile.email}</span>
                 <button
                   className="rounded-full bg-amberx px-4 py-1.5 font-extrabold text-navy hover:brightness-110"
-                  onClick={async () => { const fb = getFirebase(); if (fb) await signOut(fb.auth); location.href = "/login"; }}
+                  onClick={async () => { const fb = getFirebase(); if (fb) await signOut(fb.auth); location.href = profile.role === "admin" ? "/admin/login" : "/login"; }}
                 >
                   Logout
                 </button>
               </>
             ) : (
-              <a className="rounded-full bg-amberx px-4 py-1.5 font-extrabold text-navy hover:brightness-110" href="/login">Login</a>
+              <a className="rounded-full bg-amberx px-4 py-1.5 font-extrabold text-navy hover:brightness-110" href={loginHref}>Login</a>
             )}
           </nav>
         </div>
@@ -56,12 +58,31 @@ export default function Portal({ title, children, wide }: { title: string; child
   );
 }
 
-export function NeedLogin() {
+export function NeedLogin({ href = "/login", label = "Go to Student Login" }: { href?: string; label?: string } = {}) {
   return (
     <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-border">
       <p className="font-display text-lg font-extrabold">Please login to continue</p>
-      <a href="/login" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-cobalt px-6 font-extrabold text-white hover:brightness-110">
-        Go to Login
+      <a href={href} className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-cobalt px-6 font-extrabold text-white hover:brightness-110">
+        {label}
+      </a>
+    </div>
+  );
+}
+
+/** Shown when the ADMIN account opens a student-only page (dashboard / exam /
+ *  scorecard). The admin credential is for administration only — it cannot
+ *  attempt tests or appear on leaderboards (firestore.rules agrees). */
+export function AdminAccountNotice() {
+  return (
+    <div className="mx-auto max-w-md rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-border">
+      <p className="font-display text-lg font-extrabold">Admin account</p>
+      <p className="mt-2 text-sm text-muted">
+        You are logged in with the admin account. This page is only for students —
+        the admin account cannot attempt mock tests. Use the Admin Dashboard to
+        upload tests, approve students and see results.
+      </p>
+      <a href="/admin" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-cobalt px-6 font-extrabold text-white hover:brightness-110">
+        Go to Admin Dashboard
       </a>
     </div>
   );

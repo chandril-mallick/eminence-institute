@@ -5,7 +5,8 @@ nav link and mobile bottom-nav "Mock Test" entry):
 
 | Route | Who | What |
 |---|---|---|
-| `/login` | Approved student + Admin | Firebase email/password login only (no Google/anonymous); approved students set their password here first time |
+| `/login` | Approved students ONLY | Student Login portal: Firebase email/password only (no Google/anonymous); approved students set their password here first time. The admin account is rejected here |
+| `/admin/login` | Admin ONLY | Admin Portal login: only the allow-listed admin Firebase email/password credential, login only (no registration). Student accounts are rejected here |
 | `/dashboard` | Student | Live mock tests (realtime), start/resume, past scores |
 | `/mock?id=…` | Student | Exam screen: JEE Main pattern, timer, palette, mark-for-review, autosave, auto-submit |
 | `/score?attempt=…` | Student | Realtime scorecard: total, subject-wise, rank, percentile, live leaderboard |
@@ -39,8 +40,10 @@ Still to do before students can use it:
    and `NEXT_PUBLIC_ADMIN_EMAILS` (Cloudflare env + `.env.example`). Create
    that user in Firebase Console -> Authentication -> Users -> Add user
    (email + password chosen by the admin; the password is stored only by
-   Firebase Auth, never in code/rules), then login at `/login` with it —
-   it lands on `/admin`. A student account can never become admin: profile
+   Firebase Auth, never in code/rules), then login at **`/admin/login`** (Admin Portal, separate from the
+   student `/login`) with it — it lands on `/admin`. The admin email is
+   rejected on the student login page, and student emails are rejected on
+   `/admin/login`, before any sign-in attempt. A student account can never become admin: profile
    `role` fields grant nothing, rules reject student attempts to write
    `role: "admin"`, and the admin email cannot be added to Approved
    Students or used for attempts/leaderboard. To change the admin email,

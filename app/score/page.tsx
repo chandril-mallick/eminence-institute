@@ -1,49 +1,76 @@
 "use client";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { collection, doc, onSnapshot, query, where } from "firebase/firestore";
+import { collection, doc, getCountFromServer, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import type { Attempt } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
-import Portal, { NeedLogin, NeedApproval } from "@/components/Portal";
+import Portal, { NeedLogin, NeedApproval, AdminAccountNotice } from "@/components/Portal";
 
 function ScoreInner() {
   const attemptId = useSearchParams().get("attempt") ?? "";
-  const { user, approved, loading } = useAuth();
+  const { user, profile, approved, loading } = useAuth();
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [peers, setPeers] = useState<Attempt[]>([]);
+  const [rankInfo, setRankInfo] = useState<{ rank: number; total: number } | null>(null);
 
-  // Realtime scorecard: updates live as the score is written and as
-  // classmates submit (rank / percentile / leaderboard move in realtime).
+  // Realtime scorecard: updates live as the score is written.
   useEffect(() => {
     const fb = getFirebase();
-    if (!fb || !user || !attemptId) return;
+    if (!fb || !user || !attemptId || profile?.role !== "student") return;
     return onSnapshot(doc(fb.db, "attempts", attemptId), (snap) => {
       if (snap.exists()) setAttempt({ id: snap.id, ...snap.data() } as Attempt);
     });
-  }, [user, attemptId]);
+  }, [user, attemptId, profile]);
 
+  // Live leaderboard, TOP 20 ONLY. With 200 students submitting together,
+  // listening to the whole leaderboard would bill every scorecard for every
+  // classmate's submission (~40,000 reads in one exam — most of the free
+  // Spark daily quota). Top-20 updates only when the top 20 actually moves.
   useEffect(() => {
     const fb = getFirebase();
     if (!fb || !attempt?.testId) return;
     return onSnapshot(
-      query(collection(fb.db, "leaderboard"), where("testId", "==", attempt.testId)),
+      query(
+        collection(fb.db, "leaderboard"),
+        where("testId", "==", attempt.testId),
+        orderBy("score", "desc"),
+        limit(20)
+      ),
       (snap) => setPeers(
         snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Attempt)
           .filter((a) => typeof a.score === "number")
-          .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || (a.submittedAt ?? 0) - (b.submittedAt ?? 0))
       )
     );
   }, [attempt?.testId]);
 
+  // Exact rank/percentile from two count queries (cheap aggregates) instead
+  // of downloading every classmate's score. Ties share a rank.
+  const refreshRank = useCallback(async () => {
+    const fb = getFirebase();
+    if (!fb || !attempt?.testId || typeof attempt.score !== "number") return;
+    try {
+      const board = collection(fb.db, "leaderboard");
+      const [totalSnap, aheadSnap] = await Promise.all([
+        getCountFromServer(query(board, where("testId", "==", attempt.testId))),
+        getCountFromServer(query(board, where("testId", "==", attempt.testId), where("score", ">", attempt.score))),
+      ]);
+      setRankInfo({ rank: aheadSnap.data().count + 1, total: totalSnap.data().count });
+    } catch { /* rank is best-effort; scorecard itself is unaffected */ }
+  }, [attempt?.testId, attempt?.score]);
+
+  useEffect(() => { refreshRank(); }, [refreshRank]);
+
   if (loading) return <Portal title="Scorecard"><p className="text-muted">Loading…</p></Portal>;
   if (!user) return <Portal title="Scorecard"><NeedLogin /></Portal>;
+  if (profile?.role === "admin") return <Portal title="Scorecard"><AdminAccountNotice /></Portal>;
   if (!approved) return <Portal title="Scorecard"><NeedApproval email={user.email} /></Portal>;
   if (!attempt) return <Portal title="Scorecard"><p className="text-muted">Loading scorecard…</p></Portal>;
 
-  const rank = peers.findIndex((p) => p.id === attempt.id) + 1;
-  const percentile = peers.length > 1 && rank > 0
-    ? Math.round(((peers.length - rank) / (peers.length - 1)) * 100)
+  const rank = rankInfo?.rank ?? 0;
+  const totalSubmitted = rankInfo?.total ?? 0;
+  const percentile = totalSubmitted > 1 && rank > 0
+    ? Math.round(((totalSubmitted - rank) / (totalSubmitted - 1)) * 100)
     : 100;
   const pct = attempt.maxScore ? Math.max(0, Math.round(((attempt.score ?? 0) / attempt.maxScore) * 100)) : 0;
 
@@ -62,7 +89,7 @@ function ScoreInner() {
             ["Correct", attempt.correct ?? "…"],
             ["Wrong", attempt.wrong ?? "…"],
             ["Unattempted", attempt.unattempted ?? "…"],
-            ["Rank (live)", rank > 0 ? `#${rank} of ${peers.length}` : "…"],
+            ["Rank", rank > 0 ? `#${rank} of ${totalSubmitted}` : "…"],
           ].map(([label, value]) => (
             <div key={label as string} className="rounded-2xl bg-white/10 px-3 py-4">
               <p className="font-display text-xl font-extrabold text-amberx">{value}</p>
@@ -71,7 +98,10 @@ function ScoreInner() {
           ))}
         </div>
         <p className="mt-4 text-sm text-cyansoft">
-          Percentile among submitted students: <b className="text-white">{percentile}</b> · updates in realtime as classmates submit.
+          Percentile among submitted students: <b className="text-white">{percentile}</b>.{" "}
+          <button onClick={refreshRank} className="font-bold text-amberx underline underline-offset-2">
+            Refresh rank
+          </button>
         </p>
       </div>
 
@@ -95,7 +125,7 @@ function ScoreInner() {
       )}
 
       <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border">
-        <h2 className="font-display text-lg font-extrabold">Live leaderboard</h2>
+        <h2 className="font-display text-lg font-extrabold">Live leaderboard — Top 20</h2>
         {peers.length === 0 ? (
           <p className="mt-2 text-sm text-muted">Scores will appear here as students submit.</p>
         ) : (

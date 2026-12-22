@@ -4,7 +4,7 @@ import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import type { Attempt, MockTest } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
-import Portal, { NeedLogin, NeedApproval } from "@/components/Portal";
+import Portal, { NeedLogin, NeedApproval, AdminAccountNotice } from "@/components/Portal";
 
 function DashboardInner() {
   const { user, profile, approved, loading } = useAuth();
@@ -13,7 +13,7 @@ function DashboardInner() {
 
   useEffect(() => {
     const fb = getFirebase();
-    if (!fb || !user || !approved) return;
+    if (!fb || !user || !approved || profile?.role !== "student") return;
     // Realtime: a test appears the moment admin publishes it.
     const unsubTests = onSnapshot(
       query(collection(fb.db, "mockTests"), where("status", "==", "published")),
@@ -31,11 +31,11 @@ function DashboardInner() {
       }
     );
     return () => { unsubTests(); unsubAttempts(); };
-  }, [user, approved]);
+  }, [user, approved, profile]);
 
   return (
     <Portal title="JEE Main Mock Tests">
-      {loading ? <p className="text-muted">Loading…</p> : !user ? <NeedLogin /> : !approved ? <NeedApproval email={user.email} /> : (
+      {loading ? <p className="text-muted">Loading…</p> : !user ? <NeedLogin /> : profile?.role === "admin" ? <AdminAccountNotice /> : !approved ? <NeedApproval email={user.email} /> : (
         <>
           <h1 className="font-display text-2xl font-extrabold sm:text-3xl">
             Namaste{profile?.name ? `, ${profile.name.split(" ")[0]}` : ""} 👋

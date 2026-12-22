@@ -209,18 +209,17 @@ function AdminInner() {
     URL.revokeObjectURL(url);
   }
 
-  if (loading) return <Portal title="Admin Dashboard"><p className="text-muted">Loading…</p></Portal>;
-  if (!user) return <Portal title="Admin Dashboard"><NeedLogin /></Portal>;
+  if (loading) return <Portal title="Admin Dashboard" loginHref="/admin/login"><p className="text-muted">Loading…</p></Portal>;
+  if (!user) return <Portal title="Admin Dashboard" loginHref="/admin/login"><NeedLogin href="/admin/login" label="Go to Admin Login" /></Portal>;
   if (!isAdmin)
     return (
-      <Portal title="Admin Dashboard">
+      <Portal title="Admin Dashboard" loginHref="/admin/login">
         <div className="rounded-2xl bg-white p-6 ring-1 ring-border">
           <h1 className="font-display text-xl font-extrabold">Admin access only</h1>
           <p className="mt-2 text-muted">
-            {profile?.email} is a student account. To make an admin, add the email to{" "}
-            <code className="font-mono text-sm">NEXT_PUBLIC_ADMIN_EMAILS</code> and to the admin list in{" "}
-            <code className="font-mono text-sm">firestore.rules</code> before that account first registers
-            (or set <code className="font-mono text-sm">role: "admin"</code> on its user document in Firestore).
+            {profile?.email} is a student account, so it cannot open the Admin Dashboard.
+            Admin access belongs only to the institute admin account, which logs in
+            separately at the Admin Portal. Students use the Student Login and mock-test dashboard.
           </p>
           <a href="/dashboard" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-cobalt px-6 font-extrabold text-white">Go to Mock Tests</a>
         </div>
@@ -231,7 +230,7 @@ function AdminInner() {
   const submitted = displayAttempts.filter((a) => a.status === "submitted");
 
   return (
-    <Portal title="Admin Dashboard" wide>
+    <Portal title="Admin Dashboard" wide loginHref="/admin/login">
       <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Admin Dashboard</h1>
       <p className="mt-1 text-muted">Upload JEE Main mock tests with answers, publish to students, watch results live.</p>
       {notice && <p className="mt-4 rounded-xl bg-tealx/10 px-4 py-3 font-semibold text-tealx">{notice}</p>}

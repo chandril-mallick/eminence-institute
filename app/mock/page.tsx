@@ -5,7 +5,7 @@ import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { scoreAttempt, SUBJECTS, type AnswerKey, type Attempt, type MockTest, type Subject } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
-import Portal, { NeedLogin, NeedApproval } from "@/components/Portal";
+import Portal, { NeedLogin, NeedApproval, AdminAccountNotice } from "@/components/Portal";
 
 function ExamInner() {
   const params = useSearchParams();
@@ -21,7 +21,8 @@ function ExamInner() {
   const [submitting, setSubmitting] = useState(false);
   const startedAtRef = useRef<number>(Date.now());
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const firstUnsavedAtRef = useRef<number | null>(null);
+  const pendingSaveRef = useRef<{ answers: Record<string, number | string>; marked: string[] } | null>(null);
+  const hasServerSavedRef = useRef(false);
   const submittedRef = useRef(false);
   // Submit is staged so a retry after a partial failure (e.g. marked
   // submitted but score write dropped) resumes instead of re-sending a
@@ -35,7 +36,7 @@ function ExamInner() {
   // Load test (ONE document read) + any in-progress attempt to resume.
   useEffect(() => {
     const fb = getFirebase();
-    if (!fb || !user || !testId) return;
+    if (!fb || !user || !testId || profile?.role !== "student") return;
     (async () => {
       try {
         const [testSnap, attemptSnap] = await Promise.all([
@@ -44,7 +45,7 @@ function ExamInner() {
         ]);
         if (!testSnap.exists()) { setError("This mock test was not found."); return; }
         const t = { id: testSnap.id, ...testSnap.data() } as MockTest;
-        if (t.status !== "published" && profile?.role !== "admin") {
+        if (t.status !== "published") {
           setError("This mock test is not live yet."); return;
         }
         if (attemptSnap.exists()) {
@@ -135,16 +136,21 @@ function ExamInner() {
     return () => clearTimeout(t);
   }, [secondsLeft, submit]);
 
-  // Autosave, tuned for 100+ students starting/submitting together:
+  // Autosave, tuned for 200 students starting/submitting together on the
+  // free Spark quota (20,000 writes/day):
   //  - every change is backed up instantly on-device (localStorage), so a
   //    refresh/crash never loses answers even between server saves;
-  //  - server writes are debounced 8s + up to 4s random jitter, so 100
-  //    students' writes spread out instead of landing in one spike;
-  //  - a 20s max-wait guarantees a save even if the student keeps answering
-  //    faster than the debounce (plain debounce could starve forever);
+  //  - server writes are THROTTLED to one per ~3 minutes (+ up to 30s random
+  //    jitter so 200 students never write in one spike), batching every
+  //    answer given in that window into a single write. A 3-hour exam then
+  //    costs at most ~60 autosave writes per student (~12,000 for 200),
+  //    leaving headroom for starts/submits inside the daily quota. Saving
+  //    on every answer instead would cost up to 75 writes per student
+  //    (15,000) before submits — too close to the limit;
+  //  - submit always writes the final answers immediately, so the throttle
+  //    never delays the result;
   //  - each student writes ONLY their own attempt doc — no hot document,
-  //    no contention. Worst case ~1 write/20s/student while actively
-  //    answering, far inside Firestore limits and the Spark daily quota.
+  //    no contention.
   const scheduleSave = useCallback((nextAnswers: typeof answers, nextMarked: string[]) => {
     const fb = getFirebase();
     if (!fb || !attemptId) return;
@@ -153,14 +159,19 @@ function ExamInner() {
         answers: nextAnswers, markedForReview: nextMarked, savedAt: Date.now(),
       }));
     } catch { /* storage full/blocked: server autosave still runs */ }
-    if (firstUnsavedAtRef.current === null) firstUnsavedAtRef.current = Date.now();
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    const waited = Date.now() - firstUnsavedAtRef.current;
-    const delay = Math.max(0, Math.min(8000 + Math.random() * 4000, 20000 - waited));
+    pendingSaveRef.current = { answers: nextAnswers, marked: nextMarked };
+    if (saveTimer.current) return; // a batched save is already scheduled
+    // First server save comes quickly (~20s) so the attempt is safe early;
+    // after that, one batched write per ~3 minutes.
+    const delay = hasServerSavedRef.current ? 180000 + Math.random() * 30000 : 20000 + Math.random() * 10000;
     saveTimer.current = setTimeout(() => {
-      firstUnsavedAtRef.current = null;
+      saveTimer.current = null;
+      hasServerSavedRef.current = true;
+      const pending = pendingSaveRef.current;
+      pendingSaveRef.current = null;
+      if (!pending || submittedRef.current) return;
       updateDoc(doc(fb.db, "attempts", attemptId), {
-        answers: nextAnswers, markedForReview: nextMarked, updatedAt: Date.now(),
+        answers: pending.answers, markedForReview: pending.marked, updatedAt: Date.now(),
       }).catch(() => { /* next change retries; on-device backup holds answers */ });
     }, delay);
   }, [attemptId]);
@@ -198,6 +209,7 @@ function ExamInner() {
 
   if (loading) return <Portal title="Mock Test"><p className="text-muted">Loading…</p></Portal>;
   if (!user) return <Portal title="Mock Test"><NeedLogin /></Portal>;
+  if (profile?.role === "admin") return <Portal title="Mock Test"><AdminAccountNotice /></Portal>;
   if (!approved) return <Portal title="Mock Test"><NeedApproval email={user.email} /></Portal>;
   if (error && !test) return <Portal title="Mock Test"><p className="rounded-2xl bg-red-50 p-6 font-semibold text-red-700">{error}</p></Portal>;
   if (!test || !question) return <Portal title="Mock Test"><p className="text-muted">Loading test paper…</p></Portal>;
