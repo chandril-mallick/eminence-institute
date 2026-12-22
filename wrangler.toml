@@ -1,0 +1,5 @@
+# Cloudflare Pages — static export of the Next.js app.
+# Build command: npm run build   |   Build output directory: out
+name = "the-eminence-institute"
+pages_build_output_dir = "out"
+compatibility_date = "2026-12-22"

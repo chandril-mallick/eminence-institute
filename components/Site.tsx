@@ -284,6 +284,9 @@ export default function Site() {
               </a>
             ))}
           </nav>
+          <a href="/dashboard" className="inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-5 font-display text-sm font-extrabold text-white transition hover:bg-white/20">
+            Mock Tests · Login
+          </a>
           <a href="/checkout" className="inline-flex min-h-[44px] items-center rounded-full bg-amberx px-5 font-display text-sm font-extrabold text-navy transition hover:brightness-110">
             Enroll Now
           </a>
@@ -841,8 +844,8 @@ Real student success, powered by concept clarity and consistent practice.
           <a href="/checkout" className="relative -mt-7 flex min-h-[68px] flex-col items-center justify-center gap-0.5 rounded-full bg-amberx text-[11px] font-extrabold text-navy shadow-xl shadow-amberx/30 ring-4 ring-mist">
             <span className="text-2xl leading-none" aria-hidden="true">✎</span>Enroll
           </a>
-          <a href="#gallery" aria-current={activeSection === "gallery" ? "page" : undefined} className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold transition ${activeSection === "gallery" ? "bg-white/10 text-amberx" : "text-cyansoft"}`}>
-            <span className="text-xl leading-none" aria-hidden="true">▦</span>Gallery
+          <a href="/dashboard" className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold text-cyansoft">
+            <span className="text-xl leading-none" aria-hidden="true">◷</span>Mock Test
           </a>
           <button onClick={() => setWhatsappOpen(true)} aria-label="Open WhatsApp enquiry" className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold text-[#0D9488]">
             <WhatsAppIcon className="h-6 w-6" />WhatsApp

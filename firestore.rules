@@ -1,0 +1,113 @@
+rules_version = '2';
+// The Eminence Institute — JEE Main mock tests.
+// APPROVED STUDENTS ONLY:
+//  - Email/password sign-in only. Anonymous and Google sign-in are rejected
+//    here even if someone enables them in the Firebase console.
+//  - A student gets access only after the admin adds their email to the
+//    approvedEmails collection (Admin Dashboard -> Approved Students), which
+//    happens after the student submits the institute Google Form
+//    (name + email only; passwords are never collected in the form).
+//  - Creating a Firebase account alone grants NOTHING: every read/write
+//    below requires isApproved() or isAdmin().
+// Deploy: firebase deploy --only firestore:rules,firestore:indexes
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function emailPasswordUser() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == "password"
+        && request.auth.token.email is string;
+    }
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    function isAdminEmail() {
+      return emailPasswordUser() && myEmail() in [
+        "chandrilmallick1@gmail.com"
+      ];
+    }
+    function isAdmin() {
+      return isAdminEmail()
+        || (emailPasswordUser()
+            && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin");
+    }
+    function isApprovedStudent() {
+      return emailPasswordUser()
+        && exists(/databases/$(database)/documents/approvedEmails/$(myEmail()))
+        && get(/databases/$(database)/documents/approvedEmails/$(myEmail())).data.approved == true;
+    }
+    function isApproved() {
+      return isAdmin() || isApprovedStudent();
+    }
+
+    // Approved student list. Admin manages it. A student may read ONLY their
+    // own approval doc (so the app can show "approval pending"); nobody can
+    // list/enumerate the student emails.
+    match /approvedEmails/{email} {
+      allow get: if isAdmin() || (emailPasswordUser() && myEmail() == email);
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Profiles: created on first login ONLY for approved students / admin.
+    // A student can never self-assign the admin role or change their role.
+    match /users/{uid} {
+      allow read: if isAdmin() || (isApproved() && request.auth.uid == uid);
+      allow create: if isApproved() && request.auth.uid == uid
+        && (request.resource.data.role == "student" || isAdminEmail());
+      allow update: if isAdmin()
+        || (isApproved() && request.auth.uid == uid
+            && request.resource.data.role == resource.data.role);
+      allow delete: if isAdmin();
+    }
+
+    // Test papers (questions WITHOUT answers): approved students read
+    // published tests only. Unapproved/public users read nothing.
+    match /mockTests/{testId} {
+      allow read: if isAdmin() || (isApprovedStudent() && resource.data.status == "published");
+      allow create, update, delete: if isAdmin();
+
+      // Answer key: admin anytime; an approved student only AFTER their own
+      // attempt for this test is submitted (no peeking mid-exam).
+      match /private/{docId} {
+        allow read: if isAdmin()
+          || (isApprovedStudent()
+              && exists(/databases/$(database)/documents/attempts/$(testId + "_" + request.auth.uid))
+              && get(/databases/$(database)/documents/attempts/$(testId + "_" + request.auth.uid)).data.status == "submitted");
+        allow write: if isAdmin();
+      }
+    }
+
+    // One attempt per approved student per test (doc id = testId_uid).
+    match /attempts/{attemptId} {
+      allow read: if isAdmin() || (isApproved() && resource.data.uid == request.auth.uid);
+      allow create: if isApprovedStudent()
+        && request.resource.data.uid == request.auth.uid
+        && attemptId == request.resource.data.testId + "_" + request.auth.uid
+        && request.resource.data.status == "in-progress";
+      // While in-progress the owner may autosave/submit. After submission only
+      // the one-time score write is allowed (answers become immutable).
+      allow update: if isAdmin()
+        || (isApprovedStudent() && resource.data.uid == request.auth.uid
+            && (resource.data.status == "in-progress"
+                || (resource.data.status == "submitted"
+                    && !("score" in resource.data)
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(["score", "maxScore", "subjectScores", "correct", "wrong", "unattempted"]))));
+      allow delete: if isAdmin();
+    }
+
+    // Leaderboard: name + score only (no email, no answers), approved
+    // students/admin only — never public.
+    match /leaderboard/{attemptId} {
+      allow read: if isApproved();
+      allow create, update: if isApprovedStudent()
+        && request.resource.data.uid == request.auth.uid
+        && attemptId == request.resource.data.testId + "_" + request.auth.uid;
+      allow delete: if isAdmin();
+    }
+
+    // Everything else: denied by default.
+  }
+}
