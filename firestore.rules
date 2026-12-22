@@ -109,7 +109,18 @@ service cloud.firestore {
 
     // One attempt per approved student per test (doc id = testId_uid).
     match /attempts/{attemptId} {
-      allow read: if isAdmin() || (isApproved() && resource.data.uid == request.auth.uid);
+      // get and list are split: before a student's first start the attempt
+      // doc does not exist, so `resource.data.uid` would error on the null
+      // resource and deny the read ("Could not load the test" on every
+      // first attempt). A not-yet-created attempt may be read only when
+      // the doc id ends with the caller's own uid.
+      allow get: if isAdmin()
+        || (isApprovedStudent()
+            && (resource == null
+                ? attemptId.matches(".*_" + request.auth.uid)
+                : resource.data.uid == request.auth.uid));
+      allow list: if isAdmin()
+        || (isApproved() && resource.data.uid == request.auth.uid);
       allow create: if isApprovedStudent()
         && request.resource.data.uid == request.auth.uid
         && attemptId == request.resource.data.testId + "_" + request.auth.uid

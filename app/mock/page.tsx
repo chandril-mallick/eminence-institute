@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import { collection, doc, getDoc, getDocs, limit, query, setDoc, updateDoc, where } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { scoreAttempt, SUBJECTS, type AnswerKey, type Attempt, type MockTest, type Subject } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
@@ -32,23 +32,44 @@ function ExamInner() {
   const scoreResultRef = useRef<ReturnType<typeof scoreAttempt> | null>(null);
 
   const attemptId = user && testId ? `${testId}_${user.uid}` : "";
+  const loadedForRef = useRef("");
 
   // Load test (ONE document read) + any in-progress attempt to resume.
   useEffect(() => {
     const fb = getFirebase();
-    if (!fb || !user || !testId || profile?.role !== "student") return;
+    if (!fb || !user || !testId || !approved || profile?.role !== "student") return;
+    if (loadedForRef.current === attemptId) return;
+    loadedForRef.current = attemptId;
     (async () => {
       try {
-        const [testSnap, attemptSnap] = await Promise.all([
+        // NOTE: do NOT getDoc(attempts/{attemptId}) here. On a student's
+        // FIRST start that document does not exist yet, and the rules'
+        // `resource.data.uid == request.auth.uid` check then errors on the
+        // null resource -> permission-denied -> "Could not load the test"
+        // for every first attempt (the sample-test bug). A list query
+        // constrained to the student's own uid returns empty instead.
+        // (firestore.rules also now allows get of a not-yet-created own
+        // attempt, but this query works even before rules are redeployed.
+        // Two equality filters need no composite index.)
+        const [testSnap, attemptQuery] = await Promise.all([
           getDoc(doc(fb.db, "mockTests", testId)),
-          getDoc(doc(fb.db, "attempts", attemptId)),
+          getDocs(query(
+            collection(fb.db, "attempts"),
+            where("uid", "==", user.uid),
+            where("testId", "==", testId),
+            limit(1)
+          )),
         ]);
+        const attemptSnap = attemptQuery.docs[0];
         if (!testSnap.exists()) { setError("This mock test was not found."); return; }
         const t = { id: testSnap.id, ...testSnap.data() } as MockTest;
         if (t.status !== "published") {
           setError("This mock test is not live yet."); return;
         }
-        if (attemptSnap.exists()) {
+        if (!t.questions?.length) {
+          setError("This mock test has no questions yet. Please tell your teacher."); return;
+        }
+        if (attemptSnap) {
           const a = attemptSnap.data() as Attempt & { updatedAt?: number };
           if (a.status === "submitted") { location.href = `/score?attempt=${attemptId}`; return; }
           // On-device backup wins if it is newer than the last server
@@ -75,15 +96,29 @@ function ExamInner() {
             startedAt: startedAtRef.current,
           });
         }
+        // Open on the first subject that actually has questions (a
+        // chapter/sample test may not start with Physics; otherwise the
+        // page would sit on "Loading test paper…" forever).
+        const firstSubject = SUBJECTS.find((s) => t.questions.some((q) => q.subject === s));
+        if (firstSubject) { setSubject(firstSubject); setIndex(0); }
         setTest(t);
         const elapsed = Math.floor((Date.now() - startedAtRef.current) / 1000);
         setSecondsLeft(Math.max(0, t.durationMin * 60 - elapsed));
-      } catch {
-        setError("Could not load the test. Check your internet and refresh.");
+      } catch (e) {
+        // Allow a retry on refresh/remount and surface the real code so a
+        // rules/index problem is not mistaken for an internet problem.
+        loadedForRef.current = "";
+        const code = (e as { code?: string })?.code;
+        console.error("Mock test load failed:", e);
+        setError(
+          code === "permission-denied"
+            ? "Could not load the test (permission-denied). Your account may not be approved for this test — please tell your teacher."
+            : `Could not load the test${code ? ` (${code})` : ""}. Check your internet and refresh.`
+        );
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, testId]);
+  }, [user, testId, approved, profile?.role]);
 
   const submit = useCallback(async () => {
     const fb = getFirebase();
