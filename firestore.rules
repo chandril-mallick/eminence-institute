@@ -1,6 +1,13 @@
 rules_version = '2';
 // The Eminence Institute — JEE Main mock tests.
-// APPROVED STUDENTS ONLY:
+// ADMIN CREDENTIAL + APPROVED STUDENTS ONLY:
+//  - Admin access belongs ONLY to the Firebase Authentication email/password
+//    credential(s) allow-listed in isAdminEmail() below. A Firestore profile
+//    role NEVER grants admin access, so a student account cannot become
+//    admin by editing/creating a users/{uid} document. To change the admin,
+//    create that email/password user in Firebase Console -> Authentication,
+//    then replace the email below AND in NEXT_PUBLIC_ADMIN_EMAILS (Cloudflare
+//    env) with the same address. The password itself is never stored here.
 //  - Email/password sign-in only. Anonymous and Google sign-in are rejected
 //    here even if someone enables them in the Firebase console.
 //  - A student gets access only after the admin adds their email to the
@@ -21,19 +28,25 @@ service cloud.firestore {
     function myEmail() {
       return request.auth.token.email.lower();
     }
-    function isAdminEmail() {
-      return emailPasswordUser() && myEmail() in [
+    function isAdminEmailValue(email) {
+      return email is string && email.lower() in [
         "chandrilmallick1@gmail.com"
       ];
     }
+    function isAdminEmail() {
+      return emailPasswordUser() && isAdminEmailValue(myEmail());
+    }
+    // Admin = allow-listed Firebase Auth credential ONLY. No profile-role
+    // fallback: role fields are display data, never an authority source.
     function isAdmin() {
-      return isAdminEmail()
-        || (emailPasswordUser()
-            && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-            && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == "admin");
+      return isAdminEmail();
     }
     function isApprovedStudent() {
+      // The admin credential is for administration only, never a student
+      // attempt/leaderboard identity, even if its email is added to
+      // approvedEmails by mistake.
       return emailPasswordUser()
+        && !isAdminEmail()
         && exists(/databases/$(database)/documents/approvedEmails/$(myEmail()))
         && get(/databases/$(database)/documents/approvedEmails/$(myEmail())).data.approved == true;
     }
@@ -47,18 +60,33 @@ service cloud.firestore {
     match /approvedEmails/{email} {
       allow get: if isAdmin() || (emailPasswordUser() && myEmail() == email);
       allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
+      // Student approvals only: the admin credential can never be entered
+      // here as a student.
+      allow create, update: if isAdmin() && !isAdminEmailValue(email);
+      allow delete: if isAdmin();
     }
 
     // Profiles: created on first login ONLY for approved students / admin.
-    // A student can never self-assign the admin role or change their role.
+    // Role must match the credential exactly: allow-listed admin email ->
+    // "admin", approved student -> "student". Nobody can promote a student
+    // profile to admin, and the profile email must match the Auth token.
     match /users/{uid} {
       allow read: if isAdmin() || (isApproved() && request.auth.uid == uid);
-      allow create: if isApproved() && request.auth.uid == uid
-        && (request.resource.data.role == "student" || isAdminEmail());
-      allow update: if isAdmin()
-        || (isApproved() && request.auth.uid == uid
-            && request.resource.data.role == resource.data.role);
+      allow create: if request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email.lower() == myEmail()
+        && ((isAdmin() && request.resource.data.role == "admin")
+            || (isApprovedStudent() && request.resource.data.role == "student"));
+      allow update: if request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && ((isAdmin()
+             && ((isAdminEmailValue(resource.data.email)
+                  && request.resource.data.role == "admin")
+                 || (!isAdminEmailValue(resource.data.email)
+                     && request.resource.data.role == "student")))
+            || (isApprovedStudent() && request.auth.uid == uid
+                && request.resource.data.role == "student"
+                && resource.data.role == "student"));
       allow delete: if isAdmin();
     }
 

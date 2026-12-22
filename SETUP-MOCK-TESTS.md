@@ -33,9 +33,19 @@ Still to do before students can use it:
    firebase deploy --only firestore:rules,firestore:indexes
    ```
    (Or paste `firestore.rules` into Firebase Console → Firestore → Rules → Publish.)
-2. Admin email is `chandrilmallick1@gmail.com` (already set in
-   `.env.example` and `firestore.rules`). Register that account first at
-   `/login` -> "Set password" — it automatically gets the admin role.
+2. **Admin credential (admin only, never a student):** admin access belongs
+   only to the Firebase Authentication email/password user allow-listed as
+   `chandrilmallick1@gmail.com` in `firestore.rules` (`isAdminEmailValue`)
+   and `NEXT_PUBLIC_ADMIN_EMAILS` (Cloudflare env + `.env.example`). Create
+   that user in Firebase Console -> Authentication -> Users -> Add user
+   (email + password chosen by the admin; the password is stored only by
+   Firebase Auth, never in code/rules), then login at `/login` with it —
+   it lands on `/admin`. A student account can never become admin: profile
+   `role` fields grant nothing, rules reject student attempts to write
+   `role: "admin"`, and the admin email cannot be added to Approved
+   Students or used for attempts/leaderboard. To change the admin email,
+   create the new Auth user first, then update BOTH allow-list places and
+   redeploy rules + Cloudflare.
 3. **Approved students only (not public):** create a Google Form asking
    **name + email only — NEVER ask for a password in the form** (anyone with
    sheet access could read student passwords). Share the form with students,

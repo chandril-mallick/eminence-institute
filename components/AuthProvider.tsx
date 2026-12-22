@@ -41,9 +41,14 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         // email only). firestore.rules enforces the same check server-side,
         // and also rejects anonymous/Google sign-in providers.
         const email = (user.email ?? "").toLowerCase();
-        const isAdminEmail = adminEmails.includes(email);
+        // Admin authority comes ONLY from the allow-listed Firebase
+        // email/password credential. A stored profile role never grants
+        // admin, and Google/anonymous providers get no access at all.
+        // firestore.rules enforces the identical rule server-side.
+        const isPasswordUser = user.providerData.some((p) => p.providerId === "password");
+        const isAdminEmail = isPasswordUser && adminEmails.includes(email);
         let approved = isAdminEmail;
-        if (!approved && email) {
+        if (!approved && isPasswordUser && email) {
           const aSnap = await getDoc(doc(fb.db, "approvedEmails", email)).catch(() => null);
           approved = Boolean(aSnap?.exists() && aSnap.data().approved === true);
         }
@@ -56,7 +61,13 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         let profile: Profile;
         if (snap.exists()) {
           const d = snap.data();
-          profile = { uid: user.uid, email: user.email ?? "", name: d.name || user.displayName || "", role: d.role === "admin" ? "admin" : "student" };
+          // Role is derived from the credential, never trusted from the
+          // stored profile: allow-listed admin email -> admin, everyone
+          // else who is approved -> student.
+          profile = { uid: user.uid, email: user.email ?? "", name: d.name || user.displayName || "", role: isAdminEmail ? "admin" : "student" };
+          if (isAdminEmail && d.role !== "admin") {
+            await setDoc(ref, { ...profile }, { merge: true }).catch(() => null);
+          }
         } else {
           // First login: create profile. Admin only if email is allow-listed
           // (NEXT_PUBLIC_ADMIN_EMAILS); firestore.rules enforces the same list.
