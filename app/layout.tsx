@@ -27,11 +27,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preload" as="image" href="/images/hero-physics-classroom.jpg?v=20261215-2" fetchPriority="high" />
-        <link rel="preload" as="image" href="/eminence-logo-horizontal.png?v=20261215-4" fetchPriority="high" />
-        <link rel="preload" as="image" href="/eminence-logo.png?v=20261215-4" />
-      </head>
+      {/* No manual image preloads: the root layout wraps every route
+          (/admin, /login, /mock, ...), where the homepage hero/logo
+          images are never used and only trigger "preloaded but not
+          used" console warnings. React already auto-preloads the
+          eager homepage <img> tags (hero has fetchPriority="high"),
+          so explicit preload links would only duplicate them. */}
       <body><ImageReload />{children}</body>
     </html>
   );
