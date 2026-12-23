@@ -152,3 +152,14 @@ submit and allow only a one-time score write, but a technically skilled
 student could tamper with their own score value before that write. For
 high-stakes use, move scoring to a Firebase Cloud Function (requires Blaze
 plan) — the data model already supports it without changes.
+
+## 23 Dec 2026 — Audit + hardening (see AUDIT-2026-12-23.md)
+
+Deploy order: (1) code push → Cloudflare redeploy, (2) admin opens `/admin`
+once to backfill `testIndex`, (3) publish updated `firestore.rules`,
+(4) student end-to-end retest. Rules before new client would reject
+old-client submits. Server-side scoring still needs an owner decision
+(Blaze Cloud Functions vs free Cloudflare Worker + service-account secret);
+until then scores are arithmetic-consistency-checked in rules, not
+cheat-proof. Load-test scripts are in `scripts/loadtest/` (staging only,
+not yet run — no 200-concurrent claim until they are).

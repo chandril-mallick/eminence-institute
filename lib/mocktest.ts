@@ -24,17 +24,46 @@
 export type Subject = "Physics" | "Chemistry" | "Mathematics";
 export const SUBJECTS: Subject[] = ["Physics", "Chemistry", "Mathematics"];
 
+export type QuestionType = "single" | "multiple" | "numerical" | "integer";
+
 export interface Question {
   id: string;
   subject: Subject;
-  section: "A" | "B"; // A = MCQ, B = numerical value
+  section: "A" | "B"; // A = MCQ, B = numerical value (legacy JEE Main shape)
+  /** Defaults from section when absent: A -> single, B -> numerical.
+   *  "multiple" = JEE Advanced multi-correct (exact set match);
+   *  "integer" = integer-type numerical. */
+  type?: QuestionType;
   text: string;
-  options?: string[]; // 4 options for section A
+  options?: string[]; // 4 options for MCQ types
   imageUrl?: string;
 }
 
-/** answer = option index (0-3) for MCQ, numeric value for section B */
-export type AnswerKey = Record<string, number>;
+export function questionType(q: Question): QuestionType {
+  return q.type ?? (q.section === "B" ? "numerical" : "single");
+}
+
+/** answer = option index (0-3) single, option indexes[] multiple,
+ *  numeric value numerical/integer */
+export type AnswerKey = Record<string, number | number[]>;
+export type StudentAnswer = number | string | number[];
+
+export function isAnswered(v: StudentAnswer | undefined): boolean {
+  if (v === undefined || v === null || v === "") return false;
+  if (Array.isArray(v)) return v.length > 0;
+  return true;
+}
+
+/** Firestore Timestamp | epoch millis -> epoch millis (0 if unknown). */
+export function toMillis(v: unknown): number {
+  if (typeof v === "number") return v;
+  if (v && typeof v === "object") {
+    const t = v as { seconds?: number; toMillis?: () => number };
+    if (typeof t.toMillis === "function") return t.toMillis();
+    if (typeof t.seconds === "number") return t.seconds * 1000;
+  }
+  return 0;
+}
 
 export interface MockTest {
   id: string;
@@ -59,6 +88,22 @@ export interface SubjectScore {
   unattempted: number;
 }
 
+/** Lightweight test metadata for the student dashboard (testIndex/{testId}).
+ *  The dashboard must NEVER stream full question papers to every student;
+ *  it listens to these small docs and the paper is read once at exam start. */
+export interface TestMeta {
+  id: string;
+  title: string;
+  description?: string;
+  status: "draft" | "published";
+  durationMin: number;
+  marksCorrect: number;
+  marksWrong: number;
+  questionCount: number;
+  createdAt: number;
+  publishedAt?: number;
+}
+
 export interface Attempt {
   id: string;
   testId: string;
@@ -67,10 +112,10 @@ export interface Attempt {
   studentName: string;
   studentEmail: string;
   status: "in-progress" | "submitted";
-  answers: Record<string, number | string>;
+  answers: Record<string, StudentAnswer>;
   markedForReview: string[];
-  startedAt: number;
-  submittedAt?: number;
+  startedAt: number | { seconds: number; nanoseconds?: number };
+  submittedAt?: number | { seconds: number; nanoseconds?: number };
   score?: number;
   maxScore?: number;
   subjectScores?: SubjectScore[];
@@ -93,7 +138,7 @@ export const JEE_MAIN_PATTERN = {
 export function scoreAttempt(
   test: Pick<MockTest, "questions" | "marksCorrect" | "marksWrong">,
   key: AnswerKey,
-  answers: Record<string, number | string>
+  answers: Record<string, StudentAnswer>
 ) {
   const bySubject = new Map<Subject, SubjectScore>();
   for (const s of SUBJECTS)
@@ -108,16 +153,28 @@ export function scoreAttempt(
     const ss = bySubject.get(q.subject)!;
     ss.max += test.marksCorrect;
     const given = answers[q.id];
-    if (given === undefined || given === "" || given === null) {
+    if (!isAnswered(given)) {
       unattempted++;
       ss.unattempted++;
       continue;
     }
     const expected = key[q.id];
-    const isCorrect =
-      q.section === "A"
-        ? Number(given) === expected
-        : Math.abs(Number(given) - expected) < 1e-9;
+    const type = questionType(q);
+    let isCorrect: boolean;
+    if (type === "multiple") {
+      // Exact set match (JEE Advanced partial marking is a future,
+      // per-exam configurable scheme — not silently approximated here).
+      const got = (Array.isArray(given) ? given : [Number(given)])
+        .map(Number).sort((a, b) => a - b);
+      const want = (Array.isArray(expected) ? expected : [Number(expected)])
+        .map(Number).sort((a, b) => a - b);
+      isCorrect = got.length === want.length && got.every((v, i) => v === want[i]);
+    } else if (type === "single") {
+      isCorrect = Number(given) === Number(expected);
+    } else {
+      isCorrect = Number.isFinite(Number(given))
+        && Math.abs(Number(given) - Number(expected)) < 1e-9;
+    }
     if (isCorrect) {
       score += test.marksCorrect;
       ss.score += test.marksCorrect;
@@ -146,6 +203,9 @@ export interface ParsedUpload {
   questions: Question[];
   answers: AnswerKey;
   errors: string[];
+  warnings: string[];
+  totalRows: number;
+  invalidRows: number;
 }
 
 function normSubject(v: unknown): Subject | null {
@@ -164,10 +224,10 @@ export function parseQuestionsJson(raw: string): ParsedUpload {
   try {
     data = JSON.parse(raw);
   } catch {
-    return { questions: [], answers: {}, errors: ["File is not valid JSON."] };
+    return { questions: [], answers: {}, errors: ["File is not valid JSON."], warnings: [], totalRows: 0, invalidRows: 0 };
   }
   const rows = Array.isArray(data) ? data : (data as { questions?: unknown[] })?.questions;
-  if (!Array.isArray(rows)) return { questions: [], answers: {}, errors: ["JSON must be an array of questions (or {questions:[...]})."] };
+  if (!Array.isArray(rows)) return { questions: [], answers: {}, errors: ["JSON must be an array of questions (or {questions:[...]})."], warnings: [], totalRows: 0, invalidRows: 0 };
   return rowsToQuestions(rows as Record<string, unknown>[], errors);
 }
 
@@ -176,7 +236,7 @@ export function parseQuestionsJson(raw: string): ParsedUpload {
 export function parseQuestionsCsv(raw: string): ParsedUpload {
   const errors: string[] = [];
   const lines = raw.split(/\r?\n/).filter((l) => l.trim());
-  if (lines.length < 2) return { questions: [], answers: {}, errors: ["CSV needs a header row plus at least one question row."] };
+  if (lines.length < 2) return { questions: [], answers: {}, errors: ["CSV needs a header row plus at least one question row."], warnings: [], totalRows: 0, invalidRows: 0 };
   const header = splitCsvLine(lines[0]).map((h) => h.trim().toLowerCase());
   const rows = lines.slice(1).map((line) => {
     const cells = splitCsvLine(line);
@@ -213,40 +273,88 @@ function splitCsvLine(line: string): string[] {
 function rowsToQuestions(rows: Record<string, unknown>[], errors: string[]): ParsedUpload {
   const questions: Question[] = [];
   const answers: AnswerKey = {};
+  const warnings: string[] = [];
+  const seenIds = new Set<string>();
+  const seenText = new Map<string, number>();
+  let invalidRows = 0;
+  if (rows.length > 200) {
+    errors.push(`Too many questions (${rows.length}); maximum is 200 per test (Firestore document limit).`);
+  }
   rows.forEach((row, i) => {
     const n = i + 1;
+    const fail = (msg: string) => { errors.push(`Row ${n}: ${msg}`); invalidRows++; };
     const subject = normSubject(row.subject);
     const text = String(row.text ?? row.question ?? "").trim();
-    const options = Array.isArray(row.options) ? row.options.map((o) => String(o)) : [];
-    const section: "A" | "B" =
-      String(row.section ?? (options.length ? "A" : "B")).trim().toUpperCase() === "B" ? "B" : "A";
-    if (!subject) { errors.push(`Row ${n}: subject must be Physics, Chemistry or Mathematics.`); return; }
-    if (!text) { errors.push(`Row ${n}: question text is empty.`); return; }
-    if (section === "A" && options.length !== 4) { errors.push(`Row ${n}: MCQ needs exactly 4 options.`); return; }
+    const options = Array.isArray(row.options) ? row.options.map((o) => String(o).trim()) : [];
+    // Explicit type wins; otherwise derive from section (legacy uploads).
+    const rawType = String(row.type ?? "").trim().toLowerCase();
+    const rawSection = String(row.section ?? "").trim().toUpperCase();
+    let type: QuestionType;
+    if (rawType) {
+      if (!["single", "multiple", "numerical", "integer"].includes(rawType)) {
+        fail(`type must be single, multiple, numerical or integer (got "${rawType}").`); return;
+      }
+      type = rawType as QuestionType;
+    } else if (rawSection) {
+      if (rawSection !== "A" && rawSection !== "B") { fail(`section must be A or B (got "${rawSection}").`); return; }
+      type = rawSection === "B" ? "numerical" : "single";
+    } else {
+      type = options.length ? "single" : "numerical";
+    }
+    const section: "A" | "B" = type === "single" || type === "multiple" ? "A" : "B";
+    if (!subject) { fail("subject must be Physics, Chemistry or Mathematics."); return; }
+    if (!text) { fail("question text is empty."); return; }
+    if (text.length > 5000) { fail("question text is too long (max 5000 characters)."); return; }
+    const textKey = text.toLowerCase().replace(/\s+/g, " ");
+    if (seenText.has(textKey)) { fail(`duplicate of row ${seenText.get(textKey)} (same question text).`); return; }
+    if (section === "A") {
+      if (options.length !== 4) { fail("MCQ needs exactly 4 options."); return; }
+      if (options.some((o) => !o)) { fail("all 4 options must be non-empty."); return; }
+      if (options.some((o) => o.length > 1000)) { fail("an option is too long (max 1000 characters)."); return; }
+      if (new Set(options.map((o) => o.toLowerCase())).size !== 4)
+        warnings.push(`Row ${n}: two options look identical — check before publishing.`);
+    }
+    const imageUrl = row.imageUrl ? String(row.imageUrl).trim() : "";
+    if (imageUrl && !/^https:\/\//i.test(imageUrl)) { fail("imageUrl must be an https:// URL."); return; }
 
     const rawAns = row.answer;
-    let ans: number;
-    if (section === "A" && typeof rawAns === "string" && /^[A-Da-d]$/.test(rawAns.trim())) {
-      ans = rawAns.trim().toUpperCase().charCodeAt(0) - 65;
+    let ans: number | number[];
+    const parseOption = (v: unknown): number | null => {
+      if (typeof v === "string" && /^[A-Da-d]$/.test(v.trim()))
+        return v.trim().toUpperCase().charCodeAt(0) - 65;
+      const num = Number(v);
+      return Number.isInteger(num) && num >= 0 && num <= 3 ? num : null;
+    };
+    if (type === "multiple") {
+      const parts = Array.isArray(rawAns) ? rawAns : String(rawAns ?? "").split(/[,;\s]+/).filter(Boolean);
+      const parsed = parts.map(parseOption);
+      if (!parts.length || parsed.some((v) => v === null)) {
+        fail('multiple-correct answer must list options, e.g. "A,C" or [0,2].'); return;
+      }
+      ans = [...new Set(parsed as number[])].sort((a, b) => a - b);
+      if ((ans as number[]).length < 2) warnings.push(`Row ${n}: multiple-correct question has only one correct option.`);
+    } else if (type === "single") {
+      const parsed = parseOption(rawAns);
+      if (parsed === null) { fail("answer missing/invalid (MCQ: A-D or 0-3)."); return; }
+      ans = parsed;
     } else {
       ans = Number(rawAns);
+      if (!Number.isFinite(ans)) { fail("numerical answer must be a number."); return; }
+      if (type === "integer" && !Number.isInteger(ans)) { fail("integer-type answer must be a whole number."); return; }
     }
-    if (!Number.isFinite(ans) || (section === "A" && (ans < 0 || ans > 3))) {
-      errors.push(`Row ${n}: answer missing/invalid (MCQ: A-D or 0-3; numerical: a number).`);
-      return;
-    }
-    const id = `q${questions.length + 1}`;
+    const providedId = row.id ? String(row.id).trim() : "";
+    const id = providedId || `q${questions.length + 1}`;
+    if (seenIds.has(id)) { fail(`duplicate question id "${id}".`); return; }
+    seenIds.add(id);
+    seenText.set(textKey, n);
     questions.push({
-      id,
-      subject,
-      section,
-      text,
+      id, subject, section, type, text,
       ...(section === "A" ? { options } : {}),
-      ...(row.imageUrl ? { imageUrl: String(row.imageUrl) } : {}),
+      ...(imageUrl ? { imageUrl } : {}),
     });
     answers[id] = ans;
   });
-  return { questions, answers, errors };
+  return { questions, answers, errors, warnings, totalRows: rows.length, invalidRows };
 }
 
 /** Pattern check shown to admin before publishing (warning only, not blocking,

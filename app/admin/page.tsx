@@ -6,7 +6,7 @@ import {
 import { getFirebase } from "@/lib/firebase";
 import {
   JEE_MAIN_PATTERN, SAMPLE_UPLOAD_JSON, parseQuestionsCsv, parseQuestionsJson,
-  patternWarnings, type Attempt, type MockTest, type ParsedUpload,
+  patternWarnings, toMillis, type Attempt, type MockTest, type ParsedUpload,
 } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
 import Portal, { NeedLogin, BrandStrip } from "@/components/Portal";
@@ -27,6 +27,8 @@ function AdminInner() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [durationMin, setDurationMin] = useState(JEE_MAIN_PATTERN.durationMin);
+  const [marksCorrect, setMarksCorrect] = useState(JEE_MAIN_PATTERN.marksCorrect);
+  const [marksWrong, setMarksWrong] = useState(JEE_MAIN_PATTERN.marksWrong);
   const [uploadText, setUploadText] = useState("");
   const [parsed, setParsed] = useState<ParsedUpload | null>(null);
   const [notice, setNotice] = useState("");
@@ -46,6 +48,31 @@ function AdminInner() {
         .sort((a, b) => b.createdAt - a.createdAt)));
     return unsubTests;
   }, [isAdmin]);
+
+  // Backfill testIndex metadata for tests created before it existed, so
+  // student dashboards stop streaming full question papers. Runs once per
+  // admin session; writes only missing index docs.
+  useEffect(() => {
+    const fb = getFirebase();
+    if (!fb || !isAdmin || !tests.length) return;
+    let cancelled = false;
+    (async () => {
+      const idx = await getDocs(collection(fb.db, "testIndex")).catch(() => null);
+      if (!idx || cancelled) return;
+      const have = new Set(idx.docs.map((d) => d.id));
+      for (const t of tests) {
+        if (have.has(t.id)) continue;
+        await setDoc(doc(fb.db, "testIndex", t.id), {
+          title: t.title, description: t.description ?? "", status: t.status,
+          durationMin: t.durationMin, marksCorrect: t.marksCorrect, marksWrong: t.marksWrong,
+          questionCount: t.questions?.length ?? 0, createdAt: t.createdAt,
+          ...(t.publishedAt ? { publishedAt: t.publishedAt } : {}),
+        }).catch(() => null);
+      }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, tests.length]);
 
   // Registered students (open registration — no approval step). The admin
   // cross-checks this list against the institute Google Form responses
@@ -143,6 +170,10 @@ function AdminInner() {
   async function createTest(publish: boolean) {
     const fb = getFirebase();
     if (!fb || !user || !parsed?.questions.length) return;
+    if (parsed.errors.length) {
+      setError(`Fix the ${parsed.invalidRows} invalid row(s) first — invalid questions are never silently dropped or published.`);
+      return;
+    }
     if (!title.trim()) { setError("Give the test a title first."); return; }
     setBusy(true); setError(""); setNotice("");
     try {
@@ -151,9 +182,9 @@ function AdminInner() {
         title: title.trim(),
         description: description.trim(),
         status: publish ? "published" : "draft",
-        durationMin: Number(durationMin) || JEE_MAIN_PATTERN.durationMin,
-        marksCorrect: JEE_MAIN_PATTERN.marksCorrect,
-        marksWrong: JEE_MAIN_PATTERN.marksWrong,
+        durationMin: Math.min(600, Math.max(5, Number(durationMin) || JEE_MAIN_PATTERN.durationMin)),
+        marksCorrect: Number(marksCorrect) || JEE_MAIN_PATTERN.marksCorrect,
+        marksWrong: Math.max(0, Number(marksWrong) || 0),
         questions: parsed.questions, // answers are NOT stored here
         createdBy: user.uid,
         createdAt: now,
@@ -161,6 +192,16 @@ function AdminInner() {
       });
       // Answer key in a locked sub-document (rules: admin, or student after submit).
       await setDoc(doc(fb.db, "mockTests", ref.id, "private", "answers"), { answers: parsed.answers });
+      // Lightweight metadata for student dashboards (no questions inside).
+      await setDoc(doc(fb.db, "testIndex", ref.id), {
+        title: title.trim(), description: description.trim(),
+        status: publish ? "published" : "draft",
+        durationMin: Math.min(600, Math.max(5, Number(durationMin) || JEE_MAIN_PATTERN.durationMin)),
+        marksCorrect: Number(marksCorrect) || JEE_MAIN_PATTERN.marksCorrect,
+        marksWrong: Math.max(0, Number(marksWrong) || 0),
+        questionCount: parsed.questions.length, createdAt: now,
+        ...(publish ? { publishedAt: now } : {}),
+      });
       setNotice(`“${title.trim()}” ${publish ? "published — students can see it now" : "saved as draft"} (${parsed.questions.length} questions).`);
       setTitle(""); setDescription(""); setUploadText(""); setParsed(null);
       setSelectedTest(ref.id);
@@ -173,16 +214,23 @@ function AdminInner() {
     const fb = getFirebase();
     if (!fb) return;
     const publish = t.status !== "published";
-    await updateDoc(doc(fb.db, "mockTests", t.id), {
+    const patch = {
       status: publish ? "published" : "draft",
       ...(publish ? { publishedAt: Date.now() } : {}),
-    });
+    };
+    await updateDoc(doc(fb.db, "mockTests", t.id), patch);
+    await setDoc(doc(fb.db, "testIndex", t.id), {
+      title: t.title, description: t.description ?? "", durationMin: t.durationMin,
+      marksCorrect: t.marksCorrect, marksWrong: t.marksWrong,
+      questionCount: t.questions?.length ?? 0, createdAt: t.createdAt, ...patch,
+    }, { merge: true }).catch(() => null);
   }
 
   async function removeTest(t: MockTest) {
     const fb = getFirebase();
     if (!fb || !confirm(`Delete “${t.title}” and its answer key? Student attempts will remain.`)) return;
     await deleteDoc(doc(fb.db, "mockTests", t.id, "private", "answers")).catch(() => {});
+    await deleteDoc(doc(fb.db, "testIndex", t.id)).catch(() => {});
     await deleteDoc(doc(fb.db, "mockTests", t.id));
     if (selectedTest === t.id) setSelectedTest("");
   }
@@ -199,7 +247,7 @@ function AdminInner() {
         ...["Physics", "Chemistry", "Mathematics"].map(
           (s) => a.subjectScores?.find((x) => x.subject === s)?.score ?? ""
         ),
-        a.submittedAt ? new Date(a.submittedAt).toISOString() : "",
+        a.submittedAt ? new Date(toMillis(a.submittedAt)).toISOString() : "",
       ]),
     ];
     const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -340,16 +388,25 @@ function AdminInner() {
             <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. JEE Main Mock Test 1 — Full Syllabus" />
           </label>
           <label className="block text-sm font-bold">Duration (minutes)
-            <input className={input} type="number" min={5} value={durationMin} onChange={(e) => setDurationMin(Number(e.target.value))} />
+            <input className={input} type="number" min={5} max={600} value={durationMin} onChange={(e) => setDurationMin(Number(e.target.value))} />
           </label>
         </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-bold">Marks per correct answer
+            <input className={input} type="number" min={1} max={20} value={marksCorrect} onChange={(e) => setMarksCorrect(Number(e.target.value))} />
+          </label>
+          <label className="block text-sm font-bold">Negative marks per wrong answer
+            <input className={input} type="number" min={0} max={20} value={marksWrong} onChange={(e) => setMarksWrong(Number(e.target.value))} />
+          </label>
+        </div>
+        <p className="mt-1 text-xs text-muted">Marking is per-exam (JEE Main default +4 / −1). JEE Advanced tests can use their own scheme; multi-correct questions need the exact set of options.</p>
         <label className="mt-4 block text-sm font-bold">Description (optional)
           <input className={input} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Sunday batch · Full syllabus · NCERT based" />
         </label>
 
         <h3 className="mt-6 font-display font-extrabold">2 · Upload questions with answers (JSON or CSV)</h3>
         <p className="mt-1 text-sm text-muted">
-          JSON: array of {"{subject, section, question, options[4], answer}"} — answer “A”–“D” for MCQ, a number for numerical.
+          JSON: array of {"{subject, section/type, question, options[4], answer}"} — type single/multiple/numerical/integer; answer “A”–“D” single, “A,C” multiple, a number numerical/integer.
           CSV columns: subject,section,question,optionA,optionB,optionC,optionD,answer.
           Answers are stored separately and stay hidden from students until they submit.
         </p>
@@ -375,21 +432,21 @@ function AdminInner() {
         {parsed && (
           <div className="mt-3 rounded-2xl bg-chalk p-4 ring-1 ring-border">
             <p className="font-display font-extrabold">
-              {parsed.questions.length} valid question{parsed.questions.length === 1 ? "" : "s"}
-              {parsed.questions.length > 0 && ` · ${parsed.questions.length * JEE_MAIN_PATTERN.marksCorrect} marks`}
+              {parsed.totalRows} rows detected · {parsed.questions.length} valid · {parsed.invalidRows} invalid
+              {parsed.questions.length > 0 && ` · ${parsed.questions.length * (Number(marksCorrect) || 4)} marks`}
             </p>
-            {warnings.map((w) => <p key={w} className="mt-1 text-sm font-semibold text-amber-700">⚠ {w}</p>)}
+            {[...warnings, ...parsed.warnings].map((w) => <p key={w} className="mt-1 text-sm font-semibold text-amber-700">⚠ {w}</p>)}
             {parsed.errors.slice(0, 10).map((e) => <p key={e} className="mt-1 text-sm font-semibold text-red-700">✗ {e}</p>)}
             {parsed.errors.length > 10 && <p className="mt-1 text-sm text-red-700">…and {parsed.errors.length - 10} more errors.</p>}
           </div>
         )}
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <button disabled={busy || !parsed?.questions.length} onClick={() => createTest(true)}
+          <button disabled={busy || !parsed?.questions.length || parsed.errors.length > 0} onClick={() => createTest(true)}
             className="min-h-[48px] rounded-full bg-tealx px-7 font-display font-extrabold text-white hover:brightness-110 disabled:opacity-50">
             Publish Test
           </button>
-          <button disabled={busy || !parsed?.questions.length} onClick={() => createTest(false)}
+          <button disabled={busy || !parsed?.questions.length || parsed.errors.length > 0} onClick={() => createTest(false)}
             className="min-h-[48px] rounded-full bg-white px-7 font-display font-extrabold text-navy ring-1 ring-border disabled:opacity-50">
             Save as Draft
           </button>

@@ -54,6 +54,23 @@ service cloud.firestore {
     function isActive() {
       return isAdmin() || isActiveStudent();
     }
+    // Registration profile shape (storage-abuse guard). Post-update
+    // request.resource.data is the full document, so this validates both
+    // create and update.
+    function validProfile(d) {
+      return d.keys().hasOnly(["uid", "email", "name", "role", "classLevel",
+              "targetExam", "board", "phone", "school", "status",
+              "createdAt", "registeredAt"])
+        && d.get("name", "") is string && d.get("name", "").size() <= 100
+        && d.get("email", "") is string && d.get("email", "").size() <= 254;
+    }
+    function validTestMeta(d) {
+      return d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.status in ["draft", "published"]
+        && d.durationMin is number && d.durationMin >= 5 && d.durationMin <= 600
+        && d.marksCorrect is number && d.marksCorrect >= 1 && d.marksCorrect <= 20
+        && d.marksWrong is number && d.marksWrong >= 0 && d.marksWrong <= 20;
+    }
 
     // Removed-student blocklist. Admin manages it (Admin Dashboard ->
     // Students -> Remove / Restore). A student may read ONLY their own
@@ -76,12 +93,14 @@ service cloud.firestore {
     // reactivate themselves (blockedEmails blocks them regardless).
     match /users/{uid} {
       allow read: if isAdmin() || (isActive() && request.auth.uid == uid);
-      allow create: if request.auth.uid == uid
+      allow create: if validProfile(request.resource.data)
+        && request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.email.lower() == myEmail()
         && ((isAdmin() && request.resource.data.role == "admin")
             || (isActiveStudent() && request.resource.data.role == "student"));
-      allow update: if request.resource.data.uid == resource.data.uid
+      allow update: if validProfile(request.resource.data)
+        && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
         && ((isAdmin()
              && ((isAdminEmailValue(resource.data.email)
@@ -100,7 +119,11 @@ service cloud.firestore {
     // published tests only. Removed/public users read nothing.
     match /mockTests/{testId} {
       allow read: if isAdmin() || (isActiveStudent() && resource.data.status == "published");
-      allow create, update, delete: if isAdmin();
+      allow create, update: if isAdmin() && validTestMeta(request.resource.data)
+        && request.resource.data.questions is list
+        && request.resource.data.questions.size() >= 1
+        && request.resource.data.questions.size() <= 200;
+      allow delete: if isAdmin();
 
       // Answer key: admin anytime; a student only AFTER their own
       // attempt for this test is submitted (no peeking mid-exam).
@@ -111,6 +134,18 @@ service cloud.firestore {
               && get(/databases/$(database)/documents/attempts/$(testId + "_" + request.auth.uid)).data.status == "submitted");
         allow write: if isAdmin();
       }
+    }
+
+    // Lightweight test metadata for student dashboards. Students read
+    // published metadata only — never the full paper from the dashboard.
+    match /testIndex/{testId} {
+      allow read: if isAdmin() || (isActiveStudent() && resource.data.status == "published");
+      allow create, update: if isAdmin() && validTestMeta(request.resource.data)
+        && request.resource.data.questionCount is int
+        && request.resource.data.questionCount >= 1
+        && request.resource.data.questionCount <= 200
+        && !("questions" in request.resource.data);
+      allow delete: if isAdmin();
     }
 
     // One attempt per student per test (doc id = testId_uid).
@@ -127,19 +162,82 @@ service cloud.firestore {
                 : resource.data.uid == request.auth.uid));
       allow list: if isAdmin()
         || (isActive() && resource.data.uid == request.auth.uid);
+      // Create: only for a PUBLISHED test, empty answers, and the start
+      // time must be the SERVER time (client sends serverTimestamp()), so
+      // a student cannot backdate/extend their exam by editing the clock
+      // or the document. No score fields may be pre-filled.
       allow create: if isActiveStudent()
         && request.resource.data.uid == request.auth.uid
         && attemptId == request.resource.data.testId + "_" + request.auth.uid
-        && request.resource.data.status == "in-progress";
-      // While in-progress the owner may autosave/submit. After submission only
-      // the one-time score write is allowed (answers become immutable).
+        && request.resource.data.status == "in-progress"
+        && request.resource.data.keys().hasOnly(["testId", "testTitle", "uid",
+             "studentName", "studentEmail", "status", "answers",
+             "markedForReview", "startedAt"])
+        && request.resource.data.studentEmail.lower() == myEmail()
+        && request.resource.data.answers is map
+        && request.resource.data.answers.size() == 0
+        && request.resource.data.markedForReview is list
+        && request.resource.data.markedForReview.size() == 0
+        && request.resource.data.startedAt == request.time
+        && get(/databases/$(database)/documents/mockTests/$(request.resource.data.testId)).data.status == "published";
+      // Update branches (identity/start fields are immutable in all):
+      //  A) autosave while in-progress: answers/marked/updatedAt only,
+      //     updatedAt must be server time.
+      //  B) submit transition: once, submittedAt = server time, and not
+      //     after start + duration + 10-minute sync grace (legacy attempts
+      //     with numeric startedAt skip the deadline check).
+      //  C) one-time score write after submit: arithmetic must be
+      //     consistent with the test's marking scheme. NOTE: this cannot
+      //     prove the answers are correct — only server-side scoring can
+      //     (see AUDIT-2026-12-23.md). It stops arbitrary score values.
       allow update: if isAdmin()
         || (isActiveStudent() && resource.data.uid == request.auth.uid
-            && (resource.data.status == "in-progress"
-                || (resource.data.status == "submitted"
-                    && !("score" in resource.data)
-                    && request.resource.data.diff(resource.data).affectedKeys()
-                         .hasOnly(["score", "maxScore", "subjectScores", "correct", "wrong", "unattempted"]))));
+            && request.resource.data.uid == resource.data.uid
+            && request.resource.data.testId == resource.data.testId
+            && request.resource.data.startedAt == resource.data.startedAt
+            && request.resource.data.studentEmail == resource.data.studentEmail
+            && (
+              (resource.data.status == "in-progress"
+               && request.resource.data.status == "in-progress"
+               && request.resource.data.diff(resource.data).affectedKeys()
+                    .hasOnly(["answers", "markedForReview", "updatedAt"])
+               && request.resource.data.answers is map
+               && request.resource.data.answers.size() <= 200
+               && request.resource.data.markedForReview is list
+               && request.resource.data.markedForReview.size() <= 200
+               && request.resource.data.updatedAt == request.time)
+              || (resource.data.status == "in-progress"
+               && request.resource.data.status == "submitted"
+               && request.resource.data.diff(resource.data).affectedKeys()
+                    .hasOnly(["status", "answers", "markedForReview", "submittedAt"])
+               && request.resource.data.answers is map
+               && request.resource.data.answers.size() <= 200
+               && request.resource.data.submittedAt == request.time
+               && (!(resource.data.startedAt is timestamp)
+                   || request.time <= resource.data.startedAt
+                        + duration.value(
+                            get(/databases/$(database)/documents/mockTests/$(resource.data.testId)).data.durationMin * 60 + 600, "s")))
+              || (resource.data.status == "submitted"
+               && !("score" in resource.data)
+               && request.resource.data.diff(resource.data).affectedKeys()
+                    .hasOnly(["score", "maxScore", "subjectScores", "correct", "wrong", "unattempted"])
+               && request.resource.data.correct is int && request.resource.data.correct >= 0
+               && request.resource.data.wrong is int && request.resource.data.wrong >= 0
+               && request.resource.data.unattempted is int && request.resource.data.unattempted >= 0
+               && request.resource.data.correct + request.resource.data.wrong
+                    + request.resource.data.unattempted
+                  == get(/databases/$(database)/documents/mockTests/$(resource.data.testId)).data.questions.size()
+               && request.resource.data.maxScore
+                  == get(/databases/$(database)/documents/mockTests/$(resource.data.testId)).data.questions.size()
+                     * get(/databases/$(database)/documents/mockTests/$(resource.data.testId)).data.marksCorrect
+               && request.resource.data.score
+                  == request.resource.data.correct
+                       * get(/databases/$(database)/documents/mockTests/$(resource.data.testId)).data.marksCorrect
+                     - request.resource.data.wrong
+                       * get(/databases/$(database)/documents/mockTests/$(resource.data.testId)).data.marksWrong
+               && request.resource.data.subjectScores is list
+               && request.resource.data.subjectScores.size() <= 3)
+            ));
       allow delete: if isAdmin();
     }
 
@@ -147,9 +245,17 @@ service cloud.firestore {
     // students/admin only — never public.
     match /leaderboard/{attemptId} {
       allow read: if isActive();
+      // Leaderboard score must exactly match the student's own submitted
+      // attempt — it cannot be inflated independently of the attempt doc.
       allow create, update: if isActiveStudent()
         && request.resource.data.uid == request.auth.uid
-        && attemptId == request.resource.data.testId + "_" + request.auth.uid;
+        && attemptId == request.resource.data.testId + "_" + request.auth.uid
+        && request.resource.data.keys().hasOnly(["testId", "uid", "studentName",
+             "score", "maxScore", "submittedAt"])
+        && request.resource.data.submittedAt == request.time
+        && get(/databases/$(database)/documents/attempts/$(attemptId)).data.status == "submitted"
+        && get(/databases/$(database)/documents/attempts/$(attemptId)).data.score == request.resource.data.score
+        && get(/databases/$(database)/documents/attempts/$(attemptId)).data.maxScore == request.resource.data.maxScore;
       allow delete: if isAdmin();
     }
 

@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import { collection, doc, onSnapshot, query, setDoc, where } from "firebase/firestore";
+import { collection, doc, getDocs, limit, onSnapshot, query, setDoc, where } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
-import type { Attempt, MockTest } from "@/lib/mocktest";
+import type { Attempt, TestMeta } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
 import Portal, { NeedLogin, AccountRemoved, AdminAccountNotice, BrandStrip } from "@/components/Portal";
 import { CLASS_OPTIONS, TARGET_OPTIONS } from "@/components/LoginForm";
 
 function DashboardInner() {
   const { user, profile, active, removed, loading } = useAuth();
-  const [tests, setTests] = useState<MockTest[]>([]);
+  const [tests, setTests] = useState<TestMeta[]>([]);
   const [attempts, setAttempts] = useState<Record<string, Attempt>>({});
   const [classLevel, setClassLevel] = useState("");
   const [targetExam, setTargetExam] = useState("");
@@ -19,13 +19,37 @@ function DashboardInner() {
   useEffect(() => {
     const fb = getFirebase();
     if (!fb || !user || !active || profile?.role !== "student") return;
-    // Realtime: a test appears the moment admin publishes it.
+    // Realtime list from the LIGHTWEIGHT testIndex (metadata only).
+    // Listening to mockTests here would stream every full question paper
+    // to every student's dashboard (200 students x all papers, and the
+    // questions would be readable before the exam even starts). The paper
+    // itself is read exactly once, at exam start, in /mock.
+    // Fallback: tests published before testIndex existed have no index doc
+    // until the admin opens the Admin Dashboard once (it backfills). Only
+    // if the index is completely empty do we do the old one-time read.
+    let fellBack = false;
     const unsubTests = onSnapshot(
-      query(collection(fb.db, "mockTests"), where("status", "==", "published")),
-      (snap) => setTests(
-        snap.docs.map((d) => ({ id: d.id, ...d.data() }) as MockTest)
-          .sort((a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt))
-      )
+      query(collection(fb.db, "testIndex"), where("status", "==", "published"), limit(50)),
+      (snap) => {
+        if (snap.empty && !fellBack) {
+          fellBack = true;
+          getDocs(query(collection(fb.db, "mockTests"), where("status", "==", "published"), limit(50)))
+            .then((old) => setTests(old.docs.map((d) => {
+              const t = d.data();
+              return { id: d.id, title: t.title, description: t.description, status: t.status,
+                durationMin: t.durationMin, marksCorrect: t.marksCorrect, marksWrong: t.marksWrong,
+                questionCount: Array.isArray(t.questions) ? t.questions.length : 0,
+                createdAt: t.createdAt, publishedAt: t.publishedAt } as TestMeta;
+            }).sort((a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt))))
+            .catch(() => setTests([]));
+          return;
+        }
+        setTests(
+          snap.docs.map((d) => ({ id: d.id, ...d.data() }) as TestMeta)
+            .sort((a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt))
+        );
+      },
+      () => setTests([])
     );
     const unsubAttempts = onSnapshot(
       query(collection(fb.db, "attempts"), where("uid", "==", user.uid)),
@@ -144,7 +168,7 @@ function DashboardInner() {
                   <h2 className="mt-3 font-display text-lg font-extrabold">{t.title}</h2>
                   {t.description && <p className="mt-1 text-sm text-muted">{t.description}</p>}
                   <p className="mt-3 text-sm font-semibold text-graphite">
-                    {t.questions.length} questions · {t.questions.length * t.marksCorrect} marks · +{t.marksCorrect} / −{t.marksWrong}
+                    {t.questionCount} questions · {t.questionCount * t.marksCorrect} marks · +{t.marksCorrect} / −{t.marksWrong}
                   </p>
                   <div className="mt-3 flex gap-1.5 text-[11px] font-extrabold">
                     <span className="rounded-full bg-cobalt/10 px-2.5 py-1 text-cobalt">Physics</span>
