@@ -5,12 +5,12 @@ nav link and mobile bottom-nav "Mock Test" entry):
 
 | Route | Who | What |
 |---|---|---|
-| `/login` | Approved students ONLY | Student Login portal: Firebase email/password only (no Google/anonymous); approved students set their password here first time. The admin account is rejected here |
+| `/login` | Students (open registration) | Student portal: full registration form (name, class 11/12/dropper, target exam, board, phone, school, email, password) + login. Dashboard opens immediately — NO admin approval. The admin account is rejected here |
 | `/admin/login` | Admin ONLY | Admin Portal login: only the allow-listed admin Firebase email/password credential, login only (no registration). Student accounts are rejected here |
 | `/dashboard` | Student | Live mock tests (realtime), start/resume, past scores |
 | `/mock?id=…` | Student | Exam screen: JEE Main pattern, timer, palette, mark-for-review, autosave, auto-submit |
 | `/score?attempt=…` | Student | Realtime scorecard: total, subject-wise, rank, percentile, live leaderboard |
-| `/admin` | Admin only | Upload test (JSON/CSV with answers), publish/draft, live results table, CSV export |
+| `/admin` | Admin only | Registered-students list (search/class filter, Remove/Restore outsiders), upload test (JSON/CSV with answers), publish/draft, live results table, CSV export |
 
 **JEE Main pattern:** 75 questions — Physics/Chemistry/Maths × (20 MCQ Section A
 + 5 numerical Section B), 300 marks, +4 / −1, 180 minutes (duration editable
@@ -45,20 +45,26 @@ Still to do before students can use it:
    rejected on the student login page, and student emails are rejected on
    `/admin/login`, before any sign-in attempt. A student account can never become admin: profile
    `role` fields grant nothing, rules reject student attempts to write
-   `role: "admin"`, and the admin email cannot be added to Approved
-   Students or used for attempts/leaderboard. To change the admin email,
+   `role: "admin"`, and the admin email cannot be blocked/removed
+   or used for attempts/leaderboard. To change the admin email,
    create the new Auth user first, then update BOTH allow-list places and
    redeploy rules + Cloudflare.
-3. **Approved students only (not public):** create a Google Form asking
-   **name + email only — NEVER ask for a password in the form** (anyone with
-   sheet access could read student passwords). Share the form with students,
-   then in `/admin` -> **Approved Students**, paste the responses
-   (`Name, email` per line) and approve. Only then can that student set
-   their own password on `/login` and open the dashboard. Anyone else who
-   creates an account sees "Approval pending" and Firestore rules block all
-   test/score access. Block/Remove in the same panel revokes access instantly.
-   In Firebase Console keep ONLY Email/Password enabled (Google + Anonymous
-   OFF); rules also reject non-password sign-in providers.
+3. **Open student registration + admin removal (23 Dec 2026 change):**
+   students register themselves on `/login` with the full form (name,
+   class, target exam, board, mobile/WhatsApp, school, email, password)
+   and enter the dashboard immediately — there is **no approval step** and
+   the old Approved Students panel is removed. The admin cross-checks
+   **Admin Dashboard -> Registered students** against the institute Google
+   Form responses (name + email) and clicks **Remove** for anyone who is
+   not an Eminence Institute student; removal writes
+   `blockedEmails/{email}` + profile `status: "removed"`, and
+   `firestore.rules` blocks that account instantly (dashboard, tests,
+   scorecard). **Restore** undoes both. Never collect student passwords in
+   the Google Form. In Firebase Console keep ONLY Email/Password enabled
+   (Google + Anonymous OFF); rules also reject non-password providers.
+   **After this change, redeploy `firestore.rules`** (step 1) or the live
+   rules will still expect the old approval list and new students will be
+   blocked.
 
 ## 2. Cloudflare Pages hosting
 
@@ -105,7 +111,7 @@ streams autosaves.** Every student touches only their own documents.
 
 - **Pages:** static files on Cloudflare's global CDN — 100 (or 20,000)
   simultaneous loads never touch an origin server; nothing to crash.
-- **Login/start spike:** Firebase Auth + one approval/profile read per
+- **Login/start spike:** Firebase Auth + one blocklist/profile read per
   student. 100 at once is trivial for Firebase.
 - **Paper load:** one Firestore document read per student (all 75 questions
   in one doc), not 75 reads. 100 students = 100 reads.

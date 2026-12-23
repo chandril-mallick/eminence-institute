@@ -9,37 +9,49 @@ export interface Profile {
   email: string;
   name: string;
   role: "student" | "admin";
+  /** Student registration details (collected on /login register form). */
+  classLevel?: string;
+  targetExam?: string;
+  board?: string;
+  phone?: string;
+  school?: string;
+  status?: "active" | "removed";
 }
 
 interface AuthState {
   user: User | null;
   profile: Profile | null;
-  /** true = admin or admin-approved student; false = signed in but NOT approved. */
-  approved: boolean;
+  /** true = admin, or a registered student who has NOT been removed.
+   *  Registration is OPEN (no admin approval); the admin removes outsiders
+   *  from the Admin Dashboard, which blocks them instantly. */
+  active: boolean;
+  /** true = signed-in student the admin has removed/blocked. */
+  removed: boolean;
   loading: boolean;
   configured: boolean;
 }
 
-const Ctx = createContext<AuthState>({ user: null, profile: null, approved: false, loading: true, configured: firebaseConfigured });
+const Ctx = createContext<AuthState>({
+  user: null, profile: null, active: false, removed: false,
+  loading: true, configured: firebaseConfigured,
+});
 export const useAuth = () => useContext(Ctx);
 
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({
-    user: null, profile: null, approved: false, loading: true, configured: firebaseConfigured,
+    user: null, profile: null, active: false, removed: false,
+    loading: true, configured: firebaseConfigured,
   });
 
   useEffect(() => {
     const fb = getFirebase();
     if (!fb) { setState((s) => ({ ...s, loading: false })); return; }
     return onAuthStateChanged(fb.auth, async (user) => {
-      if (!user) { setState({ user: null, profile: null, approved: false, loading: false, configured: true }); return; }
+      if (!user) {
+        setState({ user: null, profile: null, active: false, removed: false, loading: false, configured: true });
+        return;
+      }
       try {
-        // APPROVED STUDENTS ONLY. An email/password account alone gives NO
-        // access: the admin must first add the student's email to the
-        // approvedEmails collection (Admin Dashboard -> Approved Students,
-        // after the student submits the institute Google Form with name +
-        // email only). firestore.rules enforces the same check server-side,
-        // and also rejects anonymous/Google sign-in providers.
         const email = (user.email ?? "").toLowerCase();
         // Admin authority comes ONLY from the allow-listed Firebase
         // email/password credential. A stored profile role never grants
@@ -47,13 +59,22 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         // firestore.rules enforces the identical rule server-side.
         const isPasswordUser = user.providerData.some((p) => p.providerId === "password");
         const isAdminEmail = isPasswordUser && adminEmails.includes(email);
-        let approved = isAdminEmail;
-        if (!approved && isPasswordUser && email) {
-          const aSnap = await getDoc(doc(fb.db, "approvedEmails", email)).catch(() => null);
-          approved = Boolean(aSnap?.exists() && aSnap.data().approved === true);
+        if (!isPasswordUser || !email) {
+          setState({ user, profile: null, active: false, removed: false, loading: false, configured: true });
+          return;
         }
-        if (!approved) {
-          setState({ user, profile: null, approved: false, loading: false, configured: true });
+        // OPEN REGISTRATION: any student who registers with email/password
+        // is active immediately — no admin approval step. The only block
+        // is the admin-managed removed list (Admin Dashboard -> Students ->
+        // Remove), checked here and enforced server-side in firestore.rules
+        // via the blockedEmails collection.
+        let removed = false;
+        if (!isAdminEmail) {
+          const bSnap = await getDoc(doc(fb.db, "blockedEmails", email)).catch(() => null);
+          removed = Boolean(bSnap?.exists());
+        }
+        if (removed) {
+          setState({ user, profile: null, active: false, removed: true, loading: false, configured: true });
           return;
         }
         const ref = doc(fb.db, "users", user.uid);
@@ -63,21 +84,33 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
           const d = snap.data();
           // Role is derived from the credential, never trusted from the
           // stored profile: allow-listed admin email -> admin, everyone
-          // else who is approved -> student.
-          profile = { uid: user.uid, email: user.email ?? "", name: d.name || user.displayName || "", role: isAdminEmail ? "admin" : "student" };
+          // else who registered -> student.
+          profile = {
+            uid: user.uid,
+            email: user.email ?? "",
+            name: d.name || user.displayName || "",
+            role: isAdminEmail ? "admin" : "student",
+            classLevel: d.classLevel || undefined,
+            targetExam: d.targetExam || undefined,
+            board: d.board || undefined,
+            phone: d.phone || undefined,
+            school: d.school || undefined,
+            status: d.status === "removed" ? "removed" : "active",
+          };
           if (isAdminEmail && d.role !== "admin") {
             await setDoc(ref, { ...profile }, { merge: true }).catch(() => null);
           }
         } else {
-          // First login: create profile. Admin only if email is allow-listed
-          // (NEXT_PUBLIC_ADMIN_EMAILS); firestore.rules enforces the same list.
+          // First login/registration: create the profile. The register
+          // form merges the full details (class, phone, target exam…)
+          // into this same document right after account creation.
           const role = isAdminEmail ? "admin" : "student";
           profile = { uid: user.uid, email: user.email ?? "", name: user.displayName || "", role };
-          await setDoc(ref, { ...profile, createdAt: serverTimestamp() });
+          await setDoc(ref, { ...profile, createdAt: serverTimestamp() }, { merge: true });
         }
-        setState({ user, profile, approved: true, loading: false, configured: true });
+        setState({ user, profile, active: true, removed: false, loading: false, configured: true });
       } catch {
-        setState({ user, profile: null, approved: false, loading: false, configured: true });
+        setState({ user, profile: null, active: false, removed: false, loading: false, configured: true });
       }
     });
   }, []);

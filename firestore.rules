@@ -1,6 +1,14 @@
 rules_version = '2';
 // The Eminence Institute — JEE Main mock tests.
-// ADMIN CREDENTIAL + APPROVED STUDENTS ONLY:
+// OPEN STUDENT REGISTRATION + ADMIN-ONLY REMOVAL:
+//  - Any student can register on /login with the full form (name, class,
+//    target exam, board, phone, school, email, password) and use mock
+//    tests immediately. There is NO admin-approval step.
+//  - The admin cross-checks registrations (e.g. against the institute
+//    Google Form list of name + email) and REMOVES anyone who is not an
+//    institute student from Admin Dashboard -> Students. Removal writes
+//    blockedEmails/{email}; every student read/write below then fails
+//    instantly. Restore deletes that doc.
 //  - Admin access belongs ONLY to the Firebase Authentication email/password
 //    credential(s) allow-listed in isAdminEmail() below. A Firestore profile
 //    role NEVER grants admin access, so a student account cannot become
@@ -10,12 +18,6 @@ rules_version = '2';
 //    env) with the same address. The password itself is never stored here.
 //  - Email/password sign-in only. Anonymous and Google sign-in are rejected
 //    here even if someone enables them in the Firebase console.
-//  - A student gets access only after the admin adds their email to the
-//    approvedEmails collection (Admin Dashboard -> Approved Students), which
-//    happens after the student submits the institute Google Form
-//    (name + email only; passwords are never collected in the form).
-//  - Creating a Firebase account alone grants NOTHING: every read/write
-//    below requires isApproved() or isAdmin().
 // Deploy: firebase deploy --only firestore:rules,firestore:indexes
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -41,42 +43,44 @@ service cloud.firestore {
     function isAdmin() {
       return isAdminEmail();
     }
-    function isApprovedStudent() {
-      // The admin credential is for administration only, never a student
-      // attempt/leaderboard identity, even if its email is added to
-      // approvedEmails by mistake.
+    // Registered student who has NOT been removed by the admin. The admin
+    // credential is for administration only, never a student
+    // attempt/leaderboard identity.
+    function isActiveStudent() {
       return emailPasswordUser()
         && !isAdminEmail()
-        && exists(/databases/$(database)/documents/approvedEmails/$(myEmail()))
-        && get(/databases/$(database)/documents/approvedEmails/$(myEmail())).data.approved == true;
+        && !exists(/databases/$(database)/documents/blockedEmails/$(myEmail()));
     }
-    function isApproved() {
-      return isAdmin() || isApprovedStudent();
+    function isActive() {
+      return isAdmin() || isActiveStudent();
     }
 
-    // Approved student list. Admin manages it. A student may read ONLY their
-    // own approval doc (so the app can show "approval pending"); nobody can
-    // list/enumerate the student emails.
-    match /approvedEmails/{email} {
+    // Removed-student blocklist. Admin manages it (Admin Dashboard ->
+    // Students -> Remove / Restore). A student may read ONLY their own
+    // block doc (so the app can show "Account removed"); nobody can
+    // list/enumerate removed emails except the admin. The admin credential
+    // can never be blocked here.
+    match /blockedEmails/{email} {
       allow get: if isAdmin() || (emailPasswordUser() && myEmail() == email);
       allow list: if isAdmin();
-      // Student approvals only: the admin credential can never be entered
-      // here as a student.
       allow create, update: if isAdmin() && !isAdminEmailValue(email);
       allow delete: if isAdmin();
     }
 
-    // Profiles: created on first login ONLY for approved students / admin.
-    // Role must match the credential exactly: allow-listed admin email ->
-    // "admin", approved student -> "student". Nobody can promote a student
-    // profile to admin, and the profile email must match the Auth token.
+    // Registration profiles: created by the student at registration with
+    // name/class/target/board/phone/school. Role must match the credential
+    // exactly: allow-listed admin email -> "admin", registered student ->
+    // "student". Nobody can promote a student profile to admin, the profile
+    // email must match the Auth token, and only the admin can change a
+    // profile's status (active/removed) — a removed student cannot
+    // reactivate themselves (blockedEmails blocks them regardless).
     match /users/{uid} {
-      allow read: if isAdmin() || (isApproved() && request.auth.uid == uid);
+      allow read: if isAdmin() || (isActive() && request.auth.uid == uid);
       allow create: if request.auth.uid == uid
         && request.resource.data.uid == uid
         && request.resource.data.email.lower() == myEmail()
         && ((isAdmin() && request.resource.data.role == "admin")
-            || (isApprovedStudent() && request.resource.data.role == "student"));
+            || (isActiveStudent() && request.resource.data.role == "student"));
       allow update: if request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
         && ((isAdmin()
@@ -84,30 +88,32 @@ service cloud.firestore {
                   && request.resource.data.role == "admin")
                  || (!isAdminEmailValue(resource.data.email)
                      && request.resource.data.role == "student")))
-            || (isApprovedStudent() && request.auth.uid == uid
+            || (isActiveStudent() && request.auth.uid == uid
                 && request.resource.data.role == "student"
-                && resource.data.role == "student"));
+                && resource.data.role == "student"
+                && request.resource.data.get("status", "active")
+                     == resource.data.get("status", "active")));
       allow delete: if isAdmin();
     }
 
-    // Test papers (questions WITHOUT answers): approved students read
-    // published tests only. Unapproved/public users read nothing.
+    // Test papers (questions WITHOUT answers): registered students read
+    // published tests only. Removed/public users read nothing.
     match /mockTests/{testId} {
-      allow read: if isAdmin() || (isApprovedStudent() && resource.data.status == "published");
+      allow read: if isAdmin() || (isActiveStudent() && resource.data.status == "published");
       allow create, update, delete: if isAdmin();
 
-      // Answer key: admin anytime; an approved student only AFTER their own
+      // Answer key: admin anytime; a student only AFTER their own
       // attempt for this test is submitted (no peeking mid-exam).
       match /private/{docId} {
         allow read: if isAdmin()
-          || (isApprovedStudent()
+          || (isActiveStudent()
               && exists(/databases/$(database)/documents/attempts/$(testId + "_" + request.auth.uid))
               && get(/databases/$(database)/documents/attempts/$(testId + "_" + request.auth.uid)).data.status == "submitted");
         allow write: if isAdmin();
       }
     }
 
-    // One attempt per approved student per test (doc id = testId_uid).
+    // One attempt per student per test (doc id = testId_uid).
     match /attempts/{attemptId} {
       // get and list are split: before a student's first start the attempt
       // doc does not exist, so `resource.data.uid` would error on the null
@@ -115,20 +121,20 @@ service cloud.firestore {
       // first attempt). A not-yet-created attempt may be read only when
       // the doc id ends with the caller's own uid.
       allow get: if isAdmin()
-        || (isApprovedStudent()
+        || (isActiveStudent()
             && (resource == null
                 ? attemptId.matches(".*_" + request.auth.uid)
                 : resource.data.uid == request.auth.uid));
       allow list: if isAdmin()
-        || (isApproved() && resource.data.uid == request.auth.uid);
-      allow create: if isApprovedStudent()
+        || (isActive() && resource.data.uid == request.auth.uid);
+      allow create: if isActiveStudent()
         && request.resource.data.uid == request.auth.uid
         && attemptId == request.resource.data.testId + "_" + request.auth.uid
         && request.resource.data.status == "in-progress";
       // While in-progress the owner may autosave/submit. After submission only
       // the one-time score write is allowed (answers become immutable).
       allow update: if isAdmin()
-        || (isApprovedStudent() && resource.data.uid == request.auth.uid
+        || (isActiveStudent() && resource.data.uid == request.auth.uid
             && (resource.data.status == "in-progress"
                 || (resource.data.status == "submitted"
                     && !("score" in resource.data)
@@ -137,11 +143,11 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Leaderboard: name + score only (no email, no answers), approved
+    // Leaderboard: name + score only (no email, no answers), registered
     // students/admin only — never public.
     match /leaderboard/{attemptId} {
-      allow read: if isApproved();
-      allow create, update: if isApprovedStudent()
+      allow read: if isActive();
+      allow create, update: if isActiveStudent()
         && request.resource.data.uid == request.auth.uid
         && attemptId == request.resource.data.testId + "_" + request.auth.uid;
       allow delete: if isAdmin();

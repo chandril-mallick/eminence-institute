@@ -9,7 +9,13 @@ import {
   patternWarnings, type Attempt, type MockTest, type ParsedUpload,
 } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
-import Portal, { NeedLogin } from "@/components/Portal";
+import Portal, { NeedLogin, BrandStrip } from "@/components/Portal";
+
+interface StudentRow {
+  uid: string; email: string; name?: string; classLevel?: string;
+  targetExam?: string; board?: string; phone?: string; school?: string;
+  status?: string; registeredAt?: { seconds?: number }; createdAt?: { seconds?: number };
+}
 
 function AdminInner() {
   const { user, profile, loading } = useAuth();
@@ -26,8 +32,9 @@ function AdminInner() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [approvedList, setApprovedList] = useState<{ email: string; name: string; approved: boolean }[]>([]);
-  const [approveText, setApproveText] = useState("");
+  const [students, setStudents] = useState<StudentRow[]>([]);
+  const [studentSearch, setStudentSearch] = useState("");
+  const [classFilter, setClassFilter] = useState("");
 
   const isAdmin = profile?.role === "admin";
 
@@ -40,47 +47,40 @@ function AdminInner() {
     return unsubTests;
   }, [isAdmin]);
 
+  // Registered students (open registration — no approval step). The admin
+  // cross-checks this list against the institute Google Form responses
+  // (name + email) and REMOVES anyone who is not an institute student.
+  // Removal writes blockedEmails/{email} + status "removed" on the profile;
+  // firestore.rules then blocks that account instantly. Restore undoes both.
   useEffect(() => {
     const fb = getFirebase();
     if (!fb || !isAdmin) return;
-    return onSnapshot(collection(fb.db, "approvedEmails"), (snap) =>
-      setApprovedList(snap.docs.map((d) => ({ email: d.id, name: d.data().name || "", approved: d.data().approved === true }))
-        .sort((a, b) => a.email.localeCompare(b.email))));
+    return onSnapshot(
+      query(collection(fb.db, "users"), where("role", "==", "student")),
+      (snap) => setStudents(
+        snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as StudentRow)
+          .sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email))
+      )
+    );
   }, [isAdmin]);
 
-  // Approve students from the institute Google Form responses.
-  // Paste one student per line:  Name, email   (or just the email).
-  // NEVER collect student passwords in the Google Form — after approval the
-  // student sets their own password on /login.
-  async function approveStudents() {
+  async function removeStudent(st: StudentRow) {
     const fb = getFirebase();
-    if (!fb) return;
-    const lines = approveText.split(/\n+/).map((l) => l.trim()).filter(Boolean);
-    let added = 0, skipped = 0;
-    for (const line of lines) {
-      const m = line.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
-      if (!m) { skipped++; continue; }
-      const email = m[0].toLowerCase();
-      const name = line.replace(m[0], "").replace(/[,\t;|]+/g, " ").trim();
-      await setDoc(doc(fb.db, "approvedEmails", email),
-        { email, name, approved: true, approvedAt: Date.now(), approvedBy: user?.email ?? "" },
-        { merge: true });
-      added++;
-    }
-    setApproveText("");
-    setNotice(`${added} student email(s) approved${skipped ? `, ${skipped} line(s) skipped (no valid email)` : ""}. They can now set their password on /login and open the dashboard.`);
+    if (!fb || !confirm(`Remove ${st.name || st.email} (${st.email})? They will lose mock-test access immediately. You can restore them later.`)) return;
+    await setDoc(doc(fb.db, "blockedEmails", st.email.toLowerCase()), {
+      email: st.email.toLowerCase(), name: st.name || "", uid: st.uid,
+      removedAt: Date.now(), removedBy: user?.email ?? "",
+    });
+    await updateDoc(doc(fb.db, "users", st.uid), { status: "removed" }).catch(() => null);
+    setNotice(`${st.name || st.email} removed — mock-test access is now blocked for ${st.email}.`);
   }
 
-  async function toggleApproved(email: string, approved: boolean) {
+  async function restoreStudent(st: StudentRow) {
     const fb = getFirebase();
     if (!fb) return;
-    await updateDoc(doc(fb.db, "approvedEmails", email), { approved });
-  }
-
-  async function removeApproved(email: string) {
-    const fb = getFirebase();
-    if (!fb || !confirm(`Remove approval for ${email}? They will lose mock-test access immediately.`)) return;
-    await deleteDoc(doc(fb.db, "approvedEmails", email));
+    await deleteDoc(doc(fb.db, "blockedEmails", st.email.toLowerCase())).catch(() => null);
+    await updateDoc(doc(fb.db, "users", st.uid), { status: "active" }).catch(() => null);
+    setNotice(`${st.name || st.email} restored — they can login and attempt mock tests again.`);
   }
 
   // Live results WITHOUT burning the free-tier read quota mid-exam:
@@ -231,50 +231,102 @@ function AdminInner() {
 
   return (
     <Portal title="Admin Dashboard" wide loginHref="/admin/login">
-      <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Admin Dashboard</h1>
-      <p className="mt-1 text-muted">Upload JEE Main mock tests with answers, publish to students, watch results live.</p>
+      <section className="overflow-hidden rounded-3xl bg-navy text-white shadow-sm">
+        <div className="p-6 sm:p-8">
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-amberx">The Eminence Institute · Admin</p>
+          <h1 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">Admin Dashboard</h1>
+          <p className="mt-1 text-sm text-white/75">Upload JEE Main mock tests with answers, publish to students, manage registrations, watch results live.</p>
+        </div>
+        <BrandStrip />
+      </section>
       {notice && <p className="mt-4 rounded-xl bg-tealx/10 px-4 py-3 font-semibold text-tealx">{notice}</p>}
       {error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-700">{error}</p>}
 
 
-      <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border">
-        <h2 className="font-display text-lg font-extrabold">Approved students ({approvedList.filter((a) => a.approved).length} active)</h2>
+      <section className="mt-6 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-border">
+        <BrandStrip />
+        <div className="p-6">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="font-display text-lg font-extrabold">Registered students</h2>
+          <span className="rounded-full bg-tealx/10 px-3 py-1 text-xs font-extrabold text-tealx">
+            {students.filter((st) => st.status !== "removed").length} active
+          </span>
+          {students.some((st) => st.status === "removed") && (
+            <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-extrabold text-red-700">
+              {students.filter((st) => st.status === "removed").length} removed
+            </span>
+          )}
+        </div>
         <p className="mt-1 text-sm text-muted">
-          Mock tests are <b>not public</b>: only emails approved here can open the dashboard, attempt tests or see scorecards —
-          even if someone creates an account, Firestore rules block them. Flow: student submits your Google Form
-          (<b>name + email only — never ask for their password in the form</b>) → paste the responses below → student sets
-          their own password on <code className="font-mono text-sm">/login</code> → dashboard opens.
+          Registration is <b>open</b> — students register themselves on <code className="font-mono text-sm">/login</code> with
+          name, class, target exam, phone and email, and enter immediately. <b>No approval step.</b> Cross-check this list
+          against your Google Form responses (name + email) and <b>Remove</b> anyone who is not an Eminence Institute
+          student — removal blocks their mock-test access instantly. Restore brings them back.
         </p>
-        <textarea
-          value={approveText}
-          onChange={(e) => setApproveText(e.target.value)}
-          rows={4}
-          placeholder={"Paste from Google Form responses, one student per line:\nRahul Sharma, rahul@example.com\nPriya Das, priya@example.com"}
-          className="mt-3 w-full rounded-xl border border-border bg-chalk px-4 py-3 font-mono text-xs outline-none focus:border-cobalt"
-        />
-        <button disabled={!approveText.trim()} onClick={approveStudents}
-          className="mt-3 min-h-[48px] rounded-full bg-tealx px-7 font-display font-extrabold text-white hover:brightness-110 disabled:opacity-50">
-          Approve These Students
-        </button>
-        {approvedList.length > 0 && (
-          <ul className="mt-4 divide-y divide-border">
-            {approvedList.map((a) => (
-              <li key={a.email} className="flex flex-wrap items-center gap-3 py-2.5">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{a.name || a.email}</p>
-                  <p className="truncate text-xs text-muted">{a.email}</p>
-                </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${a.approved ? "bg-tealx/10 text-tealx" : "bg-red-50 text-red-700"}`}>
-                  {a.approved ? "APPROVED" : "BLOCKED"}
-                </span>
-                <button onClick={() => toggleApproved(a.email, !a.approved)} className="min-h-[40px] rounded-full bg-white px-4 text-sm font-bold ring-1 ring-border">
-                  {a.approved ? "Block" : "Approve"}
-                </button>
-                <button onClick={() => removeApproved(a.email)} className="min-h-[40px] rounded-full bg-white px-4 text-sm font-bold text-red-600 ring-1 ring-border">Remove</button>
-              </li>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <input
+            value={studentSearch}
+            onChange={(e) => setStudentSearch(e.target.value)}
+            placeholder="Search name, email, phone, school…"
+            className="min-h-[44px] min-w-[220px] flex-1 rounded-full border border-border px-4 outline-none focus:border-cobalt"
+          />
+          <select
+            value={classFilter}
+            onChange={(e) => setClassFilter(e.target.value)}
+            className="min-h-[44px] rounded-full border border-border bg-white px-4 font-bold outline-none focus:border-cobalt"
+          >
+            <option value="">All classes</option>
+            {["Class 9", "Class 10", "Class 11", "Class 12", "Dropper / Repeater"].map((c) => (
+              <option key={c} value={c}>{c}</option>
             ))}
+          </select>
+        </div>
+        {students.length === 0 ? (
+          <p className="mt-4 text-sm text-muted">No student has registered yet. Share the Student Login link — registrations will appear here live.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-border">
+            {students
+              .filter((st) => !classFilter || st.classLevel === classFilter)
+              .filter((st) => {
+                const q = studentSearch.trim().toLowerCase();
+                if (!q) return true;
+                return [st.name, st.email, st.phone, st.school, st.classLevel, st.targetExam]
+                  .some((v) => (v || "").toLowerCase().includes(q));
+              })
+              .map((st) => {
+                const removedStudent = st.status === "removed";
+                const when = st.registeredAt?.seconds || st.createdAt?.seconds;
+                return (
+                  <li key={st.uid} className="flex flex-wrap items-center gap-3 py-3">
+                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full font-display font-extrabold text-white ${removedStudent ? "bg-graphite" : "bg-cobalt"}`}>
+                      {(st.name || st.email || "?").trim().charAt(0).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-bold">
+                        {st.name || "Student"}
+                        {st.classLevel && <span className="ml-2 rounded-full bg-cobalt/10 px-2.5 py-0.5 text-xs font-extrabold text-cobalt">{st.classLevel}</span>}
+                        {st.targetExam && <span className="ml-1.5 rounded-full bg-tealx/10 px-2.5 py-0.5 text-xs font-extrabold text-tealx">{st.targetExam}</span>}
+                      </p>
+                      <p className="truncate text-xs text-muted">
+                        {st.email}{st.phone ? ` · ${st.phone}` : ""}{st.board ? ` · ${st.board}` : ""}
+                        {st.school ? ` · ${st.school}` : ""}
+                        {when ? ` · registered ${new Date(when * 1000).toLocaleDateString()}` : ""}
+                      </p>
+                    </div>
+                    <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${removedStudent ? "bg-red-50 text-red-700" : "bg-tealx/10 text-tealx"}`}>
+                      {removedStudent ? "REMOVED" : "ACTIVE"}
+                    </span>
+                    {removedStudent ? (
+                      <button onClick={() => restoreStudent(st)} className="min-h-[40px] rounded-full bg-tealx px-4 text-sm font-extrabold text-white">Restore</button>
+                    ) : (
+                      <button onClick={() => removeStudent(st)} className="min-h-[40px] rounded-full bg-white px-4 text-sm font-bold text-red-600 ring-1 ring-border">Remove</button>
+                    )}
+                  </li>
+                );
+              })}
           </ul>
         )}
+        </div>
       </section>
 
       <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border">

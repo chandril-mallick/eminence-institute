@@ -5,11 +5,11 @@ import { collection, doc, getCountFromServer, limit, onSnapshot, orderBy, query,
 import { getFirebase } from "@/lib/firebase";
 import type { Attempt } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
-import Portal, { NeedLogin, NeedApproval, AdminAccountNotice } from "@/components/Portal";
+import Portal, { NeedLogin, AccountRemoved, AdminAccountNotice, BrandLogo, BrandStrip } from "@/components/Portal";
 
 function ScoreInner() {
   const attemptId = useSearchParams().get("attempt") ?? "";
-  const { user, profile, approved, loading } = useAuth();
+  const { user, profile, active, removed, loading } = useAuth();
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [peers, setPeers] = useState<Attempt[]>([]);
   const [rankInfo, setRankInfo] = useState<{ rank: number; total: number } | null>(null);
@@ -64,7 +64,7 @@ function ScoreInner() {
   if (loading) return <Portal title="Scorecard"><p className="text-muted">Loading…</p></Portal>;
   if (!user) return <Portal title="Scorecard"><NeedLogin /></Portal>;
   if (profile?.role === "admin") return <Portal title="Scorecard"><AdminAccountNotice /></Portal>;
-  if (!approved) return <Portal title="Scorecard"><NeedApproval email={user.email} /></Portal>;
+  if (removed || !active) return <Portal title="Scorecard"><AccountRemoved email={user.email} /></Portal>;
   if (!attempt) return <Portal title="Scorecard"><p className="text-muted">Loading scorecard…</p></Portal>;
 
   const rank = rankInfo?.rank ?? 0;
@@ -76,8 +76,13 @@ function ScoreInner() {
 
   return (
     <Portal title="Realtime Scorecard">
-      <div className="rounded-3xl bg-navy p-6 text-white sm:p-8">
-        <p className="text-sm font-bold uppercase tracking-wider text-cyansoft">{attempt.testTitle}</p>
+      <div className="overflow-hidden rounded-3xl bg-navy text-white">
+        <div className="p-6 sm:p-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <BrandLogo className="h-9 w-auto" />
+          <span className="rounded-full bg-amberx px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-navy">Realtime Scorecard</span>
+        </div>
+        <p className="mt-4 text-sm font-bold uppercase tracking-wider text-cyansoft">{attempt.testTitle}</p>
         <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">
           {attempt.score ?? "…"} <span className="text-lg text-cyansoft">/ {attempt.maxScore ?? "…"} marks</span>
         </h1>
@@ -103,13 +108,18 @@ function ScoreInner() {
             Refresh rank
           </button>
         </p>
+        </div>
+        <BrandStrip />
       </div>
 
       {attempt.subjectScores && (
         <section className="mt-6 grid gap-4 sm:grid-cols-3">
           {attempt.subjectScores.map((s) => (
             <article key={s.subject} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border">
-              <h2 className="font-display font-extrabold">{s.subject}</h2>
+              <h2 className="flex items-center gap-2 font-display font-extrabold">
+                <span className={`h-3 w-3 rounded-full ${s.subject === "Physics" ? "bg-cobalt" : s.subject === "Chemistry" ? "bg-tealx" : "bg-amberx"}`} />
+                {s.subject}
+              </h2>
               <p className="mt-2 font-display text-3xl font-extrabold text-cobalt">
                 {s.score}<span className="text-base text-muted"> / {s.max}</span>
               </p>

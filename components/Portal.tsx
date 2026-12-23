@@ -4,18 +4,45 @@ import { signOut } from "firebase/auth";
 import { getFirebase } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthProvider";
 
+/** Eminence brand strip: cobalt / amber / teal — used on every portal page. */
+export function BrandStrip() {
+  return (
+    <div className="flex h-1.5" aria-hidden="true">
+      <span className="flex-1 bg-cobalt" />
+      <span className="flex-1 bg-amberx" />
+      <span className="flex-1 bg-tealx" />
+    </div>
+  );
+}
+
+/** Institute logo (white wordmark — always on the navy surface). */
+export function BrandLogo({ className = "h-10 w-auto" }: { className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/eminence-logo-horizontal.png?v=20261215-4"
+      alt="The Eminence Institute"
+      width={2676}
+      height={640}
+      className={`brand-logo ${className}`}
+    />
+  );
+}
+
 /** Shared shell for login / dashboard / admin / exam / score pages.
- *  Uses the existing Eminence brand colours (navy, amberx, cobalt, tealx). */
+ *  Eminence identity everywhere: navy header with the institute logo,
+ *  cobalt/amber/teal brand strip, clean chalk background, branded footer. */
 export default function Portal({ title, children, wide, loginHref = "/login" }: { title: string; children: ReactNode; wide?: boolean; loginHref?: string }) {
   const { profile, configured } = useAuth();
+  const wrap = wide ? "max-w-7xl" : "max-w-5xl";
   return (
-    <div className="min-h-screen bg-chalk text-ink">
+    <div className="flex min-h-screen flex-col bg-chalk text-ink">
       <header className="bg-navy text-white">
-        <div className={`mx-auto flex ${wide ? "max-w-7xl" : "max-w-5xl"} flex-wrap items-center gap-3 px-4 py-3 sm:px-6`}>
-          <a href="/" className="font-display text-base font-extrabold sm:text-lg">
-            The Eminence Institute
+        <div className={`mx-auto flex ${wrap} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6`}>
+          <a href="/" aria-label="The Eminence Institute — home" className="shrink-0">
+            <BrandLogo className="h-9 w-auto max-w-[62vw] sm:h-11" />
           </a>
-          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-amberx">{title}</span>
+          <span className="rounded-full bg-amberx px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-navy">{title}</span>
           <nav className="ml-auto flex flex-wrap items-center gap-2 text-sm font-semibold">
             {profile?.role === "student" && (
               <a className="rounded-full px-3 py-1.5 hover:bg-white/10" href="/dashboard">Mock Tests</a>
@@ -25,7 +52,10 @@ export default function Portal({ title, children, wide, loginHref = "/login" }: 
             )}
             {profile ? (
               <>
-                <span className="hidden max-w-[180px] truncate text-cyansoft sm:inline">{profile.name || profile.email}</span>
+                <span className="hidden max-w-[200px] truncate text-white/80 sm:inline">
+                  {profile.name || profile.email}
+                  {profile.role === "student" && profile.classLevel ? ` · ${profile.classLevel}` : ""}
+                </span>
                 <button
                   className="rounded-full bg-amberx px-4 py-1.5 font-extrabold text-navy hover:brightness-110"
                   onClick={async () => { const fb = getFirebase(); if (fb) await signOut(fb.auth); location.href = profile.role === "admin" ? "/admin/login" : "/login"; }}
@@ -38,8 +68,9 @@ export default function Portal({ title, children, wide, loginHref = "/login" }: 
             )}
           </nav>
         </div>
+        <BrandStrip />
       </header>
-      <main className={`mx-auto ${wide ? "max-w-7xl" : "max-w-5xl"} px-4 py-6 sm:px-6 sm:py-10`}>
+      <main className={`mx-auto w-full flex-1 ${wrap} px-4 py-6 sm:px-6 sm:py-10`}>
         {!configured ? (
           <div className="rounded-2xl border border-amberx bg-white p-6">
             <h1 className="font-display text-xl font-extrabold">Firebase is not configured yet</h1>
@@ -54,17 +85,34 @@ export default function Portal({ title, children, wide, loginHref = "/login" }: 
           children
         )}
       </main>
+      <footer className="bg-navy text-white">
+        <BrandStrip />
+        <div className={`mx-auto flex ${wrap} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 sm:px-6`}>
+          <BrandLogo className="h-8 w-auto" />
+          <p className="text-xs font-semibold text-white/70">
+            JEE Main Mock Tests · Physics · Chemistry · Mathematics
+          </p>
+          <a href="/" className="ml-auto text-xs font-bold text-amberx hover:underline">Institute Website</a>
+        </div>
+      </footer>
     </div>
   );
 }
 
 export function NeedLogin({ href = "/login", label = "Go to Student Login" }: { href?: string; label?: string } = {}) {
   return (
-    <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-border">
-      <p className="font-display text-lg font-extrabold">Please login to continue</p>
-      <a href={href} className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-cobalt px-6 font-extrabold text-white hover:brightness-110">
-        {label}
-      </a>
+    <div className="mx-auto max-w-md overflow-hidden rounded-3xl bg-white text-center shadow-sm ring-1 ring-border">
+      <div className="bg-navy px-6 py-5">
+        <BrandLogo className="mx-auto h-10 w-auto" />
+      </div>
+      <BrandStrip />
+      <div className="p-6">
+        <p className="font-display text-lg font-extrabold">Please login to continue</p>
+        <p className="mt-1 text-sm text-muted">New student? Register free on the login page — no approval waiting.</p>
+        <a href={href} className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-cobalt px-6 font-extrabold text-white hover:brightness-110">
+          {label}
+        </a>
+      </div>
     </div>
   );
 }
@@ -79,7 +127,7 @@ export function AdminAccountNotice() {
       <p className="mt-2 text-sm text-muted">
         You are logged in with the admin account. This page is only for students —
         the admin account cannot attempt mock tests. Use the Admin Dashboard to
-        upload tests, approve students and see results.
+        upload tests, manage students and see results.
       </p>
       <a href="/admin" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-cobalt px-6 font-extrabold text-white hover:brightness-110">
         Go to Admin Dashboard
@@ -88,22 +136,28 @@ export function AdminAccountNotice() {
   );
 }
 
-export function NeedApproval({ email }: { email?: string | null }) {
+/** Shown to a student the admin has removed (Admin Dashboard -> Students).
+ *  Registration is open, so this is the only blocked state. */
+export function AccountRemoved({ email }: { email?: string | null }) {
   return (
-    <div className="mx-auto max-w-md rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-border">
-      <p className="font-display text-lg font-extrabold">Approval pending</p>
-      <p className="mt-2 text-sm text-muted">
-        {email ? <><b>{email}</b> is not on the approved student list yet. </> : null}
-        Mock tests are only for approved Eminence Institute students. Submit the
-        institute Google Form (name + email only — never your password), and
-        once the admin approves your email, login again to open your dashboard.
-      </p>
-      <button
-        className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-navy px-6 font-extrabold text-white"
-        onClick={async () => { const fb = getFirebase(); if (fb) await signOut(fb.auth); location.href = "/login"; }}
-      >
-        Logout
-      </button>
+    <div className="mx-auto max-w-md overflow-hidden rounded-3xl bg-white text-center shadow-sm ring-1 ring-border">
+      <div className="bg-navy px-6 py-5">
+        <BrandLogo className="mx-auto h-10 w-auto" />
+      </div>
+      <BrandStrip />
+      <div className="p-6">
+        <p className="font-display text-lg font-extrabold">Account removed</p>
+        <p className="mt-2 text-sm text-muted">
+          {email ? <><b>{email}</b> has been removed by the institute admin, so mock-test access is closed. </> : null}
+          If you are an Eminence Institute student and this is a mistake, please contact your teacher.
+        </p>
+        <button
+          className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-navy px-6 font-extrabold text-white"
+          onClick={async () => { const fb = getFirebase(); if (fb) await signOut(fb.auth); location.href = "/login"; }}
+        >
+          Logout
+        </button>
+      </div>
     </div>
   );
 }
