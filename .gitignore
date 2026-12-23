@@ -6,3 +6,9 @@ out/
 .DS_Store
 
 !.env.example
+
+# Never commit credentials
+*service-account*.json
+.dev.vars
+worker/node_modules/
+worker/.wrangler/

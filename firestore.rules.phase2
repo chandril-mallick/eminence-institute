@@ -1,0 +1,194 @@
+// PHASE 2 RULES — deploy ONLY after: (1) Worker deployed with service
+// account secret, (2) NEXT_PUBLIC_EXAM_API_URL set on Cloudflare Pages and
+// redeployed, (3) one student end-to-end test passes through the Worker.
+// Deploying these before that breaks exam start/submit (by design: the
+// client loses all scoring/attempt-write privileges). Rollback = redeploy
+// firestore.rules (legacy). See PHASE2.md.
+rules_version = '2';
+// The Eminence Institute — JEE Main mock tests.
+// OPEN STUDENT REGISTRATION + ADMIN-ONLY REMOVAL:
+//  - Any student can register on /login with the full form (name, class,
+//    target exam, board, phone, school, email, password) and use mock
+//    tests immediately. There is NO admin-approval step.
+//  - The admin cross-checks registrations (e.g. against the institute
+//    Google Form list of name + email) and REMOVES anyone who is not an
+//    institute student from Admin Dashboard -> Students. Removal writes
+//    blockedEmails/{email}; every student read/write below then fails
+//    instantly. Restore deletes that doc.
+//  - Admin access belongs ONLY to the Firebase Authentication email/password
+//    credential(s) allow-listed in isAdminEmail() below. A Firestore profile
+//    role NEVER grants admin access, so a student account cannot become
+//    admin by editing/creating a users/{uid} document. To change the admin,
+//    create that email/password user in Firebase Console -> Authentication,
+//    then replace the email below AND in NEXT_PUBLIC_ADMIN_EMAILS (Cloudflare
+//    env) with the same address. The password itself is never stored here.
+//  - Email/password sign-in only. Anonymous and Google sign-in are rejected
+//    here even if someone enables them in the Firebase console.
+// Deploy: firebase deploy --only firestore:rules,firestore:indexes
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function emailPasswordUser() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == "password"
+        && request.auth.token.email is string;
+    }
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    function isAdminEmailValue(email) {
+      return email is string && email.lower() in [
+        "chandrilmallick1@gmail.com"
+      ];
+    }
+    function isAdminEmail() {
+      return emailPasswordUser() && isAdminEmailValue(myEmail());
+    }
+    // Admin = allow-listed Firebase Auth credential ONLY. No profile-role
+    // fallback: role fields are display data, never an authority source.
+    function isAdmin() {
+      return isAdminEmail();
+    }
+    // Registered student who has NOT been removed by the admin. The admin
+    // credential is for administration only, never a student
+    // attempt/leaderboard identity.
+    function isActiveStudent() {
+      return emailPasswordUser()
+        && !isAdminEmail()
+        && !exists(/databases/$(database)/documents/blockedEmails/$(myEmail()));
+    }
+    function isActive() {
+      return isAdmin() || isActiveStudent();
+    }
+    // Registration profile shape (storage-abuse guard). Post-update
+    // request.resource.data is the full document, so this validates both
+    // create and update.
+    function validProfile(d) {
+      return d.keys().hasOnly(["uid", "email", "name", "role", "classLevel",
+              "targetExam", "board", "phone", "school", "status",
+              "createdAt", "registeredAt"])
+        && d.get("name", "") is string && d.get("name", "").size() <= 100
+        && d.get("email", "") is string && d.get("email", "").size() <= 254;
+    }
+    function validTestMeta(d) {
+      return d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.status in ["draft", "published"]
+        && d.durationMin is number && d.durationMin >= 5 && d.durationMin <= 600
+        && d.marksCorrect is number && d.marksCorrect >= 1 && d.marksCorrect <= 20
+        && d.marksWrong is number && d.marksWrong >= 0 && d.marksWrong <= 20;
+    }
+
+    // Removed-student blocklist. Admin manages it (Admin Dashboard ->
+    // Students -> Remove / Restore). A student may read ONLY their own
+    // block doc (so the app can show "Account removed"); nobody can
+    // list/enumerate removed emails except the admin. The admin credential
+    // can never be blocked here.
+    match /blockedEmails/{email} {
+      allow get: if isAdmin() || (emailPasswordUser() && myEmail() == email);
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && !isAdminEmailValue(email);
+      allow delete: if isAdmin();
+    }
+
+    // Registration profiles: created by the student at registration with
+    // name/class/target/board/phone/school. Role must match the credential
+    // exactly: allow-listed admin email -> "admin", registered student ->
+    // "student". Nobody can promote a student profile to admin, the profile
+    // email must match the Auth token, and only the admin can change a
+    // profile's status (active/removed) — a removed student cannot
+    // reactivate themselves (blockedEmails blocks them regardless).
+    match /users/{uid} {
+      allow read: if isAdmin() || (isActive() && request.auth.uid == uid);
+      allow create: if validProfile(request.resource.data)
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.email.lower() == myEmail()
+        && ((isAdmin() && request.resource.data.role == "admin")
+            || (isActiveStudent() && request.resource.data.role == "student"));
+      allow update: if validProfile(request.resource.data)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email
+        && ((isAdmin()
+             && ((isAdminEmailValue(resource.data.email)
+                  && request.resource.data.role == "admin")
+                 || (!isAdminEmailValue(resource.data.email)
+                     && request.resource.data.role == "student")))
+            || (isActiveStudent() && request.auth.uid == uid
+                && request.resource.data.role == "student"
+                && resource.data.role == "student"
+                && request.resource.data.get("status", "active")
+                     == resource.data.get("status", "active")));
+      allow delete: if isAdmin();
+    }
+
+    // Test papers (questions WITHOUT answers): registered students read
+    // published tests only. Removed/public users read nothing.
+    match /mockTests/{testId} {
+      // Phase 2: paper is served by the Worker at exam start only.
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && validTestMeta(request.resource.data)
+        && request.resource.data.questions is list
+        && request.resource.data.questions.size() >= 1
+        && request.resource.data.questions.size() <= 200;
+      allow delete: if isAdmin();
+
+      // Answer key: admin anytime; a student only AFTER their own
+      // attempt for this test is submitted (no peeking mid-exam).
+      match /private/{docId} {
+        // Phase 2: answer key is NEVER readable by students. Only admin
+        // (console/dashboard) and the Worker service account (bypasses rules).
+        allow read, write: if isAdmin();
+      }
+    }
+
+    // Lightweight test metadata for student dashboards. Students read
+    // published metadata only — never the full paper from the dashboard.
+    match /testIndex/{testId} {
+      allow read: if isAdmin() || (isActiveStudent() && resource.data.status == "published");
+      allow create, update: if isAdmin() && validTestMeta(request.resource.data)
+        && request.resource.data.questionCount is int
+        && request.resource.data.questionCount >= 1
+        && request.resource.data.questionCount <= 200
+        && !("questions" in request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // One attempt per student per test (doc id = testId_uid).
+    match /attempts/{attemptId} {
+      // get and list are split: before a student's first start the attempt
+      // doc does not exist, so `resource.data.uid` would error on the null
+      // resource and deny the read ("Could not load the test" on every
+      // first attempt). A not-yet-created attempt may be read only when
+      // the doc id ends with the caller's own uid.
+      allow get: if isAdmin()
+        || (isActiveStudent()
+            && (resource == null
+                ? attemptId.matches(".*_" + request.auth.uid)
+                : resource.data.uid == request.auth.uid));
+      allow list: if isAdmin()
+        || (isActive() && resource.data.uid == request.auth.uid);
+      // Create: only for a PUBLISHED test, empty answers, and the start
+      // time must be the SERVER time (client sends serverTimestamp()), so
+      // a student cannot backdate/extend their exam by editing the clock
+      // or the document. No score fields may be pre-filled.
+      // Phase 2: attempts are created/synced/scored ONLY by the Worker
+      // (service account bypasses rules). Students read their own attempt
+      // for the scorecard; they cannot write answers or scores directly.
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Leaderboard: name + score only (no email, no answers), registered
+    // students/admin only — never public.
+    match /leaderboard/{attemptId} {
+      allow read: if isActive();
+      // Leaderboard score must exactly match the student's own submitted
+      // attempt — it cannot be inflated independently of the attempt doc.
+      // Phase 2: leaderboard written only by the Worker with the result.
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Everything else: denied by default.
+  }
+}

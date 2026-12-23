@@ -1,0 +1,11 @@
+# Eminence exam API Worker (Phase 2). Frontend stays on Cloudflare Pages;
+# this is a separate small Worker. Deploy: cd worker && npx wrangler deploy
+# Secret (never commit): npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
+name = "eminence-exam-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "eminence-institute-mock-tests"
+ADMIN_EMAILS = "chandrilmallick1@gmail.com"
+ALLOWED_ORIGINS = "https://eminence-institute.pages.dev"

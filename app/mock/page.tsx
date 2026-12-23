@@ -5,6 +5,7 @@ import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc
 import { getFirebase } from "@/lib/firebase";
 import { isAnswered, questionType, scoreAttempt, SUBJECTS, toMillis, type AnswerKey, type Attempt, type MockTest, type StudentAnswer, type Subject } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
+import { examApi, examApiEnabled } from "@/lib/examApi";
 import Portal, { NeedLogin, AccountRemoved, AdminAccountNotice, BrandStrip } from "@/components/Portal";
 
 /** Isolated countdown: ticking every second re-renders ONLY this pill,
@@ -58,6 +59,7 @@ function ExamInner() {
   // submitted, 2=score written, 3=leaderboard written.
   const submitStageRef = useRef(0);
   const scoreResultRef = useRef<ReturnType<typeof scoreAttempt> | null>(null);
+  const answersVersionRef = useRef(0); // Worker sync version (Phase 2)
 
   const attemptId = user && testId ? `${testId}_${user.uid}` : "";
   const loadedForRef = useRef("");
@@ -70,6 +72,32 @@ function ExamInner() {
     loadedForRef.current = attemptId;
     (async () => {
       try {
+        if (examApiEnabled) {
+          // Phase 2: Worker creates/retrieves the attempt (server start
+          // time) and returns the paper without answers.
+          const started = await examApi.start(user, testId);
+          if (started.status === "submitted") { location.href = `/score?attempt=${attemptId}`; return; }
+          const t = started.test;
+          if (!t.questions?.length) { setError("This mock test has no questions yet. Please tell your teacher."); return; }
+          let restoredAnswers = started.answers ?? {};
+          let restoredMarked = started.markedForReview ?? [];
+          try {
+            const local = JSON.parse(localStorage.getItem(`mock-backup-${attemptId}`) || "null");
+            if (local && typeof local.answersVersion === "number" && local.answersVersion > (started.answersVersion ?? 0)) {
+              restoredAnswers = local.answers ?? restoredAnswers;
+              restoredMarked = local.markedForReview ?? restoredMarked;
+              answersVersionRef.current = local.answersVersion;
+            } else answersVersionRef.current = started.answersVersion ?? 0;
+          } catch { answersVersionRef.current = started.answersVersion ?? 0; }
+          startedAtRef.current = Date.parse(started.startedAt) || Date.now();
+          setAnswers(restoredAnswers); setMarked(restoredMarked);
+          const firstSubject = SUBJECTS.find((x) => t.questions.some((q) => q.subject === x));
+          if (firstSubject) { setSubject(firstSubject); setIndex(0); }
+          setTest(t);
+          setDeadlineMs(Date.parse(started.deadlineAt) || startedAtRef.current + t.durationMin * 60 * 1000);
+          t.questions.forEach((q) => { if (q.imageUrl) { const img = new Image(); img.src = q.imageUrl; } });
+          return;
+        }
         // NOTE: do NOT getDoc(attempts/{attemptId}) here. On a student's
         // FIRST start that document does not exist yet, and the rules'
         // `resource.data.uid == request.auth.uid` check then errors on the
@@ -157,6 +185,17 @@ function ExamInner() {
     submittedRef.current = true;
     setSubmitting(true);
     try {
+      if (examApiEnabled) {
+        // Server scores + persists attempt & leaderboard atomically;
+        // only then do we leave the exam screen. Duplicate submits are
+        // idempotent on the Worker, so retry after a network drop is safe.
+        if (saveTimer.current) clearTimeout(saveTimer.current);
+        await examApi.submit(user!, test.id, answers, marked);
+        submitStageRef.current = 3;
+        try { localStorage.removeItem(`mock-backup-${attemptId}`); } catch { /* ignore */ }
+        location.href = `/score?attempt=${attemptId}`;
+        return;
+      }
       if (saveTimer.current) clearTimeout(saveTimer.current);
       // 1) Mark submitted first — firestore.rules only then unlock the answer key.
       if (submitStageRef.current < 1) {
@@ -223,6 +262,15 @@ function ExamInner() {
     if (typeof navigator !== "undefined" && !navigator.onLine) { setSaveState("offline"); return; }
     setSaveState("saving");
     try {
+      if (examApiEnabled) {
+        answersVersionRef.current += 1;
+        const version = answersVersionRef.current;
+        await examApi.sync(user!, testId, pending.answers, pending.marked, version);
+        if (pendingSaveRef.current === pending) pendingSaveRef.current = null;
+        saveRetryRef.current = 0; hasServerSavedRef.current = true;
+        setSaveState(pendingSaveRef.current ? "saving" : "saved");
+        return;
+      }
       await updateDoc(doc(fb.db, "attempts", attemptId), {
         answers: pending.answers, markedForReview: pending.marked, updatedAt: serverTimestamp(),
       });
@@ -238,13 +286,13 @@ function ExamInner() {
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => { saveTimer.current = null; flushSave(); }, backoff);
     }
-  }, [attemptId]);
+  }, [attemptId, testId, user]);
 
   const scheduleSave = useCallback((nextAnswers: typeof answers, nextMarked: string[]) => {
     if (!attemptId) return;
     try {
       localStorage.setItem(`mock-backup-${attemptId}`, JSON.stringify({
-        answers: nextAnswers, markedForReview: nextMarked, savedAt: Date.now(),
+        answers: nextAnswers, markedForReview: nextMarked, savedAt: Date.now(), answersVersion: answersVersionRef.current + 1,
       }));
     } catch { /* storage full/blocked: server autosave still runs */ }
     pendingSaveRef.current = { answers: nextAnswers, marked: nextMarked };
