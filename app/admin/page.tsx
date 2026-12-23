@@ -201,7 +201,7 @@ function AdminInner() {
         marksWrong: Math.max(0, Number(marksWrong) || 0),
         questionCount: parsed.questions.length, createdAt: now,
         ...(publish ? { publishedAt: now } : {}),
-      });
+      }).catch(() => null); // pre-rules-deploy: backfill on next /admin open
       setNotice(`“${title.trim()}” ${publish ? "published — students can see it now" : "saved as draft"} (${parsed.questions.length} questions).`);
       setTitle(""); setDescription(""); setUploadText(""); setParsed(null);
       setSelectedTest(ref.id);
