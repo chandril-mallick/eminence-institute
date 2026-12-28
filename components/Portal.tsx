@@ -26,7 +26,7 @@ export function BrandLogo({ className = "h-10 w-auto", onDark = false, eager = f
   const img = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/eminence-logo-horizontal.png?v=20261228-black"
+      src="/eminence-logo-black-v2.svg"
       alt="The Eminence Institute"
       width={640}
       height={153}

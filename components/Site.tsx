@@ -136,7 +136,7 @@ export default function Site() {
         <Wrap className="flex items-center justify-between gap-4 py-3">
           <a href="#home" aria-label="The Eminence Institute home" className="inline-flex min-h-[44px] items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eminence-logo-horizontal.png?v=20261228-black" alt="The Eminence Institute" width={640} height={153} loading="eager" fetchPriority="high" decoding="async" className="h-11 w-auto max-w-[72vw] shrink-0 object-contain sm:h-12" />
+            <img src="/eminence-logo-black-v2.svg" alt="The Eminence Institute" width={640} height={153} loading="eager" fetchPriority="high" decoding="async" className="h-11 w-auto max-w-[72vw] shrink-0 object-contain sm:h-12" />
           </a>
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
             {NAV.map(([label, href]) => (
@@ -406,7 +406,7 @@ export default function Site() {
           <div>
             <span className="inline-flex rounded-2xl bg-white px-3 py-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/eminence-logo-horizontal.png?v=20261228-black" alt="The Eminence Institute" width={640} height={153} loading="lazy" decoding="async" className="h-10 w-auto max-w-[72vw] object-contain" />
+              <img src="/eminence-logo-black-v2.svg" alt="The Eminence Institute" width={640} height={153} loading="lazy" decoding="async" className="h-10 w-auto max-w-[72vw] object-contain" />
             </span>
             <p className="mt-3 leading-relaxed text-[#A1A1A6]">Physics, understood differently. Classes VII–XII in Kumarpara, with Abir Sir.</p>
           </div>
