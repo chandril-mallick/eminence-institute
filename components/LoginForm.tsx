@@ -16,6 +16,7 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Selector } from "@astryxdesign/core/Selector";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
+import { motion } from "motion/react";
 
 export const CLASS_OPTIONS = ["Class 9", "Class 10", "Class 11", "Class 12", "Dropper / Repeater"];
 export const TARGET_OPTIONS = ["JEE Main", "JEE Advanced", "NEET", "Board Exams", "Foundation / Olympiad"];
@@ -55,6 +56,8 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [shake, setShake] = useState(0);
+  useEffect(() => { if (error) setShake((n) => n + 1); }, [error]);
 
   // Already signed in with the matching role -> go straight to that portal's
   // home. Signed in with the OTHER role -> send them to their own portal;
@@ -184,8 +187,8 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
           <p className="px-6 pb-6 text-sm font-semibold text-[#A1A1A6] sm:px-8">Physics, understood differently.</p>
         </aside>
 
-        {/* Form panel */}
-        <div className="p-6 sm:p-8">
+        {/* Form panel — short shake on invalid submit (<220ms) */}
+        <motion.div key={shake} animate={shake ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }} transition={{ duration: 0.2 }} className="p-6 sm:p-8">
           {!isAdminPortal && (
             <div className="mb-6">
               <SegmentedControl label="Login or register" value={mode} layout="fill" size="lg"
@@ -252,7 +255,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
             )}
             {mode === "login" && <button className="text-muted hover:underline" onClick={reset}>Forgot password?</button>}
           </div>
-        </div>
+        </motion.div>
       </div>
     </Portal>
   );

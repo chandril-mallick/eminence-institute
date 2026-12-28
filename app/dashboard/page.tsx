@@ -4,6 +4,7 @@ import { collection, doc, getDocs, limit, onSnapshot, query, setDoc, where } fro
 import { getFirebase } from "@/lib/firebase";
 import type { Attempt, TestMeta } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
+import PracticeSection from "@/components/physics/PracticeSection";
 import Portal, { NeedLogin, AccountRemoved, AdminAccountNotice, BrandStrip } from "@/components/Portal";
 import { CLASS_OPTIONS, TARGET_OPTIONS } from "@/components/LoginForm";
 import { Button } from "@astryxdesign/core/Button";
@@ -180,6 +181,7 @@ function DashboardInner() {
           })}
         </div>
       )}
+      <PracticeSection attempted={submitted.length} live={tests.length} />
     </Portal>
   );
 }

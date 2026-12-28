@@ -9,6 +9,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Divider } from "@astryxdesign/core/Divider";
+import { ProjectileLab } from "@/components/physics/PhysicsLabs";
 
 /* Eminence premium redesign, implemented live 28 Dec 2026 on user approval.
    Mobile bottom navigation kept the same as the previous live site
@@ -21,7 +22,8 @@ import { Divider } from "@astryxdesign/core/Divider";
    - Fees, phone, address, hours and rating are the existing site figures. */
 
 const PHONE = "+91 82402 15962";
-const WA = "https://wa.me/918240215962";
+const WA_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "918240215962";
+const WA = `https://wa.me/${WA_NUMBER}`;
 const WA_TEXT = `${WA}?text=${encodeURIComponent("Hello Abir Sir, please share batch and fee details.")}`;
 const ADDRESS = "128 Nalta Mahajati Road, Kumarpara Bazar Rd (near Auxilium Convent School), Kolkata 700028";
 const HOURS = [
@@ -30,7 +32,7 @@ const HOURS = [
 ] as const;
 const NAV = [
   ["About", "#about"], ["Courses", "#courses"], ["Abir Sir", "#abir-sir"],
-  ["Results", "#results"], ["Digital", "#digital"], ["FAQ", "#faq"], ["Contact", "#contact"],
+  ["Results", "#results"], ["Physics Lab", "/courses"], ["Digital", "#digital"], ["FAQ", "#faq"], ["Contact", "#contact"],
 ] as const;
 
 const ink = "text-[#111111]";
@@ -167,8 +169,15 @@ export default function Site() {
               Build a stronger foundation in Physics through concept-driven classroom learning, structured practice and expert guidance.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <Button label="Explore Courses" href="#courses" variant="primary" size="lg" className="min-h-[52px] w-full rounded-full px-7 text-[17px] sm:w-auto" />
-              <Button label="Join Eminence" href="#enquiry" variant="secondary" size="lg" className="min-h-[52px] w-full rounded-full px-7 text-[17px] sm:w-auto" />
+              <Button label="WhatsApp Enquiry" href={`${WA}?text=${encodeURIComponent("Hello Abir Sir, please share batch and fee details for Class VII-XII / JEE Main / NEET Physics.")}`} target="_blank" rel="noreferrer" variant="primary" size="lg" className="min-h-[52px] w-full rounded-full px-7 text-[17px] sm:w-auto" />
+              <Button label="Start Mock Test" href="/mock-test" variant="secondary" size="lg" className="min-h-[52px] w-full rounded-full px-7 text-[17px] sm:w-auto" />
+            </div>
+            <div className="mx-auto mt-10 max-w-xl rounded-3xl border border-slate-200 bg-amber-50/40 p-4 text-left sm:p-5">
+              <p className="mb-3 flex items-baseline justify-between gap-3">
+                <span className="font-bold tracking-tight">Try it: projectile motion</span>
+                <a href="/courses" className="shrink-0 font-semibold text-[#0071E3] hover:underline">Physics Lab →</a>
+              </p>
+              <ProjectileLab compact />
             </div>
             <dl className="mx-auto mt-10 grid sm:mt-16 max-w-3xl grid-cols-2 gap-y-10 border-t border-[#D2D2D7] pt-10 text-left sm:grid-cols-4">
               {[["VII–XII", "School Physics"], ["JEE Main", "Physics preparation"], ["NEET", "Physics preparation"], ["4.8 / 5", "63 Google reviews"]].map(([v, l]) => (
