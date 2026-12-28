@@ -8,11 +8,11 @@ html {
   scroll-behavior: smooth;
   /* Navy canvas: overscroll / safe-area beyond the page (hero at top,
      footer + bottom nav at bottom) is navy, never a white strip. */
-  background: #F8FAFC;
+  background: #FFFFFF;
 }
 body {
   @apply text-ink font-sans antialiased;
-  background: #F8FAFC;
+  background: #FFFFFF;
   margin-bottom: 0;
   padding-bottom: 0;
 }
@@ -143,3 +143,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter
 :focus-visible{outline:3px solid #0071E3;outline-offset:3px}
 ::selection{background:#0071E3;color:#FFFFFF}
 @media(max-width:1023px){body{background:#FFFFFF}}
+
+/* Premium design on ALL pages (28 Dec 2026): portal/login/dashboard/
+   admin/mock/score/privacy/terms share the home system. Bottom nav
+   (.bottom-nav, fixed colours in Site.tsx) is unchanged. */
+body{background:#F5F5F7;color:#111111}
+h1,h2,h3{letter-spacing:-.025em}
+input,select,textarea{font:inherit;color:#111111}
+input::placeholder,textarea::placeholder{color:#86868B}
+@media(max-width:1023px){body{background:#F5F5F7}}

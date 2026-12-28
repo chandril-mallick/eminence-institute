@@ -87,7 +87,7 @@ function ScoreInner() {
           {attempt.score ?? "…"} <span className="text-lg text-cyansoft">/ {attempt.maxScore ?? "…"} marks</span>
         </h1>
         <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/15">
-          <div className="h-full rounded-full bg-amberx transition-all" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-cobalt transition-all" style={{ width: `${pct}%` }} />
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
           {[
@@ -104,7 +104,7 @@ function ScoreInner() {
         </div>
         <p className="mt-4 text-sm text-cyansoft">
           Percentile among submitted students: <b className="text-white">{percentile}</b>.{" "}
-          <button onClick={refreshRank} className="font-bold text-amberx underline underline-offset-2">
+          <button onClick={refreshRank} className="font-semibold text-white underline underline-offset-2">
             Refresh rank
           </button>
         </p>
@@ -117,7 +117,7 @@ function ScoreInner() {
           {attempt.subjectScores.map((s) => (
             <article key={s.subject} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border">
               <h2 className="flex items-center gap-2 font-display font-extrabold">
-                <span className={`h-3 w-3 rounded-full ${s.subject === "Physics" ? "bg-cobalt" : s.subject === "Chemistry" ? "bg-tealx" : "bg-amberx"}`} />
+                <span className={`h-3 w-3 rounded-full ${s.subject === "Physics" ? "bg-cobalt" : s.subject === "Chemistry" ? "bg-navy" : "bg-border"}`} />
                 {s.subject}
               </h2>
               <p className="mt-2 font-display text-3xl font-extrabold text-cobalt">

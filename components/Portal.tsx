@@ -4,13 +4,12 @@ import { signOut } from "firebase/auth";
 import { getFirebase } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthProvider";
 
-/** Eminence brand strip: cobalt / amber / teal — used on every portal page. */
+/** Premium hairline accent — same design system as the home page. */
 export function BrandStrip() {
   return (
-    <div className="flex h-1.5" aria-hidden="true">
-      <span className="flex-1 bg-cobalt" />
-      <span className="flex-1 bg-amberx" />
-      <span className="flex-1 bg-tealx" />
+    <div className="flex h-[3px]" aria-hidden="true">
+      <span className="w-24 bg-cobalt" />
+      <span className="flex-1 bg-border" />
     </div>
   );
 }
@@ -36,43 +35,47 @@ export default function Portal({ title, children, wide, loginHref = "/login" }: 
   const { profile, configured } = useAuth();
   const wrap = wide ? "max-w-7xl" : "max-w-5xl";
   return (
-    <div className="flex min-h-screen flex-col bg-chalk text-ink">
-      <header className="bg-navy text-white">
+    <div className="flex min-h-screen flex-col bg-chalk font-sans text-base text-ink antialiased">
+      <header className="sticky top-0 z-50 border-b border-border bg-white">
         <div className={`mx-auto flex ${wrap} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6`}>
-          <a href="/" aria-label="The Eminence Institute — home" className="shrink-0">
-            <BrandLogo className="h-9 w-auto max-w-[62vw] sm:h-11" />
+          <a href="/" aria-label="The Eminence Institute — home" className="inline-flex min-h-[44px] shrink-0 items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/eminence-logo.png" alt="The Eminence Institute" width={640} height={640} className="h-11 w-11 object-contain" />
+            <span className="ml-3 hidden leading-tight sm:block">
+              <span className="block text-[17px] font-bold tracking-tight text-ink">Eminence Institute</span>
+              <span className="block text-[13px] text-muted">Physics · Kumarpara</span>
+            </span>
           </a>
-          <span className="rounded-full bg-amberx px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-navy">{title}</span>
+          <span className="rounded-full bg-chalk px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted ring-1 ring-border">{title}</span>
           <nav className="ml-auto flex flex-wrap items-center gap-2 text-sm font-semibold">
             {profile?.role === "student" && (
-              <a className="rounded-full px-3 py-1.5 hover:bg-white/10" href="/dashboard">Mock Tests</a>
+              <a className="inline-flex min-h-[44px] items-center rounded-full px-3.5 text-[15px] font-medium text-ink hover:bg-chalk" href="/dashboard">Mock Tests</a>
             )}
             {profile?.role === "admin" && (
-              <a className="rounded-full px-3 py-1.5 hover:bg-white/10" href="/admin">Admin Dashboard</a>
+              <a className="inline-flex min-h-[44px] items-center rounded-full px-3.5 text-[15px] font-medium text-ink hover:bg-chalk" href="/admin">Admin Dashboard</a>
             )}
             {profile ? (
               <>
-                <span className="hidden max-w-[200px] truncate text-white/80 sm:inline">
+                <span className="hidden max-w-[200px] truncate text-[15px] text-muted sm:inline">
                   {profile.name || profile.email}
                   {profile.role === "student" && profile.classLevel ? ` · ${profile.classLevel}` : ""}
                 </span>
                 <button
-                  className="rounded-full bg-amberx px-4 py-1.5 font-extrabold text-navy hover:brightness-110"
+                  className="inline-flex min-h-[44px] items-center rounded-full bg-cobalt px-5 text-[15px] font-semibold text-white hover:bg-[#0060C9]"
                   onClick={async () => { const fb = getFirebase(); if (fb) await signOut(fb.auth); location.href = profile.role === "admin" ? "/admin/login" : "/login"; }}
                 >
                   Logout
                 </button>
               </>
             ) : (
-              <a className="rounded-full bg-amberx px-4 py-1.5 font-extrabold text-navy hover:brightness-110" href={loginHref}>Login</a>
+              <a className="inline-flex min-h-[44px] items-center rounded-full bg-cobalt px-5 text-[15px] font-semibold text-white hover:bg-[#0060C9]" href={loginHref}>Login</a>
             )}
           </nav>
         </div>
-        <BrandStrip />
       </header>
       <main className={`mx-auto w-full flex-1 ${wrap} px-4 py-6 sm:px-6 sm:py-10`}>
         {!configured ? (
-          <div className="rounded-2xl border border-amberx bg-white p-6">
+          <div className="rounded-2xl border border-border bg-white p-6">
             <h1 className="font-display text-xl font-extrabold">Firebase is not configured yet</h1>
             <p className="mt-2 text-muted">
               Add the <code className="font-mono text-sm">NEXT_PUBLIC_FIREBASE_*</code> environment variables
@@ -89,10 +92,10 @@ export default function Portal({ title, children, wide, loginHref = "/login" }: 
         <BrandStrip />
         <div className={`mx-auto flex ${wrap} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 sm:px-6`}>
           <BrandLogo className="h-8 w-auto" />
-          <p className="text-xs font-semibold text-white/70">
+          <p className="text-sm text-[#A1A1A6]">
             JEE Main Mock Tests · Physics · Chemistry · Mathematics
           </p>
-          <a href="/" className="ml-auto text-xs font-bold text-amberx hover:underline">Institute Website</a>
+          <a href="/" className="ml-auto inline-flex min-h-[44px] items-center text-sm font-semibold text-white hover:underline">Institute Website</a>
         </div>
       </footer>
     </div>

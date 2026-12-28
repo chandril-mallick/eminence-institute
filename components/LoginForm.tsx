@@ -152,7 +152,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
         <aside className="relative bg-navy text-white">
           <div className="p-6 sm:p-8">
             <BrandLogo className="h-12 w-auto max-w-full sm:h-14" />
-            <p className="mt-6 inline-flex rounded-full bg-amberx px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-navy">
+            <p className="mt-6 inline-flex rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink">
               {isAdminPortal ? "Admin Portal" : "JEE Main Mock Tests"}
             </p>
             <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
@@ -168,8 +168,8 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
             <ul className="mt-5 space-y-2 text-sm font-semibold">
               {[
                 ["bg-cobalt", "75 questions · 300 marks · +4 / −1"],
-                ["bg-amberx", "Physics · Chemistry · Mathematics"],
-                ["bg-tealx", "3 hours · realtime scorecard & rank"],
+                ["bg-white", "Physics · Chemistry · Mathematics"],
+                ["bg-[#A1A1A6]", "3 hours · realtime scorecard & rank"],
               ].map(([dot, text]) => (
                 <li key={text} className="flex items-center gap-2.5">
                   <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} />
@@ -178,14 +178,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
               ))}
             </ul>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/eminence-classroom.jpg"
-            alt="Students learning at The Eminence Institute"
-            className="hidden h-44 w-full object-cover lg:block"
-            loading="lazy"
-          />
-          <BrandStrip />
+          <p className="px-6 pb-6 text-sm font-semibold text-[#A1A1A6] sm:px-8">Physics, understood differently.</p>
         </aside>
 
         {/* Form panel */}
@@ -199,7 +192,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
                   role="tab"
                   aria-selected={mode === m}
                   onClick={() => { setMode(m); setError(""); setNotice(""); }}
-                  className={`min-h-[44px] rounded-full font-display font-extrabold transition ${mode === m ? "bg-navy text-amberx" : "text-graphite hover:text-navy"}`}
+                  className={`min-h-[44px] rounded-full font-display font-extrabold transition ${mode === m ? "bg-navy text-white" : "text-graphite hover:text-navy"}`}
                 >
                   {m === "login" ? "Login" : "New Student? Register"}
                 </button>

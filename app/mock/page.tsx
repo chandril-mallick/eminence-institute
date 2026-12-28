@@ -28,7 +28,7 @@ function ExamTimer({ deadlineMs, onExpire }: { deadlineMs: number; onExpire: () 
   const mm = String(Math.floor((left % 3600) / 60)).padStart(2, "0");
   const ss = String(left % 60).padStart(2, "0");
   return (
-    <div className={`rounded-full px-4 py-2 font-mono text-lg font-extrabold ${left < 300 ? "bg-red-600 text-white" : "bg-navy text-amberx"}`}>
+    <div className={`rounded-full px-4 py-2 font-mono text-lg font-extrabold ${left < 300 ? "bg-red-600 text-white" : "bg-navy text-white"}`}>
       ⏱ {hh > 0 ? `${hh}:` : ""}{mm}:{ss}
     </div>
   );
@@ -397,7 +397,7 @@ function ExamInner() {
           const done = qs.filter((q) => isAnswered(answers[q.id])).length;
           return (
             <button key={s} onClick={() => { setSubject(s); setIndex(0); }}
-              className={`min-h-[44px] rounded-full px-5 font-display font-extrabold ${s === subject ? (s === "Physics" ? "bg-cobalt text-white" : s === "Chemistry" ? "bg-tealx text-white" : "bg-amberx text-navy") : "bg-white text-navy ring-1 ring-border"}`}>
+              className={`min-h-[44px] rounded-full px-5 font-display font-extrabold ${s === subject ? (s === "Physics" ? "bg-cobalt text-white" : s === "Chemistry" ? "bg-navy text-white" : "bg-chalk text-navy ring-1 ring-border") : "bg-white text-navy ring-1 ring-border"}`}>
               {s} · {done}/{qs.length}
             </button>
           );
@@ -458,7 +458,7 @@ function ExamInner() {
           <div className="mt-6 flex flex-wrap gap-2">
             <button onClick={() => move(-1)} className="min-h-[44px] rounded-full bg-white px-5 font-bold ring-1 ring-border">← Previous</button>
             <button onClick={toggleMarked}
-              className={`min-h-[44px] rounded-full px-5 font-bold ring-1 ${marked.includes(question.id) ? "bg-amberx text-navy ring-amberx" : "bg-white ring-border"}`}>
+              className={`min-h-[44px] rounded-full px-5 font-bold ring-1 ${marked.includes(question.id) ? "bg-white text-cobalt ring-2 ring-cobalt" : "bg-white ring-border"}`}>
               {marked.includes(question.id) ? "★ Marked for review" : "☆ Mark for review"}
             </button>
             {isAnswered(answers[question.id]) && (
@@ -478,8 +478,8 @@ function ExamInner() {
               return (
                 <button key={q.id} onClick={() => setIndex(i)}
                   className={`grid h-11 place-items-center rounded-xl text-sm font-extrabold ring-1 ${
-                    i === index ? "bg-navy text-amberx ring-navy"
-                    : isMarked ? "bg-amberx text-navy ring-amberx"
+                    i === index ? "bg-navy text-white ring-navy"
+                    : isMarked ? "bg-white text-cobalt ring-2 ring-cobalt"
                     : answered ? "bg-tealx text-white ring-tealx"
                     : "bg-chalk text-graphite ring-border"}`}>
                   {i + 1}
@@ -489,7 +489,7 @@ function ExamInner() {
           </div>
           <ul className="mt-4 space-y-1 text-xs font-semibold text-muted">
             <li><span className="mr-2 inline-block h-3 w-3 rounded bg-tealx" />Answered</li>
-            <li><span className="mr-2 inline-block h-3 w-3 rounded bg-amberx" />Marked for review</li>
+            <li><span className="mr-2 inline-block h-3 w-3 rounded bg-white ring-2 ring-cobalt" />Marked for review</li>
             <li><span className="mr-2 inline-block h-3 w-3 rounded bg-chalk ring-1 ring-border" />Not answered</li>
           </ul>
           <p className="mt-4 text-xs text-muted">Answers save automatically on this device and to the server every few minutes. If internet drops, refresh and resume — timer keeps running from your start time.</p>

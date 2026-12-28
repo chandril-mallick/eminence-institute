@@ -465,7 +465,7 @@ function AdminInner() {
                   <p className="truncate font-display font-extrabold">{t.title}</p>
                   <p className="text-sm text-muted">{t.questions.length} questions · {t.durationMin} min · {new Date(t.createdAt).toLocaleDateString()}</p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${t.status === "published" ? "bg-tealx/10 text-tealx" : "bg-amberx/20 text-amber-800"}`}>
+                <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${t.status === "published" ? "bg-tealx/10 text-tealx" : "bg-chalk text-graphite ring-1 ring-border"}`}>
                   {t.status === "published" ? "LIVE" : "DRAFT"}
                 </span>
                 <button onClick={() => setSelectedTest(t.id)} className="min-h-[40px] rounded-full bg-cobalt px-4 text-sm font-extrabold text-white">Results</button>

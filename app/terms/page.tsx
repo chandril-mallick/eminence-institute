@@ -32,7 +32,7 @@ export default function TermsPage() {
           </section>
           <section>
             <h2 className="font-display text-xl font-extrabold text-navy">Contact</h2>
-            <p className="mt-2">Call or WhatsApp <a className="font-bold text-navy underline decoration-amberx decoration-2 underline-offset-4" href="tel:+918240215962">+91 82402 15962</a>. Institute: 128 Nalta Mahajati Road, Kumarpara Bazar Rd (near Auxilium Convent School), Kolkata 700028. Hours: Mon 3:00–10:30 PM, Tue 2:30–9:00 PM, Wed 3:00–10:00 PM, Thu 2:30–10:30 PM, Fri 3:00–10:30 PM, Sat 3:00–10:00 PM, Sun closed.</p>
+            <p className="mt-2">Call or WhatsApp <a className="font-bold text-navy underline decoration-cobalt decoration-2 underline-offset-4" href="tel:+918240215962">+91 82402 15962</a>. Institute: 128 Nalta Mahajati Road, Kumarpara Bazar Rd (near Auxilium Convent School), Kolkata 700028. Hours: Mon 3:00–10:30 PM, Tue 2:30–9:00 PM, Wed 3:00–10:00 PM, Thu 2:30–10:30 PM, Fri 3:00–10:30 PM, Sat 3:00–10:00 PM, Sun closed.</p>
           </section>
         </div>
         <p className="mt-10 flex flex-wrap gap-4 border-t border-border pt-6 text-sm font-bold">

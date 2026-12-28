@@ -160,7 +160,7 @@ function DashboardInner() {
                 <BrandStrip />
                 <div className="p-6">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${a?.status === "submitted" ? "bg-tealx/10 text-tealx" : a?.status === "in-progress" ? "bg-amberx/20 text-amber-800" : "bg-cobalt/10 text-cobalt"}`}>
+                    <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${a?.status === "submitted" ? "bg-tealx/10 text-tealx" : a?.status === "in-progress" ? "bg-chalk text-graphite ring-1 ring-border" : "bg-cobalt/10 text-cobalt"}`}>
                       {a?.status === "submitted" ? "SUBMITTED" : a?.status === "in-progress" ? "IN PROGRESS" : "LIVE TEST"}
                     </span>
                     <span className="text-xs font-bold text-muted">{t.durationMin} minutes</span>
@@ -172,7 +172,7 @@ function DashboardInner() {
                   </p>
                   <div className="mt-3 flex gap-1.5 text-[11px] font-extrabold">
                     <span className="rounded-full bg-cobalt/10 px-2.5 py-1 text-cobalt">Physics</span>
-                    <span className="rounded-full bg-tealx/10 px-2.5 py-1 text-tealx">Chemistry</span>
+                    <span className="rounded-full bg-navy px-2.5 py-1 text-white">Chemistry</span>
                     <span className="rounded-full bg-amberx/20 px-2.5 py-1 text-amber-800">Mathematics</span>
                   </div>
                   {a?.status === "submitted" ? (
@@ -185,7 +185,7 @@ function DashboardInner() {
                   ) : (
                     <a
                       href={`/mock?id=${t.id}`}
-                      className="mt-5 inline-flex min-h-[48px] items-center rounded-full bg-amberx px-7 font-display font-extrabold text-navy hover:brightness-110"
+                      className="mt-5 inline-flex min-h-[48px] items-center rounded-full bg-cobalt px-7 font-display font-semibold text-white hover:brightness-110"
                     >
                       {a?.status === "in-progress" ? "Resume Test" : "Start Test"}
                     </a>
