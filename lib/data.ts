@@ -180,15 +180,15 @@ export const faqs = [
   },
   {
     q: "What is the course fee?",
-    a: "Indicative fees shown on this website start at ₹1,000/month (Classes VII–VIII) and go up to ₹2,000/month for JEE Main and NEET Physics, plus a one-time ₹500 admission fee. These are preview figures for the demo checkout — the final fee is confirmed personally by Abir Sir before admission.",
+    a: "Fees shown on this website start at ₹1,000/month (Classes VII-VIII) and go up to ₹2,000/month for JEE Main and NEET Physics, plus a one-time ₹500 admission fee. The final fee is confirmed personally by Abir Sir before admission.",
   },
   {
     q: "How can I enrol?",
-    a: "Tap Enroll Now on your course to read the course details and preview the demo checkout (PhonePe, Google Pay, UPI or card — no real charge and nothing is stored). Final admission and fee are confirmed by Abir Sir; you can also enquire on WhatsApp at +91 82402 15962.",
+    a: "Send the short enquiry form on this page, or WhatsApp +91 82402 15962. Abir Sir confirms the batch, final fee and admission personally.",
   },
   {
     q: "How can I contact Abir Sir?",
-    a: "Call or WhatsApp +91 82402 15962. The Eminence Institute is at APOLLO PHARMACY, 128 NALTA MAHAJATI ROAD, Kumarpara Bazar Rd, Kolkata 700028, near Auxilium Convent School.",
+    a: "Call or WhatsApp +91 82402 15962. The Eminence Institute is at 128 Nalta Mahajati Road, Kumarpara Bazar Rd (near Auxilium Convent School), Kolkata 700028.",
   },
   {
     q: "Do you provide Board preparation?",
@@ -200,7 +200,7 @@ export const faqs = [
   },
   {
     q: "How can parents contact Abir Sir?",
-    a: "Parents can call or WhatsApp +91 82402 15962, or use the admission enquiry form on this page.",
+    a: "Parents can call or WhatsApp +91 82402 15962, or use the enquiry form on this page.",
   },
 ];
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | The Eminence Institute",
-  description: "Privacy policy for The Eminence Institute website and demo checkout.",
+  description: "Privacy policy for The Eminence Institute website and enquiry form.",
 };
 
 export default function PrivacyPage() {
@@ -15,8 +15,8 @@ export default function PrivacyPage() {
         <p className="mt-3 text-sm font-semibold text-muted">The Eminence Institute · Kumarpara, Kolkata 700028 · +91 82402 15962</p>
         <div className="mt-8 space-y-6 leading-relaxed text-muted">
           <section>
-            <h2 className="font-display text-xl font-extrabold text-navy">Demo checkout &amp; enquiry forms</h2>
-            <p className="mt-2">The Enroll Now checkout on this website is a demo preview. No real payment is processed, no money is charged, and the details typed into the demo checkout or admission enquiry form are not stored in a backend database by this website. Please do not enter a real card number, CVV, UPI PIN or password anywhere on this site.</p>
+            <h2 className="font-display text-xl font-extrabold text-navy">Enquiry form</h2>
+            <p className="mt-2">The enquiry form on this website does not store anything. It opens WhatsApp with your name, class and message prefilled, and nothing is sent until you press send in WhatsApp. No payment is taken on this website. Never enter a card number, CVV, UPI PIN or password on this site.</p>
           </section>
           <section>
             <h2 className="font-display text-xl font-extrabold text-navy">WhatsApp &amp; phone contact</h2>
@@ -24,21 +24,21 @@ export default function PrivacyPage() {
           </section>
           <section>
             <h2 className="font-display text-xl font-extrabold text-navy">Fees shown on this website</h2>
-            <p className="mt-2">Course fees displayed here are indicative preview figures. The final fee and batch timing are confirmed personally by Abir Sir before admission.</p>
+            <p className="mt-2">Monthly fees are shown with the one-time ₹500 admission fee. The final fee and batch timing are confirmed personally by Abir Sir before admission.</p>
           </section>
           <section>
             <h2 className="font-display text-xl font-extrabold text-navy">Third-party services</h2>
-            <p className="mt-2">This site links to Google Maps and Google reviews, and embeds a Google map of the institute location. Those services operate under Google&apos;s own privacy policy. Payment brand names (PhonePe, Google Pay, UPI, Visa, Mastercard, RuPay) are shown only to preview how a future live checkout would look.</p>
+            <p className="mt-2">This site links to Google Maps and Google reviews, and embeds a Google map of the institute location. Those services operate under Google&apos;s own privacy policy.</p>
           </section>
           <section>
             <h2 className="font-display text-xl font-extrabold text-navy">Contact</h2>
-            <p className="mt-2">Questions about privacy: call or WhatsApp <a className="font-bold text-navy underline decoration-amberx decoration-2 underline-offset-4" href="tel:+918240215962">+91 82402 15962</a>, or visit APOLLO PHARMACY, 128 NALTA MAHAJATI ROAD, Kumarpara Bazar Rd, Kolkata 700028, near Auxilium Convent School.</p>
+            <p className="mt-2">Questions about privacy: call or WhatsApp <a className="font-bold text-navy underline decoration-amberx decoration-2 underline-offset-4" href="tel:+918240215962">+91 82402 15962</a>, or visit 128 Nalta Mahajati Road, Kumarpara Bazar Rd (near Auxilium Convent School), Kolkata 700028.</p>
           </section>
         </div>
         <p className="mt-10 flex flex-wrap gap-4 border-t border-border pt-6 text-sm font-bold">
           <Link href="/terms" className="text-cobalt underline-offset-4 hover:underline">Terms</Link>
           <Link href="/#courses" className="text-cobalt underline-offset-4 hover:underline">Courses</Link>
-          <Link href="/checkout" className="text-cobalt underline-offset-4 hover:underline">Demo checkout</Link>
+          <Link href="/#enquiry" className="text-cobalt underline-offset-4 hover:underline">Enquiry</Link>
         </p>
       </article>
     </main>

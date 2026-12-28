@@ -3,18 +3,19 @@ import "./globals.css";
 import ImageReload from "@/components/ImageReload";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://td-physics-classes.vercel.app"),
-  title: "The Eminence Institute | Physics, Chemistry & Science Classes VII–XII",
+  metadataBase: new URL("https://eminence-institute.pages.dev"),
+  title: "The Eminence Institute | Physics Classes VII-XII in Kumarpara",
   description:
-    "Learn Physics, Chemistry and science with Abir Sengupta (Abir Sir) at The Eminence Institute, Kumarpara. Classes VII–XII, ICSE, ISC, CBSE, JEE Main and NEET. Rated 4.8 on Google (63 reviews).",
+    "Physics classes for Classes VII-XII in Kumarpara, Kolkata with Abir Sir. ICSE, ISC, CBSE, JEE Main and NEET Physics, with Chemistry and science support. Call or WhatsApp +91 82402 15962.",
   icons: { icon: "/eminence-icon.png?v=20261215-4", apple: "/eminence-icon.png?v=20261215-4" },
   openGraph: {
-    title: "The Eminence Institute — Understand Physics. Master Your Future.",
+    title: "The Eminence Institute | Physics Classes VII-XII in Kumarpara",
     description:
-      "Physics, Chemistry and science for Classes VII–XII, JEE Main, NEET and boards with Abir Sir. Learn. Explore. Excel.",
+      "Physics classes for Classes VII-XII in Kumarpara with Abir Sir. ICSE, ISC, CBSE, JEE Main and NEET Physics, with Chemistry and science support.",
     type: "website",
-    images: ["/eminence-logo.png?v=20261215-4"],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "The Eminence Institute, Kumarpara" }],
   },
+  twitter: { card: "summary_large_image", title: "The Eminence Institute | Physics Classes VII-XII in Kumarpara", description: "Physics classes for Classes VII-XII in Kumarpara with Abir Sir. Call or WhatsApp +91 82402 15962.", images: ["/og-image.png"] },
 };
 
 export const viewport: Viewport = {

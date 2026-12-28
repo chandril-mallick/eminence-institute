@@ -8,11 +8,11 @@ html {
   scroll-behavior: smooth;
   /* Navy canvas: overscroll / safe-area beyond the page (hero at top,
      footer + bottom nav at bottom) is navy, never a white strip. */
-  background: #0F172A;
+  background: #F8FAFC;
 }
 body {
   @apply text-ink font-sans antialiased;
-  background: #0F172A;
+  background: #F8FAFC;
   margin-bottom: 0;
   padding-bottom: 0;
 }
@@ -137,3 +137,9 @@ iframe{max-width:100%}
 /* Mobile aesthetic flat design: side-rounded sections, no heavy cards */
 .aesthetic-side{border-radius:2rem .75rem 2rem .75rem}
 @media(min-width:640px){.aesthetic-side{border-radius:2.5rem 1rem 2.5rem 1rem}}
+
+/* Premium redesign tokens (branch redesign/eminence-premium) */
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;background:#FFFFFF;color:#111111}
+:focus-visible{outline:3px solid #0071E3;outline-offset:3px}
+::selection{background:#0071E3;color:#FFFFFF}
+@media(max-width:1023px){body{background:#FFFFFF}}
