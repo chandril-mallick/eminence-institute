@@ -141,7 +141,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
     );
   }
 
-  const input = "mt-1 w-full min-h-[48px] rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20";
+  const input = "mt-1 w-full min-h-[48px] text-base rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20";
   const label = "block text-sm font-bold text-ink";
   const registering = !isAdminPortal && mode === "register";
 

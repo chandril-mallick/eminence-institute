@@ -417,7 +417,7 @@ function ExamInner() {
           <h2 className="mt-3 whitespace-pre-wrap text-lg font-semibold leading-relaxed">{question.text}</h2>
           {question.imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={question.imageUrl} alt="Question figure" className="mt-4 max-h-80 w-auto rounded-xl ring-1 ring-border" />
+            <img src={question.imageUrl} alt="Question figure" loading="lazy" decoding="async" className="mt-4 max-h-80 w-auto rounded-xl ring-1 ring-border" />
           )}
 
           {questionType(question) === "single" || questionType(question) === "multiple" ? (

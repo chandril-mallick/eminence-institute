@@ -81,7 +81,7 @@ function DashboardInner() {
   const best = submitted.reduce<number | null>(
     (m, a) => (typeof a.score === "number" ? Math.max(m ?? a.score, a.score) : m), null
   );
-  const input = "mt-1 w-full min-h-[48px] rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20";
+  const input = "mt-1 w-full min-h-[48px] text-base rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20";
 
   return (
     <Portal title="JEE Main Mock Tests">

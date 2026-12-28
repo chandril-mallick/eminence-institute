@@ -1,5 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
-
+/* No web-font download: system font stack (SF Pro / Segoe UI / Roboto)
+   renders instantly on mobile and removes a render-blocking request. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -152,3 +152,19 @@ h1,h2,h3{letter-spacing:-.025em}
 input,select,textarea{font:inherit;color:#111111}
 input::placeholder,textarea::placeholder{color:#86868B}
 @media(max-width:1023px){body{background:#F5F5F7}}
+
+/* Mobile-first optimisation (28 Dec 2026): all devices, mobile focus.
+   Bottom navigation feature/colours unchanged. */
+.min-h-screen{min-height:100dvh}
+input,select,textarea{font-size:max(16px,1em)} /* stops iOS focus zoom */
+@media(max-width:640px){
+  body{font-size:16px;line-height:1.55}
+  h1,h2,h3{overflow-wrap:break-word}
+  iframe{max-width:100%}
+}
+@media(max-width:360px){
+  .bottom-nav a{font-size:10px}
+}
+@media(hover:none){
+  .card-lift:hover{transform:none;box-shadow:none}
+}

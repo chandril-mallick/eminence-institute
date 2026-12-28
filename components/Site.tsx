@@ -41,7 +41,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   return <p className={`text-sm font-semibold uppercase tracking-[0.18em] ${accent}`}>{children}</p>;
 }
 function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className={`mt-3 text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl ${ink}`}>{children}</h2>;
+  return <h2 className={`mt-3 text-[clamp(1.9rem,8vw,2.25rem)] font-bold leading-[1.1] tracking-tight sm:text-5xl ${ink}`}>{children}</h2>;
 }
 function Wrap({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-6xl px-5 sm:px-8 ${className}`}>{children}</div>;
@@ -121,7 +121,7 @@ export default function Site() {
         <Wrap className="flex items-center justify-between gap-4 py-3">
           <a href="#home" aria-label="The Eminence Institute home" className="inline-flex min-h-[44px] items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eminence-logo.png" alt="The Eminence Institute" width={640} height={640} className="h-11 w-11 object-contain" />
+            <img src="/eminence-logo.png" alt="The Eminence Institute" width={176} height={160} decoding="async" className="h-11 w-11 object-contain" />
             <span className="ml-3 hidden leading-tight sm:block">
               <span className="block text-[17px] font-bold tracking-tight">Eminence Institute</span>
               <span className={`block text-[13px] ${sub}`}>Physics · Kumarpara</span>
@@ -133,7 +133,7 @@ export default function Site() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <a href="#enquiry" className="inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-5 text-[15px] font-semibold text-white hover:bg-[#0060C9]">Join Eminence</a>
+            <a href="#enquiry" className="inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-4 text-[15px] font-semibold text-white hover:bg-[#0060C9] sm:px-5">Join Eminence</a>
             <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label="Menu" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-xl lg:hidden">{menu ? "×" : "☰"}</button>
           </div>
         </Wrap>
@@ -152,17 +152,17 @@ export default function Site() {
       <main>
         {/* 02 Hero */}
         <section id="home" className="bg-white">
-          <Wrap className="py-16 text-center sm:py-24 lg:py-32">
+          <Wrap className="py-12 text-center sm:py-24 lg:py-32">
             <Eyebrow>The Eminence Institute · Kumarpara, Kolkata</Eyebrow>
-            <h1 className="mx-auto mt-5 max-w-4xl text-5xl font-bold leading-[1.04] tracking-tight sm:text-7xl">Physics, understood differently.</h1>
+            <h1 className="mx-auto mt-5 max-w-4xl text-[clamp(2.45rem,11vw,3rem)] font-bold leading-[1.05] tracking-tight sm:text-7xl">Physics, understood differently.</h1>
             <p className={`mx-auto mt-6 max-w-2xl text-xl leading-relaxed sm:text-2xl ${sub}`}>
               Build a stronger foundation in Physics through concept-driven classroom learning, structured practice and expert guidance.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <a href="#courses" className="inline-flex min-h-[52px] items-center rounded-full bg-[#0071E3] px-7 text-[17px] font-semibold text-white hover:bg-[#0060C9]">Explore Courses</a>
-              <a href="#enquiry" className="inline-flex min-h-[52px] items-center rounded-full border border-[#D2D2D7] px-7 text-[17px] font-semibold text-[#0071E3] hover:bg-[#F5F5F7]">Join Eminence</a>
+              <a href="#courses" className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#0071E3] px-7 text-[17px] font-semibold text-white hover:bg-[#0060C9] sm:w-auto">Explore Courses</a>
+              <a href="#enquiry" className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full border border-[#D2D2D7] px-7 text-[17px] font-semibold text-[#0071E3] hover:bg-[#F5F5F7] sm:w-auto">Join Eminence</a>
             </div>
-            <dl className="mx-auto mt-16 grid max-w-3xl grid-cols-2 gap-y-10 border-t border-[#D2D2D7] pt-10 text-left sm:grid-cols-4">
+            <dl className="mx-auto mt-10 grid sm:mt-16 max-w-3xl grid-cols-2 gap-y-10 border-t border-[#D2D2D7] pt-10 text-left sm:grid-cols-4">
               {[["VII–XII", "School Physics"], ["JEE Main", "Physics preparation"], ["NEET", "Physics preparation"], ["4.8 / 5", "63 Google reviews"]].map(([v, l]) => (
                 <div key={l} className="px-2 text-center">
                   <dt className="sr-only">{l}</dt>
@@ -177,7 +177,7 @@ export default function Site() {
 
         {/* 03 About */}
         <section id="about" className="bg-[#F5F5F7]">
-          <Wrap className="grid gap-10 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20">
+          <Wrap className="grid gap-10 py-12 sm:py-24 lg:grid-cols-2 lg:gap-20">
             <div>
               <Eyebrow>About Eminence</Eyebrow>
               <H2>Where concepts come before formulas.</H2>
@@ -192,7 +192,7 @@ export default function Site() {
 
         {/* 04 Teacher */}
         <section id="abir-sir" className="bg-white">
-          <Wrap className="py-16 sm:py-24">
+          <Wrap className="py-12 sm:py-24">
             <Eyebrow>Your teacher</Eyebrow>
             <div className="mt-3 grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
               <div>
@@ -212,15 +212,15 @@ export default function Site() {
 
         {/* 05 Courses */}
         <section id="courses" className="bg-[#F5F5F7]">
-          <Wrap className="py-16 sm:py-24">
+          <Wrap className="py-12 sm:py-24">
             <Eyebrow>Courses and fees</Eyebrow>
             <H2>Choose your class. Know your fee.</H2>
             <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${sub}`}>
               Monthly fee plus a one-time ₹500 admission fee, shown on every course. The final fee and batch timing are confirmed by Abir Sir before admission.
             </p>
-            <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
               {courses.map((c) => (
-                <li key={c.id} className="flex flex-col rounded-3xl bg-white p-7">
+                <li key={c.id} className="flex flex-col rounded-3xl bg-white p-6 sm:p-7">
                   <p className={`text-sm font-semibold uppercase tracking-[0.14em] ${accent}`}>{c.klass}</p>
                   <h3 className="mt-2 text-[22px] font-bold leading-snug tracking-tight">{c.title}</h3>
                   <p className={`mt-3 flex-1 leading-relaxed ${sub}`}>{c.description}</p>
@@ -240,10 +240,10 @@ export default function Site() {
 
         {/* 06 Methodology */}
         <section className="bg-white">
-          <Wrap className="py-16 sm:py-24">
+          <Wrap className="py-12 sm:py-24">
             <Eyebrow>Teaching methodology</Eyebrow>
             <H2>Understand. Practise. Improve.</H2>
-            <ol className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            <ol className="mt-8 grid gap-8 sm:mt-14 sm:gap-10 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ["01", "Conceptual understanding", "Real-world intuition before any formula, so the idea stays."],
                 ["02", "Guided problem-solving", "Derivations and numericals worked through with the teacher."],
@@ -262,16 +262,16 @@ export default function Site() {
 
         {/* 07 Physics visualisation */}
         <section className="bg-[#111111] text-white">
-          <Wrap className="py-16 sm:py-24">
+          <Wrap className="py-12 sm:py-24">
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#7FB8F0]">Physics, visualised</p>
-            <h2 className="mt-3 max-w-2xl text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">See the idea before you solve it.</h2>
-            <div className="mt-12 grid gap-5 md:grid-cols-3">
+            <h2 className="mt-3 max-w-2xl text-[clamp(1.9rem,8vw,2.25rem)] font-bold leading-[1.1] tracking-tight sm:text-5xl">See the idea before you solve it.</h2>
+            <div className="mt-8 grid gap-5 sm:mt-12 md:grid-cols-3">
               {[
                 ["Projectile motion", <Projectile key="p" />],
                 ["Wave motion", <Wave key="w" />],
                 ["Optics — the prism", <Prism key="o" />],
               ].map(([label, fig]) => (
-                <figure key={label as string} className="rounded-3xl bg-white p-6">
+                <figure key={label as string} className="rounded-3xl bg-white p-5 sm:p-6">
                   {fig as React.ReactNode}
                   <figcaption className="mt-4 text-[15px] font-semibold text-[#111111]">{label as string}</figcaption>
                 </figure>
@@ -282,22 +282,22 @@ export default function Site() {
 
         {/* 08 Achievements + 10 Reviews */}
         <section id="results" className="bg-white">
-          <Wrap className="py-16 sm:py-24">
+          <Wrap className="py-12 sm:py-24">
             <Eyebrow>Results and reviews</Eyebrow>
             <H2>4.8 from 63 Google reviews.</H2>
-            <div className="mt-12 grid gap-5 md:grid-cols-2">
-              <article className="rounded-3xl bg-[#F5F5F7] p-8">
+            <div className="mt-8 grid gap-5 sm:mt-12 md:grid-cols-2">
+              <article className="rounded-3xl bg-[#F5F5F7] p-6 sm:p-8">
                 <p className="font-mono text-sm font-semibold text-[#6E6E73]">ICSE 2024 · Physics</p>
                 <p className="mt-3 text-6xl font-bold tracking-tight">94</p>
                 <p className="mt-2 text-lg font-semibold">Shaili Das · Physics</p>
               </article>
-              <article className="rounded-3xl bg-[#F5F5F7] p-8">
+              <article className="rounded-3xl bg-[#F5F5F7] p-6 sm:p-8">
                 <p className="font-mono text-sm font-semibold text-[#6E6E73]">CBSE XII 2026 · Physics</p>
                 <p className="mt-3 text-6xl font-bold tracking-tight">92</p>
                 <p className="mt-2 text-lg font-semibold">Physics</p>
               </article>
             </div>
-            <ul className="mt-14 grid gap-10 md:grid-cols-3">
+            <ul className="mt-8 grid gap-8 sm:mt-14 sm:gap-10 md:grid-cols-3">
               {googleReviews.map((r) => (
                 <li key={r.name}>
                   <blockquote className="text-xl font-medium leading-relaxed tracking-tight">“{r.text}”</blockquote>
@@ -313,19 +313,19 @@ export default function Site() {
 
         {/* 11 Digital ecosystem — verified features only */}
         <section id="digital" className="bg-[#F5F5F7]">
-          <Wrap className="py-16 sm:py-24">
+          <Wrap className="py-12 sm:py-24">
             <Eyebrow>Digital learning</Eyebrow>
             <H2>Your learning, beyond the classroom.</H2>
             <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${sub}`}>
               Eminence is expanding the learning experience through digital tools designed to support classroom education and consistent practice.
             </p>
-            <div className="mt-12 grid gap-5 md:grid-cols-3">
+            <div className="mt-8 grid gap-5 sm:mt-12 md:grid-cols-3">
               {[
                 ["Online mock tests", "Enrolled students attempt timed, examination-style tests online and submit in one sitting."],
                 ["Instant scorecard", "Subject-wise scores, correct and wrong counts, rank and leaderboard as soon as the test is submitted."],
                 ["Teacher-set papers", "Abir Sir uploads each paper with its answer key and publishes it to the batch from the admin portal."],
               ].map(([t, d]) => (
-                <article key={t} className="rounded-3xl bg-white p-8">
+                <article key={t} className="rounded-3xl bg-white p-6 sm:p-8">
                   <h3 className="text-[22px] font-bold tracking-tight">{t}</h3>
                   <p className={`mt-3 leading-relaxed ${sub}`}>{d}</p>
                 </article>
@@ -338,7 +338,7 @@ export default function Site() {
 
         {/* 12 FAQ */}
         <section id="faq" className="bg-white">
-          <Wrap className="max-w-4xl py-16 sm:py-24">
+          <Wrap className="max-w-4xl py-12 sm:py-24">
             <Eyebrow>FAQ</Eyebrow>
             <H2>Questions, answered.</H2>
             <div className="mt-10 divide-y divide-[#D2D2D7] border-y border-[#D2D2D7]">
@@ -356,11 +356,11 @@ export default function Site() {
 
         {/* 13 Enquiry + 14 Contact */}
         <section id="contact" className="bg-[#F5F5F7]">
-          <Wrap className="grid gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20">
+          <Wrap className="grid gap-10 py-12 sm:py-24 lg:grid-cols-2 lg:gap-20">
             <div>
               <Eyebrow>Admission enquiry</Eyebrow>
               <H2>Start with a message.</H2>
-              <form id="enquiry" className="mt-10 rounded-3xl bg-white p-7 sm:p-8"
+              <form id="enquiry" className="mt-10 rounded-3xl bg-white p-6 sm:p-7 sm:p-8"
                     onSubmit={(e) => { e.preventDefault(); window.open(enquiryHref, "_blank", "noreferrer"); }}>
                 <p className={sub}>This opens WhatsApp with your message ready. Nothing is sent until you press send there.</p>
                 <label className="mt-6 block font-semibold" htmlFor="enquiry-name">Name</label>
@@ -380,7 +380,7 @@ export default function Site() {
             </div>
             <div>
               <Eyebrow>Visit us</Eyebrow>
-              <h2 className="mt-3 text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">Kumarpara, Kolkata.</h2>
+              <h2 className="mt-3 text-[clamp(1.9rem,8vw,2.25rem)] font-bold leading-[1.1] tracking-tight sm:text-5xl">Kumarpara, Kolkata.</h2>
               <address className="mt-8 not-italic text-lg leading-relaxed">
                 <p className="font-bold">The Eminence Institute</p>
                 <p className={`mt-1 ${sub}`}>{ADDRESS}</p>
@@ -401,7 +401,7 @@ export default function Site() {
               </table>
               <iframe title="The Eminence Institute location map, Kumarpara, Kolkata 700028"
                       src="https://www.google.com/maps?q=22.6423937%2C88.4172379&z=17&output=embed"
-                      className="mt-10 h-[360px] w-full rounded-3xl border border-[#D2D2D7]" loading="lazy"
+                      className="mt-8 h-[300px] w-full sm:mt-10 sm:h-[360px] rounded-3xl border border-[#D2D2D7]" loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
               <a href="https://www.google.com/maps/dir/?api=1&destination=The+Eminence+Institute+128+Nalta+Mahajati+Road+Kumarpara+Bazar+Rd+Kolkata+700028" target="_blank" rel="noreferrer"
                  className="mt-4 inline-flex min-h-[48px] items-center font-semibold text-[#0071E3] hover:underline">Get directions on Google Maps <span aria-hidden="true">&nbsp;→</span></a>

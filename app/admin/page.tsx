@@ -274,7 +274,7 @@ function AdminInner() {
       </Portal>
     );
 
-  const input = "mt-1 w-full rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-cobalt";
+  const input = "mt-1 w-full min-h-[48px] text-base rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-cobalt";
   const submitted = displayAttempts.filter((a) => a.status === "submitted");
 
   return (
@@ -316,7 +316,7 @@ function AdminInner() {
             value={studentSearch}
             onChange={(e) => setStudentSearch(e.target.value)}
             placeholder="Search name, email, phone, school…"
-            className="min-h-[44px] min-w-[220px] flex-1 rounded-full border border-border px-4 outline-none focus:border-cobalt"
+            className="min-h-[48px] w-full min-w-0 flex-1 text-base sm:w-auto sm:min-w-[220px] rounded-full border border-border px-4 outline-none focus:border-cobalt"
           />
           <select
             value={classFilter}

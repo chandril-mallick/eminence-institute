@@ -24,3 +24,19 @@ presentation classes + tokens changed.
 Verified local: tsc clean, build pass 13 routes, screenshots all 10
 routes x 360/1440 (redesign-screenshots/premium-all/), no overflow,
 no console errors, checkout redirects home.
+
+## Mobile-first optimisation (28 Dec 2026, deployed)
+User: optimise all devices, focus mobile; bottom navigation same.
+- Removed render-blocking Google Fonts @import (3 families); system font
+  stack only. 100dvh min-height, 16px form fields (no iOS focus zoom),
+  hover effects off on touch, smaller hero/H2 clamp + tighter section
+  spacing + full-width hero CTAs + smaller cards/map on mobile.
+- Logo imgs: correct aspect attrs + async decode; footer horizontal logo
+  lazy-loaded (was 460KB eager on every portal page). Question figures lazy.
+- PWA manifest + appleWebApp metadata; og/manifest cache headers.
+- Optimised logo files prepared in ~/workspace/eminence-optimized-images/
+  (logo 329KB->23KB, horizontal 467KB->54KB, icon 140KB->31KB) — binary,
+  needs browser upload to public/ (text push cannot carry them).
+Verified local: tsc clean, build pass 13 routes, Playwright 10 routes x
+320/360/390/430/768/1024/1440/1920 — no overflow, no page errors, no
+Google Fonts, inputs >=16px, bottom nav present <1024px.

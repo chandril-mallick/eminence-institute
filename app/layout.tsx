@@ -15,6 +15,8 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "The Eminence Institute, Kumarpara" }],
   },
+  appleWebApp: { capable: true, title: "Eminence Institute", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
   twitter: { card: "summary_large_image", title: "The Eminence Institute | Physics Classes VII-XII in Kumarpara", description: "Physics classes for Classes VII-XII in Kumarpara with Abir Sir. Call or WhatsApp +91 82402 15962.", images: ["/og-image.png"] },
 };
 
