@@ -10,6 +10,7 @@ import { TextArea } from "@astryxdesign/core/TextArea";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Divider } from "@astryxdesign/core/Divider";
 import { ProjectileLab } from "@/components/physics/PhysicsLabs";
+import CourseRail from "@/components/CourseRail";
 
 /* Eminence premium redesign, implemented live 28 Dec 2026 on user approval.
    Mobile bottom navigation kept the same as the previous live site
@@ -235,23 +236,7 @@ export default function Site() {
             <p className={`mt-5 max-w-2xl text-lg leading-relaxed ${sub}`}>
               Monthly fee plus a one-time ₹500 admission fee, shown on every course. The final fee and batch timing are confirmed by Abir Sir before admission.
             </p>
-            <ul className="mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
-              {courses.map((c) => (
-                <li key={c.id}><Card className="flex h-full flex-col rounded-3xl p-6 sm:p-7">
-                  <Badge label={c.klass} variant="blue" />
-                  <h3 className="mt-2 text-[22px] font-bold leading-snug tracking-tight">{c.title}</h3>
-                  <p className={`mt-3 flex-1 leading-relaxed ${sub}`}>{c.description}</p>
-                  <p className="mt-6 border-t border-[#F5F5F7] pt-5">
-                    <span className="text-2xl font-bold tracking-tight">₹{c.fee.toLocaleString("en-IN")}</span>
-                    <span className={sub}> /month · + ₹500 one-time admission</span>
-                  </p>
-                  <a href={`${WA}?text=${encodeURIComponent(`Hello Abir Sir, please share details for ${c.title}.`)}`} target="_blank" rel="noreferrer"
-                     className="mt-4 inline-flex min-h-[48px] items-center font-semibold text-[#0071E3] hover:underline">
-                    Enquire on WhatsApp <span aria-hidden="true">&nbsp;→</span>
-                  </a>
-                </Card></li>
-              ))}
-            </ul>
+            <div className="mt-8 sm:mt-12"><CourseRail /></div>
           </Wrap>
         </section>
 
