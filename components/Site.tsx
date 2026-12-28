@@ -104,7 +104,6 @@ function Prism() {
 }
 
 export default function Site() {
-  const [menu, setMenu] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   useEffect(() => {
     const ids = ["home", "courses"];
@@ -135,9 +134,9 @@ export default function Site() {
         <Wrap className="flex items-center justify-between gap-4 py-3">
           <a href="#home" aria-label="The Eminence Institute home" className="inline-flex min-h-[44px] items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eminence-logo.png" alt="The Eminence Institute" width={176} height={160} decoding="async" className="h-11 w-11 object-contain" />
-            <span className="ml-3 hidden leading-tight sm:block">
-              <span className="block text-[17px] font-bold tracking-tight">Eminence Institute</span>
+            <img src="/eminence-icon.png" alt="" width={192} height={192} decoding="async" className="h-11 w-11 shrink-0 object-contain" />
+            <span className="ml-3 leading-tight">
+              <span className="block whitespace-nowrap text-[17px] font-bold tracking-tight text-[#111111]">Eminence Institute</span>
               <span className={`block text-[13px] ${sub}`}>Physics · Kumarpara</span>
             </span>
           </a>
@@ -146,21 +145,10 @@ export default function Site() {
               <a key={href} href={href} className="inline-flex min-h-[44px] items-center rounded-full px-3.5 text-[15px] font-medium text-[#111111] hover:bg-[#F5F5F7]">{label}</a>
             ))}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-2 lg:flex">
             <Button label="Join Eminence" href="#enquiry" variant="primary" size="lg" className="min-h-[44px] rounded-full px-5" />
-            <Button label="Menu" isIconOnly variant="ghost" size="lg" onClick={() => setMenu(!menu)} aria-expanded={menu} className="min-h-[44px] min-w-[44px] lg:hidden">{menu ? "×" : "☰"}</Button>
           </div>
         </Wrap>
-        {menu && (
-          <nav aria-label="Mobile" className="border-t border-[#D2D2D7] bg-white lg:hidden">
-            <Wrap className="flex flex-col py-2">
-              {NAV.map(([label, href]) => (
-                <a key={href} href={href} onClick={() => setMenu(false)} className="flex min-h-[48px] items-center border-b border-[#F5F5F7] text-[17px] font-medium last:border-0">{label}</a>
-              ))}
-              <a href="tel:+918240215962" className="flex min-h-[48px] items-center text-[17px] font-semibold text-[#0071E3]">Call {PHONE}</a>
-            </Wrap>
-          </nav>
-        )}
       </header>
 
       <main>

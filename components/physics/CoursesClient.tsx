@@ -10,10 +10,10 @@ export default function CoursesClient() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
           <a href="/" className="inline-flex min-h-[44px] items-center gap-3 font-bold">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eminence-logo.png" alt="" width={176} height={160} className="h-10 w-10 object-contain" />
-            Eminence Institute
+            <img src="/eminence-icon.png" alt="" width={192} height={192} className="h-10 w-10 shrink-0 object-contain" />
+            <span className="whitespace-nowrap text-[#111111]">Eminence Institute</span>
           </a>
-          <Button label="Join Eminence" href="/#enquiry" variant="primary" size="lg" className="min-h-[44px] rounded-full px-5" />
+          <Button label="Join Eminence" href="/#enquiry" variant="primary" size="lg" className="hidden min-h-[44px] rounded-full px-5 lg:inline-flex" />
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-16">

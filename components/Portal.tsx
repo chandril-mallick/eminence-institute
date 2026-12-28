@@ -46,9 +46,9 @@ export default function Portal({ title, children, wide, loginHref = "/login" }: 
         <div className={`mx-auto flex ${wrap} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6`}>
           <a href="/" aria-label="The Eminence Institute — home" className="inline-flex min-h-[44px] shrink-0 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eminence-logo.png" alt="The Eminence Institute" width={176} height={160} decoding="async" className="h-11 w-11 object-contain" />
-            <span className="ml-3 hidden leading-tight sm:block">
-              <span className="block text-[17px] font-bold tracking-tight text-ink">Eminence Institute</span>
+            <img src="/eminence-icon.png" alt="" width={192} height={192} decoding="async" className="h-11 w-11 shrink-0 object-contain" />
+            <span className="ml-3 leading-tight">
+              <span className="block whitespace-nowrap text-[17px] font-bold tracking-tight text-[#111111]">Eminence Institute</span>
               <span className="block text-[13px] text-muted">Physics · Kumarpara</span>
             </span>
           </a>
