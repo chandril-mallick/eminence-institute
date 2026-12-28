@@ -124,7 +124,7 @@ export default function Site() {
   };
 
   return (
-    <div className="min-h-screen bg-white pb-[calc(6.5rem+env(safe-area-inset-bottom))] font-sans text-base text-[#111111] antialiased lg:pb-0">
+    <div className="min-h-screen bg-white font-sans text-base text-[#111111] antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* 01 Header */}
@@ -401,9 +401,10 @@ export default function Site() {
         </section>
       </main>
 
-      {/* 15 Footer */}
-      <footer className="bg-[#111111] text-white">
-        <Wrap className="grid gap-10 py-14 md:grid-cols-3">
+      {/* 15 Footer — bottom-nav clearance lives inside the footer itself
+          (dark), so no blank white strip shows below it on mobile. */}
+      <footer className="bg-[#111111] pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-white lg:pb-0">
+        <Wrap className="grid gap-8 py-10 md:grid-cols-3 md:py-12">
           <div>
             <p className="text-xl font-bold tracking-tight">Eminence Institute</p>
             <p className="mt-3 leading-relaxed text-[#A1A1A6]">Physics, understood differently. Classes VII–XII in Kumarpara, with Abir Sir.</p>
@@ -412,7 +413,7 @@ export default function Site() {
             {ADDRESS}<br />
             <a href="tel:+918240215962" className="inline-flex min-h-[44px] items-center font-semibold text-white hover:underline">{PHONE}</a>
           </address>
-          <nav aria-label="Footer" className="flex flex-col items-start">
+          <nav aria-label="Footer" className="grid grid-cols-2 items-start gap-x-6">
             {NAV.map(([label, href]) => (
               <a key={href} href={href} className="inline-flex min-h-[44px] items-center font-medium text-white hover:underline">{label}</a>
             ))}
