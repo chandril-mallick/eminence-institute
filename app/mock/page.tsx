@@ -1,6 +1,6 @@
 "use client";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { collection, doc, getDoc, getDocs, limit, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { isAnswered, questionType, scoreAttempt, SUBJECTS, toMillis, type AnswerKey, type Attempt, type MockTest, type StudentAnswer, type Subject } from "@/lib/mocktest";
@@ -42,6 +42,7 @@ function ExamTimer({ deadlineMs, onExpire }: { deadlineMs: number; onExpire: () 
 }
 
 function ExamInner() {
+  const router = useRouter();
   const params = useSearchParams();
   const testId = params.get("id") ?? "";
   const { user, profile, active, removed, loading } = useAuth();
@@ -70,6 +71,7 @@ function ExamInner() {
 
   const attemptId = user && testId ? `${testId}_${user.uid}` : "";
   const loadedForRef = useRef("");
+  useEffect(() => { router.prefetch("/score"); }, [router]);
 
   // Load test (ONE document read) + any in-progress attempt to resume.
   useEffect(() => {
@@ -83,7 +85,7 @@ function ExamInner() {
           // Phase 2: Worker creates/retrieves the attempt (server start
           // time) and returns the paper without answers.
           const started = await examApi.start(user, testId);
-          if (started.status === "submitted") { location.href = `/score?attempt=${attemptId}`; return; }
+          if (started.status === "submitted") { router.replace(`/score?attempt=${attemptId}`); return; }
           const t = started.test;
           if (!t.questions?.length) { setError("This mock test has no questions yet. Please tell your teacher."); return; }
           let restoredAnswers = started.answers ?? {};
@@ -134,7 +136,7 @@ function ExamInner() {
         }
         if (attemptSnap) {
           const a = attemptSnap.data() as Attempt & { updatedAt?: number };
-          if (a.status === "submitted") { location.href = `/score?attempt=${attemptId}`; return; }
+          if (a.status === "submitted") { router.replace(`/score?attempt=${attemptId}`); return; }
           // On-device backup wins if it is newer than the last server
           // autosave (covers refresh/crash/internet drop mid-exam).
           let restoredAnswers = a.answers ?? {};
@@ -200,7 +202,7 @@ function ExamInner() {
         await examApi.submit(user!, test.id, answers, marked);
         submitStageRef.current = 3;
         try { localStorage.removeItem(`mock-backup-${attemptId}`); } catch { /* ignore */ }
-        location.href = `/score?attempt=${attemptId}`;
+        router.replace(`/score?attempt=${attemptId}`);
         return;
       }
       if (saveTimer.current) clearTimeout(saveTimer.current);
@@ -232,13 +234,13 @@ function ExamInner() {
         submitStageRef.current = 3;
       }
       try { localStorage.removeItem(`mock-backup-${attemptId}`); } catch { /* ignore */ }
-      location.href = `/score?attempt=${attemptId}`;
+      router.replace(`/score?attempt=${attemptId}`);
     } catch {
       submittedRef.current = false;
       setSubmitting(false);
       setError("Submit failed — check internet and tap Submit again. Your answers are saved.");
     }
-  }, [test, answers, marked, attemptId, user, profile]);
+  }, [test, answers, marked, attemptId, user, profile, router]);
 
   const handleExpire = useCallback(() => { submit(); }, [submit]);
 

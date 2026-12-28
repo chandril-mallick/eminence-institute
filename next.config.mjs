@@ -9,5 +9,8 @@ const nextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
+  compress: true,
+  poweredByHeader: false,
+  experimental: { optimizePackageImports: ["@astryxdesign/core", "motion"] },
 };
 export default nextConfig;

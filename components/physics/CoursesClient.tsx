@@ -1,6 +1,8 @@
 "use client";
 import { Button } from "@astryxdesign/core/Button";
-import { AllLabs } from "@/components/physics/PhysicsLabs";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+const AllLabs = dynamic(() => import("@/components/physics/PhysicsLabs").then((m) => m.AllLabs), { loading: () => <div className="rounded-3xl bg-slate-950 p-8 text-center text-sky-200">Loading Physics Lab…</div> });
 import CourseRail from "@/components/CourseRail";
 
 export default function CoursesClient() {
@@ -8,10 +10,10 @@ export default function CoursesClient() {
     <div className="min-h-screen bg-amber-50/40 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
-          <a href="/" className="inline-flex min-h-[44px] items-center gap-3 font-bold">
+          <Link href="/" className="inline-flex min-h-[44px] items-center gap-3 font-bold">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eminence-logo-horizontal.png?v=20261228-black" alt="The Eminence Institute" width={640} height={153} decoding="async" className="h-11 w-auto max-w-[72vw] shrink-0 object-contain sm:h-12" />
-          </a>
+            <img src="/eminence-logo-horizontal.png?v=20261228-black" alt="The Eminence Institute" width={640} height={153} loading="eager" fetchPriority="high" decoding="async" className="h-11 w-auto max-w-[72vw] shrink-0 object-contain sm:h-12" />
+          </Link>
           <Button label="Join Eminence" href="/#enquiry" variant="primary" size="lg" className="hidden min-h-[44px] rounded-full px-5 lg:inline-flex" />
         </div>
       </header>

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
@@ -48,7 +49,7 @@ export default function PracticeSection({ attempted, live }: { attempted: number
           </div>
         ))}
       </div>
-      <a href="/courses" className="mt-4 inline-flex min-h-[48px] items-center font-semibold text-cobalt hover:underline">All five Physics Lab chapters →</a>
+      <Link href="/courses" className="mt-4 inline-flex min-h-[48px] items-center font-semibold text-cobalt hover:underline">All five Physics Lab chapters →</Link>
     </section>
   );
 }

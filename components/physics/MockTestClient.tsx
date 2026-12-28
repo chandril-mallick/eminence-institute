@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@astryxdesign/core/Button";
@@ -67,7 +68,7 @@ export default function MockTestClient() {
             )}
           </AnimatePresence>
         </Card>
-        <p className="mt-6 text-[15px] text-slate-500">New here? <a className="font-semibold text-[#0071E3] hover:underline" href="/courses">See courses and the Physics Lab</a>, or ask Abir Sir on WhatsApp first.</p>
+        <p className="mt-6 text-[15px] text-slate-500">New here? <Link className="font-semibold text-[#0071E3] hover:underline" href="/courses">See courses and the Physics Lab</Link>, or ask Abir Sir on WhatsApp first.</p>
       </main>
     </div>
   );

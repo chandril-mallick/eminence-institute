@@ -68,17 +68,17 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         // is the admin-managed removed list (Admin Dashboard -> Students ->
         // Remove), checked here and enforced server-side in firestore.rules
         // via the blockedEmails collection.
-        let removed = false;
-        if (!isAdminEmail) {
-          const bSnap = await getDoc(doc(fb.db, "blockedEmails", email)).catch(() => null);
-          removed = Boolean(bSnap?.exists());
-        }
+        const ref = doc(fb.db, "users", user.uid);
+        // Parallel reads: login no longer waits for blocked-check THEN profile.
+        const [bSnap, snap] = await Promise.all([
+          isAdminEmail ? Promise.resolve(null) : getDoc(doc(fb.db, "blockedEmails", email)).catch(() => null),
+          getDoc(ref),
+        ]);
+        const removed = Boolean(bSnap?.exists()) || (snap.exists() && snap.data().status === "removed" && !isAdminEmail);
         if (removed) {
           setState({ user, profile: null, active: false, removed: true, loading: false, configured: true });
           return;
         }
-        const ref = doc(fb.db, "users", user.uid);
-        const snap = await getDoc(ref);
         let profile: Profile;
         if (snap.exists()) {
           const d = snap.data();
@@ -98,7 +98,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
             status: d.status === "removed" ? "removed" : "active",
           };
           if (isAdminEmail && d.role !== "admin") {
-            await setDoc(ref, { ...profile }, { merge: true }).catch(() => null);
+            void setDoc(ref, { ...profile }, { merge: true }).catch(() => null);
           }
         } else {
           // First login/registration: create the profile. The register
@@ -106,7 +106,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
           // into this same document right after account creation.
           const role = isAdminEmail ? "admin" : "student";
           profile = { uid: user.uid, email: user.email ?? "", name: user.displayName || "", role };
-          await setDoc(ref, { ...profile, createdAt: serverTimestamp() }, { merge: true });
+          void setDoc(ref, { ...profile, createdAt: serverTimestamp() }, { merge: true }).catch(() => null);
         }
         setState({ user, profile, active: true, removed: false, loading: false, configured: true });
       } catch {

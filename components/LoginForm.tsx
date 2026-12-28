@@ -16,11 +16,11 @@ import { Banner } from "@astryxdesign/core/Banner";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Selector } from "@astryxdesign/core/Selector";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
-import { motion } from "motion/react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { CLASS_OPTIONS, TARGET_OPTIONS, BOARD_OPTIONS } from "@/lib/profile-options";
+export { CLASS_OPTIONS, TARGET_OPTIONS, BOARD_OPTIONS };
 
-export const CLASS_OPTIONS = ["Class 9", "Class 10", "Class 11", "Class 12", "Dropper / Repeater"];
-export const TARGET_OPTIONS = ["JEE Main", "JEE Advanced", "NEET", "Board Exams", "Foundation / Olympiad"];
-export const BOARD_OPTIONS = ["CBSE", "ICSE / ISC", "West Bengal Board", "Other"];
 
 /**
  * SEPARATE PORTALS (admin and students never share a login page):
@@ -42,6 +42,7 @@ export const BOARD_OPTIONS = ["CBSE", "ICSE / ISC", "West Bengal Board", "Other"
  */
 export default function LoginForm({ variant }: { variant: "student" | "admin" }) {
   const isAdminPortal = variant === "admin";
+  const router = useRouter();
   const { user, profile, removed, loading } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
@@ -62,10 +63,11 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
   // Already signed in with the matching role -> go straight to that portal's
   // home. Signed in with the OTHER role -> send them to their own portal;
   // this page never grants the other role's access.
+  useEffect(() => { router.prefetch(isAdminPortal ? "/admin" : "/dashboard"); }, [router, isAdminPortal]);
   useEffect(() => {
     if (loading || !user || !profile) return;
-    location.href = profile.role === "admin" ? "/admin" : "/dashboard";
-  }, [loading, user, profile]);
+    router.replace(profile.role === "admin" ? "/admin" : "/dashboard");
+  }, [loading, user, profile, router]);
 
   /** Returns an error message if this email may not use this portal. */
   function portalBlock(rawEmail: string): string {
@@ -101,7 +103,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
     try {
       if (!isAdminPortal && mode === "register") {
         const cred = await createUserWithEmailAndPassword(fb.auth, email.trim(), password);
-        if (name.trim()) await updateProfile(cred.user, { displayName: name.trim() }).catch(() => null);
+        const profileWrite = name.trim() ? updateProfile(cred.user, { displayName: name.trim() }).catch(() => null) : Promise.resolve(null);
         // Full registration record — the admin sees exactly who registered
         // (name, class, target, phone, school) and can remove outsiders.
         await setDoc(doc(fb.db, "users", cred.user.uid), {
@@ -116,6 +118,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
           school: school.trim(),
           registeredAt: serverTimestamp(),
         }, { merge: true });
+        await profileWrite;
         // AuthProvider picks up the session; effect above -> /dashboard.
       } else {
         await signInWithEmailAndPassword(fb.auth, email.trim(), password);
@@ -188,7 +191,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
         </aside>
 
         {/* Form panel — short shake on invalid submit (<220ms) */}
-        <motion.div key={shake} animate={shake ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }} transition={{ duration: 0.2 }} className="p-6 sm:p-8">
+        <div key={shake} className={`p-6 sm:p-8 ${shake ? "login-shake" : ""}`}>
           {!isAdminPortal && (
             <div className="mb-6">
               <SegmentedControl label="Login or register" value={mode} layout="fill" size="lg"
@@ -205,7 +208,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
           <p className="mt-1 text-sm text-muted">
             {isAdminPortal ? (
               <>Only the <b>institute admin account</b> can login here. Students use the{" "}
-              <a href="/login" className="font-bold text-cobalt hover:underline">Student Login</a>.</>
+              <Link href="/login" className="font-bold text-cobalt hover:underline">Student Login</Link>.</>
             ) : registering ? (
               <>Fill your details and create your account — <b>no approval waiting</b>, your mock-test
               dashboard opens immediately. Keep your email and password safe (screenshot or write them
@@ -244,18 +247,18 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
             {isAdminPortal ? (
-              <a href="/login" className="text-cobalt hover:underline">Student? Go to Student Login</a>
+              <Link href="/login" className="text-cobalt hover:underline">Student? Go to Student Login</Link>
             ) : (
               <>
                 <button className="text-cobalt hover:underline" onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(""); }}>
                   {mode === "login" ? "New student? Register here" : "Already registered? Login"}
                 </button>
-                <a href="/admin/login" className="text-muted hover:underline">Admin Login</a>
+                <Link href="/admin/login" className="text-muted hover:underline">Admin Login</Link>
               </>
             )}
             {mode === "login" && <button className="text-muted hover:underline" onClick={reset}>Forgot password?</button>}
           </div>
-        </motion.div>
+        </div>
       </div>
     </Portal>
   );

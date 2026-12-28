@@ -9,7 +9,8 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Divider } from "@astryxdesign/core/Divider";
-import { ProjectileLab } from "@/components/physics/PhysicsLabs";
+import { ProjectileLab } from "@/components/physics/ProjectileLab";
+import Link from "next/link";
 import CourseRail from "@/components/CourseRail";
 
 /* Eminence premium redesign, implemented live 28 Dec 2026 on user approval.
@@ -114,6 +115,7 @@ export default function Site() {
     ids.forEach((id) => { const el = document.getElementById(id); if (el) observer.observe(el); });
     return () => observer.disconnect();
   }, []);
+  const [showMap, setShowMap] = useState(false);
   const [name, setName] = useState("");
   const [klass, setKlass] = useState("Class XI");
   const [message, setMessage] = useState("");
@@ -134,7 +136,7 @@ export default function Site() {
         <Wrap className="flex items-center justify-between gap-4 py-3">
           <a href="#home" aria-label="The Eminence Institute home" className="inline-flex min-h-[44px] items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eminence-logo-horizontal.png?v=20261228-black" alt="The Eminence Institute" width={640} height={153} decoding="async" className="h-11 w-auto max-w-[72vw] shrink-0 object-contain sm:h-12" />
+            <img src="/eminence-logo-horizontal.png?v=20261228-black" alt="The Eminence Institute" width={640} height={153} loading="eager" fetchPriority="high" decoding="async" className="h-11 w-auto max-w-[72vw] shrink-0 object-contain sm:h-12" />
           </a>
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
             {NAV.map(([label, href]) => (
@@ -163,7 +165,7 @@ export default function Site() {
             <div className="mx-auto mt-10 max-w-xl rounded-3xl border border-slate-200 bg-amber-50/40 p-4 text-left sm:p-5">
               <p className="mb-3 flex items-baseline justify-between gap-3">
                 <span className="font-bold tracking-tight">Try it: projectile motion</span>
-                <a href="/courses" className="shrink-0 font-semibold text-[#0071E3] hover:underline">Physics Lab →</a>
+                <Link href="/courses" className="shrink-0 font-semibold text-[#0071E3] hover:underline">Physics Lab →</Link>
               </p>
               <ProjectileLab compact />
             </div>
@@ -377,10 +379,19 @@ export default function Site() {
                   ))}
                 </tbody>
               </table>
-              <iframe title="The Eminence Institute location map, Kumarpara, Kolkata 700028"
-                      src="https://www.google.com/maps?q=22.6423937%2C88.4172379&z=17&output=embed"
-                      className="mt-8 h-[300px] w-full sm:mt-10 sm:h-[360px] rounded-3xl border border-[#D2D2D7]" loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+              {showMap ? (
+                <iframe title="The Eminence Institute location map, Kumarpara, Kolkata 700028"
+                        src="https://www.google.com/maps?q=22.6423937%2C88.4172379&z=17&output=embed"
+                        className="mt-8 h-[300px] w-full sm:mt-10 sm:h-[360px] rounded-3xl border border-[#D2D2D7]" loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
+              ) : (
+                <button type="button" onClick={() => setShowMap(true)}
+                        className="mt-8 flex h-[300px] w-full flex-col items-center justify-center gap-2 rounded-3xl border border-[#D2D2D7] bg-white px-6 text-center sm:mt-10 sm:h-[360px]">
+                  <span className="text-4xl" aria-hidden="true">⌖</span>
+                  <span className="text-lg font-bold">Show location map</span>
+                  <span className="text-[#6E6E73]">Tap to load Google Maps — keeps this page fast on mobile data.</span>
+                </button>
+              )}
               <a href="https://www.google.com/maps/dir/?api=1&destination=The+Eminence+Institute+128+Nalta+Mahajati+Road+Kumarpara+Bazar+Rd+Kolkata+700028" target="_blank" rel="noreferrer"
                  className="mt-4 inline-flex min-h-[48px] items-center font-semibold text-[#0071E3] hover:underline">Get directions on Google Maps <span aria-hidden="true">&nbsp;→</span></a>
             </div>
@@ -407,9 +418,9 @@ export default function Site() {
             {NAV.map(([label, href]) => (
               <a key={href} href={href} className="inline-flex min-h-[44px] items-center font-medium text-white hover:underline">{label}</a>
             ))}
-            <a href="/login" className="inline-flex min-h-[44px] items-center font-medium text-white hover:underline">Student login</a>
-            <a href="/privacy" className="inline-flex min-h-[44px] items-center font-medium text-white hover:underline">Privacy Policy</a>
-            <a href="/terms" className="inline-flex min-h-[44px] items-center font-medium text-white hover:underline">Terms</a>
+            <Link href="/login" className="inline-flex min-h-[44px] items-center font-medium text-white hover:underline">Student login</Link>
+            <Link href="/privacy" className="inline-flex min-h-[44px] items-center font-medium text-white hover:underline">Privacy Policy</Link>
+            <Link href="/terms" className="inline-flex min-h-[44px] items-center font-medium text-white hover:underline">Terms</Link>
           </nav>
         </Wrap>
       </footer>

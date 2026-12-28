@@ -4,9 +4,11 @@ import { collection, doc, getDocs, limit, onSnapshot, query, setDoc, where } fro
 import { getFirebase } from "@/lib/firebase";
 import type { Attempt, TestMeta } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
-import PracticeSection from "@/components/physics/PracticeSection";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+const PracticeSection = dynamic(() => import("@/components/physics/PracticeSection"), { loading: () => <div className="mt-8 rounded-3xl bg-white p-6 text-muted ring-1 ring-border">Loading practice…</div> });
 import Portal, { NeedLogin, AccountRemoved, AdminAccountNotice, BrandStrip } from "@/components/Portal";
-import { CLASS_OPTIONS, TARGET_OPTIONS } from "@/components/LoginForm";
+import { CLASS_OPTIONS, TARGET_OPTIONS } from "@/lib/profile-options";
 import { Button } from "@astryxdesign/core/Button";
 import { Badge } from "@astryxdesign/core/Badge";
 import { Card } from "@astryxdesign/core/Card";
@@ -23,6 +25,7 @@ function DashboardInner() {
   const [targetExam, setTargetExam] = useState("");
   const [phone, setPhone] = useState("");
   const [savedProfile, setSavedProfile] = useState(false);
+  const [testsLoading, setTestsLoading] = useState(true);
 
   useEffect(() => {
     const fb = getFirebase();
@@ -42,22 +45,23 @@ function DashboardInner() {
         if (snap.empty && !fellBack) {
           fellBack = true;
           getDocs(query(collection(fb.db, "mockTests"), where("status", "==", "published"), limit(50)))
-            .then((old) => setTests(old.docs.map((d) => {
+            .then((old) => { setTests(old.docs.map((d) => {
               const t = d.data();
               return { id: d.id, title: t.title, description: t.description, status: t.status,
                 durationMin: t.durationMin, marksCorrect: t.marksCorrect, marksWrong: t.marksWrong,
                 questionCount: Array.isArray(t.questions) ? t.questions.length : 0,
                 createdAt: t.createdAt, publishedAt: t.publishedAt } as TestMeta;
-            }).sort((a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt))))
-            .catch(() => setTests([]));
+            }).sort((a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt))); setTestsLoading(false); })
+            .catch(() => { setTests([]); setTestsLoading(false); });
           return;
         }
+        setTestsLoading(false);
         setTests(
           snap.docs.map((d) => ({ id: d.id, ...d.data() }) as TestMeta)
             .sort((a, b) => (b.publishedAt ?? b.createdAt) - (a.publishedAt ?? a.createdAt))
         );
       },
-      () => setTests([])
+      () => { setTests([]); setTestsLoading(false); }
     );
     const unsubAttempts = onSnapshot(
       query(collection(fb.db, "attempts"), where("uid", "==", user.uid)),
@@ -139,7 +143,9 @@ function DashboardInner() {
         </form>
       )}
 
-      {tests.length === 0 ? (
+      {testsLoading ? (
+        <Card className="mt-8 rounded-3xl p-8"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading tests" />Loading your tests…</div></Card>
+      ) : tests.length === 0 ? (
         <Card className="mt-8 rounded-3xl p-8">
           <EmptyState title="No mock test is live right now" description="When your teacher publishes a test, it will appear here automatically." />
         </Card>
@@ -169,7 +175,7 @@ function DashboardInner() {
                   {a?.status === "submitted" ? (
                     <div className="mt-5 flex flex-wrap items-center gap-3">
 <Badge variant="success" label={`Score: ${a.score} / ${a.maxScore}`} />
-                      <a href={`/score?attempt=${a.id}`} className="font-bold text-cobalt hover:underline">View scorecard →</a>
+                      <Link href={`/score?attempt=${a.id}`} className="inline-flex min-h-[44px] items-center font-bold text-cobalt hover:underline">View scorecard →</Link>
                     </div>
                   ) : (
                     <Button label={a?.status === "in-progress" ? "Resume Test" : "Start Test"} href={`/mock?id=${t.id}`}

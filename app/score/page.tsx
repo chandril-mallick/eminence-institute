@@ -19,14 +19,17 @@ function ScoreInner() {
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [peers, setPeers] = useState<Attempt[]>([]);
   const [rankInfo, setRankInfo] = useState<{ rank: number; total: number } | null>(null);
+  const [scoreState, setScoreState] = useState<"loading" | "ready" | "missing" | "error">("loading");
 
   // Realtime scorecard: updates live as the score is written.
   useEffect(() => {
     const fb = getFirebase();
     if (!fb || !user || !attemptId || profile?.role !== "student") return;
+    if (!attemptId) { setScoreState("missing"); return; }
     return onSnapshot(doc(fb.db, "attempts", attemptId), (snap) => {
-      if (snap.exists()) setAttempt({ id: snap.id, ...snap.data() } as Attempt);
-    });
+      if (snap.exists()) { setAttempt({ id: snap.id, ...snap.data() } as Attempt); setScoreState("ready"); }
+      else setScoreState("missing");
+    }, () => setScoreState("error"));
   }, [user, attemptId, profile]);
 
   // Live leaderboard, TOP 20 ONLY. With 200 students submitting together,
@@ -71,7 +74,7 @@ function ScoreInner() {
   if (!user) return <Portal title="Scorecard"><NeedLogin /></Portal>;
   if (profile?.role === "admin") return <Portal title="Scorecard"><AdminAccountNotice /></Portal>;
   if (removed || !active) return <Portal title="Scorecard"><AccountRemoved email={user.email} /></Portal>;
-  if (!attempt) return <Portal title="Scorecard"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading scorecard" />Loading scorecard…</div></Portal>;
+  if (!attempt) return <Portal title="Scorecard">{scoreState === "loading" ? <div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading scorecard" />Loading scorecard…</div> : <Card className="mx-auto max-w-md rounded-3xl p-6 text-center"><EmptyState title={scoreState === "error" ? "Could not load scorecard" : "Scorecard not found"} description="Open your dashboard and tap View scorecard on the submitted test." /><Button label="Go to Dashboard" href="/dashboard" variant="primary" size="lg" className="mt-4 min-h-[48px] rounded-full px-6" /></Card>}</Portal>;
 
   const rank = rankInfo?.rank ?? 0;
   const totalSubmitted = rankInfo?.total ?? 0;
