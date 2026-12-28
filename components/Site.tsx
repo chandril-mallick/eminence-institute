@@ -1,6 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import { courses, faqs, googleReviews } from "@/lib/data";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Collapsible } from "@astryxdesign/core/Collapsible";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Divider } from "@astryxdesign/core/Divider";
 
 /* Eminence premium redesign, implemented live 28 Dec 2026 on user approval.
    Mobile bottom navigation kept the same as the previous live site
@@ -133,8 +141,8 @@ export default function Site() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
-            <a href="#enquiry" className="inline-flex min-h-[44px] items-center rounded-full bg-[#0071E3] px-4 text-[15px] font-semibold text-white hover:bg-[#0060C9] sm:px-5">Join Eminence</a>
-            <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label="Menu" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-xl lg:hidden">{menu ? "×" : "☰"}</button>
+            <Button label="Join Eminence" href="#enquiry" variant="primary" size="lg" className="min-h-[44px] rounded-full px-5" />
+            <Button label="Menu" isIconOnly variant="ghost" size="lg" onClick={() => setMenu(!menu)} aria-expanded={menu} className="min-h-[44px] min-w-[44px] lg:hidden">{menu ? "×" : "☰"}</Button>
           </div>
         </Wrap>
         {menu && (
@@ -159,8 +167,8 @@ export default function Site() {
               Build a stronger foundation in Physics through concept-driven classroom learning, structured practice and expert guidance.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <a href="#courses" className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#0071E3] px-7 text-[17px] font-semibold text-white hover:bg-[#0060C9] sm:w-auto">Explore Courses</a>
-              <a href="#enquiry" className="inline-flex min-h-[52px] w-full items-center justify-center rounded-full border border-[#D2D2D7] px-7 text-[17px] font-semibold text-[#0071E3] hover:bg-[#F5F5F7] sm:w-auto">Join Eminence</a>
+              <Button label="Explore Courses" href="#courses" variant="primary" size="lg" className="min-h-[52px] w-full rounded-full px-7 text-[17px] sm:w-auto" />
+              <Button label="Join Eminence" href="#enquiry" variant="secondary" size="lg" className="min-h-[52px] w-full rounded-full px-7 text-[17px] sm:w-auto" />
             </div>
             <dl className="mx-auto mt-10 grid sm:mt-16 max-w-3xl grid-cols-2 gap-y-10 border-t border-[#D2D2D7] pt-10 text-left sm:grid-cols-4">
               {[["VII–XII", "School Physics"], ["JEE Main", "Physics preparation"], ["NEET", "Physics preparation"], ["4.8 / 5", "63 Google reviews"]].map(([v, l]) => (
@@ -199,7 +207,7 @@ export default function Site() {
                 <h2 className="text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">Abir Sir</h2>
                 <p className={`mt-4 text-lg ${sub}`}>Abir Sengupta · Physics, Classes VII–XII</p>
                 <p className="mt-6 font-mono text-sm text-[#6E6E73]">5+ years teaching · ICSE / ISC / CBSE · JEE Main · NEET</p>
-                <a href={WA_TEXT} target="_blank" rel="noreferrer" className="mt-8 inline-flex min-h-[52px] items-center rounded-full bg-[#111111] px-7 text-[17px] font-semibold text-white hover:bg-[#333336]">WhatsApp Abir Sir</a>
+                <Button label="WhatsApp Abir Sir" href={WA_TEXT} target="_blank" rel="noreferrer" variant="primary" size="lg" className="mt-8 min-h-[52px] rounded-full px-7 text-[17px]" />
               </div>
               <div className="space-y-5 border-t border-[#D2D2D7] pt-8 text-lg leading-relaxed text-[#333336] lg:border-l lg:border-t-0 lg:pl-14 lg:pt-0">
                 <p className="text-2xl font-semibold leading-snug tracking-tight text-[#111111]">Understand the concept first. Then derive it, practise it, and test it.</p>
@@ -220,8 +228,8 @@ export default function Site() {
             </p>
             <ul className="mt-8 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
               {courses.map((c) => (
-                <li key={c.id} className="flex flex-col rounded-3xl bg-white p-6 sm:p-7">
-                  <p className={`text-sm font-semibold uppercase tracking-[0.14em] ${accent}`}>{c.klass}</p>
+                <li key={c.id}><Card className="flex h-full flex-col rounded-3xl p-6 sm:p-7">
+                  <Badge label={c.klass} variant="blue" />
                   <h3 className="mt-2 text-[22px] font-bold leading-snug tracking-tight">{c.title}</h3>
                   <p className={`mt-3 flex-1 leading-relaxed ${sub}`}>{c.description}</p>
                   <p className="mt-6 border-t border-[#F5F5F7] pt-5">
@@ -232,7 +240,7 @@ export default function Site() {
                      className="mt-4 inline-flex min-h-[48px] items-center font-semibold text-[#0071E3] hover:underline">
                     Enquire on WhatsApp <span aria-hidden="true">&nbsp;→</span>
                   </a>
-                </li>
+                </Card></li>
               ))}
             </ul>
           </Wrap>
@@ -271,10 +279,9 @@ export default function Site() {
                 ["Wave motion", <Wave key="w" />],
                 ["Optics — the prism", <Prism key="o" />],
               ].map(([label, fig]) => (
-                <figure key={label as string} className="rounded-3xl bg-white p-5 sm:p-6">
+                <Card key={label as string} className="rounded-3xl p-5 sm:p-6"><figure>
                   {fig as React.ReactNode}
-                  <figcaption className="mt-4 text-[15px] font-semibold text-[#111111]">{label as string}</figcaption>
-                </figure>
+                  <figcaption className="mt-4 text-[15px] font-semibold text-[#111111]">{label as string}</figcaption></figure></Card>
               ))}
             </div>
           </Wrap>
@@ -286,16 +293,14 @@ export default function Site() {
             <Eyebrow>Results and reviews</Eyebrow>
             <H2>4.8 from 63 Google reviews.</H2>
             <div className="mt-8 grid gap-5 sm:mt-12 md:grid-cols-2">
-              <article className="rounded-3xl bg-[#F5F5F7] p-6 sm:p-8">
+              <Card variant="muted" className="rounded-3xl p-6 sm:p-8"><article>
                 <p className="font-mono text-sm font-semibold text-[#6E6E73]">ICSE 2024 · Physics</p>
                 <p className="mt-3 text-6xl font-bold tracking-tight">94</p>
-                <p className="mt-2 text-lg font-semibold">Shaili Das · Physics</p>
-              </article>
-              <article className="rounded-3xl bg-[#F5F5F7] p-6 sm:p-8">
+                <p className="mt-2 text-lg font-semibold">Shaili Das · Physics</p></article></Card>
+              <Card variant="muted" className="rounded-3xl p-6 sm:p-8"><article>
                 <p className="font-mono text-sm font-semibold text-[#6E6E73]">CBSE XII 2026 · Physics</p>
                 <p className="mt-3 text-6xl font-bold tracking-tight">92</p>
-                <p className="mt-2 text-lg font-semibold">Physics</p>
-              </article>
+                <p className="mt-2 text-lg font-semibold">Physics</p></article></Card>
             </div>
             <ul className="mt-8 grid gap-8 sm:mt-14 sm:gap-10 md:grid-cols-3">
               {googleReviews.map((r) => (
@@ -325,13 +330,12 @@ export default function Site() {
                 ["Instant scorecard", "Subject-wise scores, correct and wrong counts, rank and leaderboard as soon as the test is submitted."],
                 ["Teacher-set papers", "Abir Sir uploads each paper with its answer key and publishes it to the batch from the admin portal."],
               ].map(([t, d]) => (
-                <article key={t} className="rounded-3xl bg-white p-6 sm:p-8">
+                <Card key={t} className="rounded-3xl p-6 sm:p-8"><article>
                   <h3 className="text-[22px] font-bold tracking-tight">{t}</h3>
-                  <p className={`mt-3 leading-relaxed ${sub}`}>{d}</p>
-                </article>
+                  <p className={`mt-3 leading-relaxed ${sub}`}>{d}</p></article></Card>
               ))}
             </div>
-            <a href="/login" className="mt-10 inline-flex min-h-[52px] items-center rounded-full bg-[#0071E3] px-7 text-[17px] font-semibold text-white hover:bg-[#0060C9]">Student login</a>
+            <Button label="Student login" href="/login" variant="primary" size="lg" className="mt-10 min-h-[52px] rounded-full px-7 text-[17px]" />
             <p className={`mt-4 text-[15px] ${sub}`}>For enrolled Eminence students. New here? Ask Abir Sir on WhatsApp first.</p>
           </Wrap>
         </section>
@@ -343,12 +347,9 @@ export default function Site() {
             <H2>Questions, answered.</H2>
             <div className="mt-10 divide-y divide-[#D2D2D7] border-y border-[#D2D2D7]">
               {faqs.map((f) => (
-                <details key={f.q} className="group">
-                  <summary className="flex min-h-[56px] cursor-pointer items-center justify-between gap-4 py-3 text-[17px] font-semibold marker:content-none">
-                    {f.q}<span aria-hidden="true" className="text-2xl font-light text-[#0071E3] transition-transform group-open:rotate-45">+</span>
-                  </summary>
+                <Collapsible key={f.q} defaultIsOpen={false} trigger={<span className="flex min-h-[56px] items-center text-left text-[17px] font-semibold">{f.q}</span>}>
                   <p className={`pb-6 leading-relaxed ${sub}`}>{f.a}</p>
-                </details>
+                </Collapsible>
               ))}
             </div>
           </Wrap>
@@ -360,23 +361,19 @@ export default function Site() {
             <div>
               <Eyebrow>Admission enquiry</Eyebrow>
               <H2>Start with a message.</H2>
-              <form id="enquiry" className="mt-10 rounded-3xl bg-white p-6 sm:p-7 sm:p-8"
+              <Card className="mt-10 rounded-3xl p-6 sm:p-8">
+              <form id="enquiry" className="space-y-5"
                     onSubmit={(e) => { e.preventDefault(); window.open(enquiryHref, "_blank", "noreferrer"); }}>
                 <p className={sub}>This opens WhatsApp with your message ready. Nothing is sent until you press send there.</p>
-                <label className="mt-6 block font-semibold" htmlFor="enquiry-name">Name</label>
-                <input id="enquiry-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name"
-                       className="mt-2 min-h-[52px] w-full rounded-xl border border-[#D2D2D7] bg-white px-4 text-[17px]" />
-                <label className="mt-5 block font-semibold" htmlFor="enquiry-class">Class</label>
-                <select id="enquiry-class" value={klass} onChange={(e) => setKlass(e.target.value)}
-                        className="mt-2 min-h-[52px] w-full rounded-xl border border-[#D2D2D7] bg-white px-4 text-[17px]">
-                  {["Class VII", "Class VIII", "Class IX", "Class X", "Class XI", "Class XII", "JEE Main", "NEET"].map((o) => <option key={o}>{o}</option>)}
-                </select>
-                <label className="mt-5 block font-semibold" htmlFor="enquiry-message">Message</label>
-                <textarea id="enquiry-message" value={message} onChange={(e) => setMessage(e.target.value)} rows={3}
-                          placeholder="Please share batch and fee details."
-                          className="mt-2 w-full rounded-xl border border-[#D2D2D7] bg-white px-4 py-3 text-[17px]" />
-                <button type="submit" className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-[#0071E3] px-7 text-[17px] font-semibold text-white hover:bg-[#0060C9]">Send on WhatsApp</button>
+                <TextInput label="Name" value={name} onChange={(v) => setName(v)} autoComplete="name" size="lg" />
+                <Selector label="Class" value={klass} onChange={(v) => setKlass(v)} size="lg"
+                          options={["Class VII", "Class VIII", "Class IX", "Class X", "Class XI", "Class XII", "JEE Main", "NEET"]} />
+                <TextArea label="Message" value={message} onChange={(v) => setMessage(v)} rows={3}
+                          placeholder="Please share batch and fee details." size="lg" />
+                <Divider />
+                <Button label="Send on WhatsApp" type="submit" variant="primary" size="lg" className="min-h-[52px] w-full rounded-full px-7 text-[17px]" />
               </form>
+              </Card>
             </div>
             <div>
               <Eyebrow>Visit us</Eyebrow>

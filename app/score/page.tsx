@@ -6,6 +6,12 @@ import { getFirebase } from "@/lib/firebase";
 import type { Attempt } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
 import Portal, { NeedLogin, AccountRemoved, AdminAccountNotice, BrandLogo, BrandStrip } from "@/components/Portal";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { Spinner } from "@astryxdesign/core/Spinner";
 
 function ScoreInner() {
   const attemptId = useSearchParams().get("attempt") ?? "";
@@ -61,11 +67,11 @@ function ScoreInner() {
 
   useEffect(() => { refreshRank(); }, [refreshRank]);
 
-  if (loading) return <Portal title="Scorecard"><p className="text-muted">Loading…</p></Portal>;
+  if (loading) return <Portal title="Scorecard"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading" />Loading…</div></Portal>;
   if (!user) return <Portal title="Scorecard"><NeedLogin /></Portal>;
   if (profile?.role === "admin") return <Portal title="Scorecard"><AdminAccountNotice /></Portal>;
   if (removed || !active) return <Portal title="Scorecard"><AccountRemoved email={user.email} /></Portal>;
-  if (!attempt) return <Portal title="Scorecard"><p className="text-muted">Loading scorecard…</p></Portal>;
+  if (!attempt) return <Portal title="Scorecard"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading scorecard" />Loading scorecard…</div></Portal>;
 
   const rank = rankInfo?.rank ?? 0;
   const totalSubmitted = rankInfo?.total ?? 0;
@@ -80,15 +86,13 @@ function ScoreInner() {
         <div className="p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-3">
           <BrandLogo className="h-9 w-auto" />
-          <span className="rounded-full bg-amberx px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-navy">Realtime Scorecard</span>
+          <Badge label="Realtime Scorecard" variant="orange" />
         </div>
         <p className="mt-4 text-sm font-bold uppercase tracking-wider text-cyansoft">{attempt.testTitle}</p>
         <h1 className="mt-2 font-display text-3xl font-extrabold sm:text-4xl">
           {attempt.score ?? "…"} <span className="text-lg text-cyansoft">/ {attempt.maxScore ?? "…"} marks</span>
         </h1>
-        <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/15">
-          <div className="h-full rounded-full bg-cobalt transition-all" style={{ width: `${pct}%` }} />
-        </div>
+<div className="mt-4"><ProgressBar value={pct} max={100} label="Score percentage" isLabelHidden variant="accent" /></div>
         <div className="mt-5 grid grid-cols-2 gap-3 text-center sm:grid-cols-4">
           {[
             ["Correct", attempt.correct ?? "…"],
@@ -104,9 +108,7 @@ function ScoreInner() {
         </div>
         <p className="mt-4 text-sm text-cyansoft">
           Percentile among submitted students: <b className="text-white">{percentile}</b>.{" "}
-          <button onClick={refreshRank} className="font-semibold text-white underline underline-offset-2">
-            Refresh rank
-          </button>
+<Button label="Refresh rank" variant="ghost" size="sm" onClick={refreshRank} className="min-h-[44px] text-white underline" />
         </p>
         </div>
         <BrandStrip />
@@ -115,7 +117,7 @@ function ScoreInner() {
       {attempt.subjectScores && (
         <section className="mt-6 grid gap-4 sm:grid-cols-3">
           {attempt.subjectScores.map((s) => (
-            <article key={s.subject} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border">
+            <Card key={s.subject} className="rounded-3xl p-6"><article>
               <h2 className="flex items-center gap-2 font-display font-extrabold">
                 <span className={`h-3 w-3 rounded-full ${s.subject === "Physics" ? "bg-cobalt" : s.subject === "Chemistry" ? "bg-navy" : "bg-border"}`} />
                 {s.subject}
@@ -126,18 +128,16 @@ function ScoreInner() {
               <p className="mt-2 text-sm font-semibold text-graphite">
                 ✓ {s.correct} correct · ✗ {s.wrong} wrong · ○ {s.unattempted} skipped
               </p>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-chalk ring-1 ring-border">
-                <div className="h-full bg-tealx" style={{ width: `${s.max ? Math.max(0, (s.score / s.max) * 100) : 0}%` }} />
-              </div>
-            </article>
+              <div className="mt-3"><ProgressBar value={s.max ? Math.max(0, (s.score / s.max) * 100) : 0} max={100} label={`${s.subject} score percentage`} isLabelHidden variant="success" /></div>
+            </article></Card>
           ))}
         </section>
       )}
 
-      <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border">
+      <Card className="mt-6 rounded-3xl p-6"><section>
         <h2 className="font-display text-lg font-extrabold">Live leaderboard — Top 20</h2>
         {peers.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">Scores will appear here as students submit.</p>
+          <EmptyState isCompact title="No scores yet" description="Scores will appear here as students submit." />
         ) : (
           <ol className="mt-3 divide-y divide-border">
             {peers.slice(0, 20).map((p, i) => (
@@ -149,11 +149,9 @@ function ScoreInner() {
             ))}
           </ol>
         )}
-      </section>
+      </section></Card>
 
-      <a href="/dashboard" className="mt-6 inline-flex min-h-[44px] items-center rounded-full bg-navy px-6 font-display font-extrabold text-white">
-        ← All Mock Tests
-      </a>
+      <Button label="← All Mock Tests" href="/dashboard" variant="primary" size="lg" className="mt-6 min-h-[44px] rounded-full px-6" />
     </Portal>
   );
 }

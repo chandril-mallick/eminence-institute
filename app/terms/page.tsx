@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Card } from "@astryxdesign/core/Card";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Link as AstryxLink } from "@astryxdesign/core/Link";
 
 export const metadata: Metadata = {
   title: "Terms | The Eminence Institute",
@@ -9,8 +11,8 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <main className="min-h-screen bg-mist px-4 py-12 sm:px-6">
-      <article className="mx-auto max-w-3xl rounded-3xl bg-white p-6 ring-1 ring-border sm:p-10">
-        <Link href="/" className="text-sm font-extrabold text-cobalt underline-offset-4 hover:underline">← Back to home</Link>
+      <Card className="mx-auto max-w-3xl rounded-3xl p-6 sm:p-10"><article>
+        <AstryxLink href="/" hasUnderline>← Back to home</AstryxLink>
         <h1 className="mt-5 font-display text-3xl font-extrabold text-navy sm:text-4xl">Terms</h1>
         <p className="mt-3 text-sm font-semibold text-muted">The Eminence Institute · Abir Sengupta (Abir Sir) · Kumarpara, Kolkata 700028</p>
         <div className="mt-8 space-y-6 leading-relaxed text-muted">
@@ -35,12 +37,13 @@ export default function TermsPage() {
             <p className="mt-2">Call or WhatsApp <a className="font-bold text-navy underline decoration-cobalt decoration-2 underline-offset-4" href="tel:+918240215962">+91 82402 15962</a>. Institute: 128 Nalta Mahajati Road, Kumarpara Bazar Rd (near Auxilium Convent School), Kolkata 700028. Hours: Mon 3:00–10:30 PM, Tue 2:30–9:00 PM, Wed 3:00–10:00 PM, Thu 2:30–10:30 PM, Fri 3:00–10:30 PM, Sat 3:00–10:00 PM, Sun closed.</p>
           </section>
         </div>
-        <p className="mt-10 flex flex-wrap gap-4 border-t border-border pt-6 text-sm font-bold">
-          <Link href="/privacy" className="text-cobalt underline-offset-4 hover:underline">Privacy Policy</Link>
-          <Link href="/#courses" className="text-cobalt underline-offset-4 hover:underline">Courses</Link>
-          <Link href="/#enquiry" className="text-cobalt underline-offset-4 hover:underline">Enquiry</Link>
+        <div className="mt-10"><Divider /></div>
+        <p className="flex flex-wrap gap-4 pt-6 text-sm font-bold">
+          <AstryxLink href="/privacy">Privacy Policy</AstryxLink>
+          <AstryxLink href="/#courses">Courses</AstryxLink>
+          <AstryxLink href="/#enquiry">Enquiry</AstryxLink>
         </p>
-      </article>
+      </article></Card>
     </main>
   );
 }

@@ -1,8 +1,17 @@
+/* Astryx (Meta design system) — whole website. Layer order declared first
+   so Astryx component styles and Tailwind utilities cascade predictably:
+   reset -> Astryx base -> Astryx theme -> Tailwind. Light only. */
+@layer reset, astryx-base, astryx-theme, components, utilities;
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import '@astryxdesign/theme-neutral/theme.css';
 /* No web-font download: system font stack (SF Pro / Segoe UI / Roboto)
-   renders instantly on mobile and removes a render-blocking request. */
+   renders instantly on mobile and removes a render-blocking request.
+   Astryx theme fonts.css is intentionally not imported for the same reason. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+html{color-scheme:light}
 
 html {
   scroll-behavior: smooth;
@@ -168,3 +177,15 @@ input,select,textarea{font-size:max(16px,1em)} /* stops iOS focus zoom */
 @media(hover:none){
   .card-lift:hover{transform:none;box-shadow:none}
 }
+
+/* Astryx whole-website (28 Dec 2026): Tailwind preflight is off (Astryx
+   reset replaces it); these are the few preflight behaviours the site
+   relies on. Headings/paragraphs inherit colour so dark brand panels
+   stay white-on-dark; Tailwind text-* utilities still win by specificity. */
+*,*::before,*::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#D2D2D7}
+h1,h2,h3,h4,h5,h6,p{color:inherit}
+img,svg,video,canvas{display:block;vertical-align:middle}
+button{cursor:pointer}
+a{text-decoration:inherit}
+ul,ol{list-style:none;margin:0;padding:0}
+table{border-collapse:collapse}

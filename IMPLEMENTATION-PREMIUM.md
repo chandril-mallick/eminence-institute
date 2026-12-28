@@ -40,3 +40,36 @@ User: optimise all devices, focus mobile; bottom navigation same.
 Verified local: tsc clean, build pass 13 routes, Playwright 10 routes x
 320/360/390/430/768/1024/1440/1920 — no overflow, no page errors, no
 Google Fonts, inputs >=16px, bottom nav present <1024px.
+
+## Astryx components whole website (28 Dec 2026, deployed)
+User: "use astryx components in whole web". Compatibility checked first:
+Astryx (@astryxdesign/core 0.7.36, Meta, MIT, beta) requires React 19+ —
+this site is React 19 / Next 15, prebuilt CSS, no build plugin. Compatible,
+so real Astryx components are used, not Astryx-style imitations.
+Installed: @astryxdesign/core, @astryxdesign/theme-neutral, @stylexjs/stylex,
+@astryxdesign/cli (dev). Theme provider (neutral, light mode) + LinkProvider
+in components/Providers.tsx wrapping every route; Astryx reset/base/theme
+CSS imported in globals.css with declared cascade layers. Tailwind preflight
+disabled (Astryx reset replaces it; unlayered preflight was overriding
+Astryx layered colours and hiding primary-button text — found in screenshot
+check and fixed).
+Components used across the whole site: Button, Card, Badge, Banner,
+Collapsible (FAQ), TextInput, TextArea, Selector, SegmentedControl
+(login/register + exam subject tabs), NumberInput (admin), ProgressBar
+(score + exam answered), Spinner, EmptyState, Divider, Link (privacy/terms).
+Pages: home, login, admin login, dashboard, admin, mock, score, privacy,
+terms, portal shell. Kept custom on purpose: mobile bottom navigation
+(Home/Courses/Enroll/Mock Test/WhatsApp, unchanged per user), exam option
+buttons + question palette (exam integrity), numerical answer input
+(string intermediate values), file-upload label. Checkout component is
+unused (redirects to enquiry) and was not converted.
+Backend preserved: no auth/Firebase/Worker/rules/API/lib files touched.
+Verified local: tsc clean, build pass 13 routes, Playwright 10 routes x
+360/1440 — 200s, no horizontal overflow, no console/page errors, bottom
+nav present on home, checkout redirects home. Screenshots:
+redesign-screenshots/astryx-*.png.
+Cost honestly: First Load JS home 112kB -> 279kB, login ~227kB -> 422kB
+(Astryx + Firebase). Astryx CSS ~394kB raw before gzip. This is the price
+of the full design system; remove unused components later if speed matters
+more. Not verified: logged-in student/admin attempt (no credentials used),
+real device.

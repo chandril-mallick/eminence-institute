@@ -6,6 +6,13 @@ import type { Attempt, TestMeta } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
 import Portal, { NeedLogin, AccountRemoved, AdminAccountNotice, BrandStrip } from "@/components/Portal";
 import { CLASS_OPTIONS, TARGET_OPTIONS } from "@/components/LoginForm";
+import { Button } from "@astryxdesign/core/Button";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Card } from "@astryxdesign/core/Card";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Spinner } from "@astryxdesign/core/Spinner";
+import { TextInput } from "@astryxdesign/core/TextInput";
 
 function DashboardInner() {
   const { user, profile, active, removed, loading } = useAuth();
@@ -72,7 +79,7 @@ function DashboardInner() {
     setSavedProfile(true);
   }
 
-  if (loading) return <Portal title="JEE Main Mock Tests"><p className="text-muted">Loading…</p></Portal>;
+  if (loading) return <Portal title="JEE Main Mock Tests"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading" />Loading…</div></Portal>;
   if (!user) return <Portal title="JEE Main Mock Tests"><NeedLogin /></Portal>;
   if (profile?.role === "admin") return <Portal title="JEE Main Mock Tests"><AdminAccountNotice /></Portal>;
   if (removed || !active) return <Portal title="JEE Main Mock Tests"><AccountRemoved email={user.email} /></Portal>;
@@ -81,7 +88,6 @@ function DashboardInner() {
   const best = submitted.reduce<number | null>(
     (m, a) => (typeof a.score === "number" ? Math.max(m ?? a.score, a.score) : m), null
   );
-  const input = "mt-1 w-full min-h-[48px] text-base rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20";
 
   return (
     <Portal title="JEE Main Mock Tests">
@@ -97,9 +103,9 @@ function DashboardInner() {
               JEE Main pattern · 75 questions · 300 marks · +4 / −1 · Physics, Chemistry, Mathematics
             </p>
             <div className="mt-3 flex flex-wrap gap-2 text-xs font-extrabold">
-              {profile?.classLevel && <span className="rounded-full bg-cobalt px-3 py-1">{profile.classLevel}</span>}
-              {profile?.targetExam && <span className="rounded-full bg-tealx px-3 py-1">Target: {profile.targetExam}</span>}
-              {profile?.board && <span className="rounded-full bg-white/15 px-3 py-1">{profile.board}</span>}
+              {profile?.classLevel && <Badge label={profile.classLevel} variant="blue" />}
+              {profile?.targetExam && <Badge label={`Target: ${profile.targetExam}`} variant="teal" />}
+              {profile?.board && <Badge label={profile.board} variant="neutral" />}
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 text-center">
@@ -124,45 +130,29 @@ function DashboardInner() {
           <h2 className="font-display text-lg font-extrabold">Complete your student profile</h2>
           <p className="mt-1 text-sm text-muted">Tell us your class and target exam so your teacher knows which student you are.</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            <label className="block text-sm font-bold">Your class *
-              <select className={input} value={classLevel} onChange={(e) => setClassLevel(e.target.value)} required>
-                <option value="">Select class</option>
-                {CLASS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
-            </label>
-            <label className="block text-sm font-bold">Target exam
-              <select className={input} value={targetExam} onChange={(e) => setTargetExam(e.target.value)}>
-                <option value="">Select target</option>
-                {TARGET_OPTIONS.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </label>
-            <label className="block text-sm font-bold">Mobile / WhatsApp
-              <input className={input} type="tel" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="10-digit number" />
-            </label>
+            <Selector label="Your class" isRequired value={classLevel || undefined} onChange={(v) => setClassLevel(v)} placeholder="Select class" size="lg" options={CLASS_OPTIONS} />
+            <Selector label="Target exam" value={targetExam || undefined} onChange={(v) => setTargetExam(v)} placeholder="Select target" size="lg" options={TARGET_OPTIONS} />
+            <TextInput label="Mobile / WhatsApp" type="tel" value={phone} onChange={(v) => setPhone(v)} placeholder="10-digit number" size="lg" />
           </div>
-          <button className="mt-4 min-h-[48px] rounded-full bg-cobalt px-7 font-display font-extrabold text-white hover:brightness-110">
-            Save Profile
-          </button>
+          <Button label="Save Profile" type="submit" variant="primary" size="lg" className="mt-4 min-h-[48px] rounded-full px-7" />
         </form>
       )}
 
       {tests.length === 0 ? (
-        <div className="mt-8 rounded-3xl bg-white p-8 text-center ring-1 ring-border">
-          <p className="font-display text-lg font-extrabold">No mock test is live right now</p>
-          <p className="mt-1 text-sm text-muted">When your teacher publishes a test, it will appear here automatically.</p>
-        </div>
+        <Card className="mt-8 rounded-3xl p-8">
+          <EmptyState title="No mock test is live right now" description="When your teacher publishes a test, it will appear here automatically." />
+        </Card>
       ) : (
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           {tests.map((t) => {
             const a = attempts[t.id];
             return (
-              <article key={t.id} className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-border">
+              <Card key={t.id} className="overflow-hidden rounded-3xl p-0"><article>
                 <BrandStrip />
                 <div className="p-6">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${a?.status === "submitted" ? "bg-tealx/10 text-tealx" : a?.status === "in-progress" ? "bg-chalk text-graphite ring-1 ring-border" : "bg-cobalt/10 text-cobalt"}`}>
-                      {a?.status === "submitted" ? "SUBMITTED" : a?.status === "in-progress" ? "IN PROGRESS" : "LIVE TEST"}
-                    </span>
+                    <Badge variant={a?.status === "submitted" ? "success" : a?.status === "in-progress" ? "warning" : "blue"}
+                      label={a?.status === "submitted" ? "SUBMITTED" : a?.status === "in-progress" ? "IN PROGRESS" : "LIVE TEST"} />
                     <span className="text-xs font-bold text-muted">{t.durationMin} minutes</span>
                   </div>
                   <h2 className="mt-3 font-display text-lg font-extrabold">{t.title}</h2>
@@ -171,27 +161,21 @@ function DashboardInner() {
                     {t.questionCount} questions · {t.questionCount * t.marksCorrect} marks · +{t.marksCorrect} / −{t.marksWrong}
                   </p>
                   <div className="mt-3 flex gap-1.5 text-[11px] font-extrabold">
-                    <span className="rounded-full bg-cobalt/10 px-2.5 py-1 text-cobalt">Physics</span>
-                    <span className="rounded-full bg-navy px-2.5 py-1 text-white">Chemistry</span>
-                    <span className="rounded-full bg-amberx/20 px-2.5 py-1 text-amber-800">Mathematics</span>
+                    <Badge label="Physics" variant="blue" />
+                    <Badge label="Chemistry" variant="neutral" />
+                    <Badge label="Mathematics" variant="orange" />
                   </div>
                   {a?.status === "submitted" ? (
                     <div className="mt-5 flex flex-wrap items-center gap-3">
-                      <span className="rounded-full bg-tealx/10 px-4 py-2 font-display font-extrabold text-tealx">
-                        Score: {a.score} / {a.maxScore}
-                      </span>
+<Badge variant="success" label={`Score: ${a.score} / ${a.maxScore}`} />
                       <a href={`/score?attempt=${a.id}`} className="font-bold text-cobalt hover:underline">View scorecard →</a>
                     </div>
                   ) : (
-                    <a
-                      href={`/mock?id=${t.id}`}
-                      className="mt-5 inline-flex min-h-[48px] items-center rounded-full bg-cobalt px-7 font-display font-semibold text-white hover:brightness-110"
-                    >
-                      {a?.status === "in-progress" ? "Resume Test" : "Start Test"}
-                    </a>
+                    <Button label={a?.status === "in-progress" ? "Resume Test" : "Start Test"} href={`/mock?id=${t.id}`}
+                      variant="primary" size="lg" className="mt-5 min-h-[48px] rounded-full px-7" />
                   )}
                 </div>
-              </article>
+              </article></Card>
             );
           })}
         </div>

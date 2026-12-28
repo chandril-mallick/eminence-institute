@@ -10,6 +10,16 @@ import {
 } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
 import Portal, { NeedLogin, BrandStrip } from "@/components/Portal";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { NumberInput } from "@astryxdesign/core/NumberInput";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Spinner } from "@astryxdesign/core/Spinner";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { TextInput } from "@astryxdesign/core/TextInput";
 
 interface StudentRow {
   uid: string; email: string; name?: string; classLevel?: string;
@@ -257,7 +267,7 @@ function AdminInner() {
     URL.revokeObjectURL(url);
   }
 
-  if (loading) return <Portal title="Admin Dashboard" loginHref="/admin/login"><p className="text-muted">Loading…</p></Portal>;
+  if (loading) return <Portal title="Admin Dashboard" loginHref="/admin/login"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading" />Loading…</div></Portal>;
   if (!user) return <Portal title="Admin Dashboard" loginHref="/admin/login"><NeedLogin href="/admin/login" label="Go to Admin Login" /></Portal>;
   if (!isAdmin)
     return (
@@ -269,12 +279,11 @@ function AdminInner() {
             Admin access belongs only to the institute admin account, which logs in
             separately at the Admin Portal. Students use the Student Login and mock-test dashboard.
           </p>
-          <a href="/dashboard" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-cobalt px-6 font-extrabold text-white">Go to Mock Tests</a>
+          <Button label="Go to Mock Tests" href="/dashboard" variant="primary" size="lg" className="mt-4 min-h-[44px] rounded-full px-6" />
         </div>
       </Portal>
     );
 
-  const input = "mt-1 w-full min-h-[48px] text-base rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-cobalt";
   const submitted = displayAttempts.filter((a) => a.status === "submitted");
 
   return (
@@ -287,8 +296,8 @@ function AdminInner() {
         </div>
         <BrandStrip />
       </section>
-      {notice && <p className="mt-4 rounded-xl bg-tealx/10 px-4 py-3 font-semibold text-tealx">{notice}</p>}
-      {error && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 font-semibold text-red-700">{error}</p>}
+      {notice && <div className="mt-4"><Banner status="success" title={notice} /></div>}
+      {error && <div className="mt-4"><Banner status="error" title={error} /></div>}
 
 
       <section className="mt-6 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-border">
@@ -296,13 +305,9 @@ function AdminInner() {
         <div className="p-6">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="font-display text-lg font-extrabold">Registered students</h2>
-          <span className="rounded-full bg-tealx/10 px-3 py-1 text-xs font-extrabold text-tealx">
-            {students.filter((st) => st.status !== "removed").length} active
-          </span>
+<Badge variant="success" label={`${students.filter((st) => st.status !== "removed").length} active`} />
           {students.some((st) => st.status === "removed") && (
-            <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-extrabold text-red-700">
-              {students.filter((st) => st.status === "removed").length} removed
-            </span>
+<Badge variant="error" label={`${students.filter((st) => st.status === "removed").length} removed`} />
           )}
         </div>
         <p className="mt-1 text-sm text-muted">
@@ -311,26 +316,15 @@ function AdminInner() {
           against your Google Form responses (name + email) and <b>Remove</b> anyone who is not an Eminence Institute
           student — removal blocks their mock-test access instantly. Restore brings them back.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <input
-            value={studentSearch}
-            onChange={(e) => setStudentSearch(e.target.value)}
-            placeholder="Search name, email, phone, school…"
-            className="min-h-[48px] w-full min-w-0 flex-1 text-base sm:w-auto sm:min-w-[220px] rounded-full border border-border px-4 outline-none focus:border-cobalt"
-          />
-          <select
-            value={classFilter}
-            onChange={(e) => setClassFilter(e.target.value)}
-            className="min-h-[44px] rounded-full border border-border bg-white px-4 font-bold outline-none focus:border-cobalt"
-          >
-            <option value="">All classes</option>
-            {["Class 9", "Class 10", "Class 11", "Class 12", "Dropper / Repeater"].map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+        <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_220px]">
+          <TextInput label="Search students" isLabelHidden type="search" value={studentSearch}
+            onChange={(v) => setStudentSearch(v)} placeholder="Search name, email, phone, school…" size="lg" hasClear />
+          <Selector label="Filter by class" isLabelHidden value={classFilter || undefined}
+            onChange={(v) => setClassFilter(v)} placeholder="All classes" size="lg"
+            options={["Class 9", "Class 10", "Class 11", "Class 12", "Dropper / Repeater"]} />
         </div>
         {students.length === 0 ? (
-          <p className="mt-4 text-sm text-muted">No student has registered yet. Share the Student Login link — registrations will appear here live.</p>
+          <div className="mt-4"><EmptyState isCompact title="No student has registered yet" description="Share the Student Login link — registrations will appear here live." /></div>
         ) : (
           <ul className="mt-2 divide-y divide-border">
             {students
@@ -352,8 +346,8 @@ function AdminInner() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-bold">
                         {st.name || "Student"}
-                        {st.classLevel && <span className="ml-2 rounded-full bg-cobalt/10 px-2.5 py-0.5 text-xs font-extrabold text-cobalt">{st.classLevel}</span>}
-                        {st.targetExam && <span className="ml-1.5 rounded-full bg-tealx/10 px-2.5 py-0.5 text-xs font-extrabold text-tealx">{st.targetExam}</span>}
+                        {st.classLevel && <span className="ml-2"><Badge label={st.classLevel} variant="blue" /></span>}
+                        {st.targetExam && <span className="ml-1.5"><Badge label={st.targetExam} variant="teal" /></span>}
                       </p>
                       <p className="truncate text-xs text-muted">
                         {st.email}{st.phone ? ` · ${st.phone}` : ""}{st.board ? ` · ${st.board}` : ""}
@@ -361,13 +355,11 @@ function AdminInner() {
                         {when ? ` · registered ${new Date(when * 1000).toLocaleDateString()}` : ""}
                       </p>
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${removedStudent ? "bg-red-50 text-red-700" : "bg-tealx/10 text-tealx"}`}>
-                      {removedStudent ? "REMOVED" : "ACTIVE"}
-                    </span>
+<Badge variant={removedStudent ? "error" : "success"} label={removedStudent ? "REMOVED" : "ACTIVE"} />
                     {removedStudent ? (
-                      <button onClick={() => restoreStudent(st)} className="min-h-[40px] rounded-full bg-tealx px-4 text-sm font-extrabold text-white">Restore</button>
+                      <Button label="Restore" variant="primary" size="lg" className="min-h-[44px] rounded-full px-4" onClick={() => restoreStudent(st)} />
                     ) : (
-                      <button onClick={() => removeStudent(st)} className="min-h-[40px] rounded-full bg-white px-4 text-sm font-bold text-red-600 ring-1 ring-border">Remove</button>
+                      <Button label="Remove" variant="destructive" size="lg" className="min-h-[44px] rounded-full px-4" onClick={() => removeStudent(st)} />
                     )}
                   </li>
                 );
@@ -377,32 +369,22 @@ function AdminInner() {
         </div>
       </section>
 
-      <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border">
+      <Card className="mt-6 rounded-3xl p-6"><section>
         <h2 className="font-display text-lg font-extrabold">1 · Create mock test (JEE Main pattern)</h2>
         <p className="mt-1 text-sm text-muted">
           Full pattern: 75 questions (Physics/Chemistry/Maths × 20 MCQ + 5 numerical), 300 marks, +4/−1, 180 minutes.
           Smaller chapter tests are also allowed.
         </p>
         <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_160px]">
-          <label className="block text-sm font-bold">Test title
-            <input className={input} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. JEE Main Mock Test 1 — Full Syllabus" />
-          </label>
-          <label className="block text-sm font-bold">Duration (minutes)
-            <input className={input} type="number" min={5} max={600} value={durationMin} onChange={(e) => setDurationMin(Number(e.target.value))} />
-          </label>
+          <TextInput label="Test title" value={title} onChange={(v) => setTitle(v)} placeholder="e.g. JEE Main Mock Test 1 — Full Syllabus" size="lg" />
+          <NumberInput label="Duration (minutes)" min={5} max={600} value={durationMin} onChange={(v) => setDurationMin(v)} size="lg" />
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-bold">Marks per correct answer
-            <input className={input} type="number" min={1} max={20} value={marksCorrect} onChange={(e) => setMarksCorrect(Number(e.target.value))} />
-          </label>
-          <label className="block text-sm font-bold">Negative marks per wrong answer
-            <input className={input} type="number" min={0} max={20} value={marksWrong} onChange={(e) => setMarksWrong(Number(e.target.value))} />
-          </label>
+          <NumberInput label="Marks per correct answer" min={1} max={20} value={marksCorrect} onChange={(v) => setMarksCorrect(v)} size="lg" />
+          <NumberInput label="Negative marks per wrong answer" min={0} max={20} value={marksWrong} onChange={(v) => setMarksWrong(v)} size="lg" />
         </div>
         <p className="mt-1 text-xs text-muted">Marking is per-exam (JEE Main default +4 / −1). JEE Advanced tests can use their own scheme; multi-correct questions need the exact set of options.</p>
-        <label className="mt-4 block text-sm font-bold">Description (optional)
-          <input className={input} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Sunday batch · Full syllabus · NCERT based" />
-        </label>
+        <div className="mt-4"><TextInput label="Description" isOptional value={description} onChange={(v) => setDescription(v)} placeholder="e.g. Sunday batch · Full syllabus · NCERT based" size="lg" /></div>
 
         <h3 className="mt-6 font-display font-extrabold">2 · Upload questions with answers (JSON or CSV)</h3>
         <p className="mt-1 text-sm text-muted">
@@ -416,18 +398,12 @@ function AdminInner() {
             <input type="file" accept=".json,.csv,.txt" className="hidden"
               onChange={async (e) => { const f = e.target.files?.[0]; if (f) parse(await f.text(), f.name.toLowerCase()); }} />
           </label>
-          <button onClick={() => parse(SAMPLE_UPLOAD_JSON, "sample.json")}
-            className="min-h-[44px] rounded-full bg-white px-5 font-bold ring-1 ring-border">
-            Load sample format
-          </button>
+<Button label="Load sample format" variant="secondary" size="lg" className="min-h-[44px] rounded-full px-5" onClick={() => parse(SAMPLE_UPLOAD_JSON, "sample.json")} />
         </div>
-        <textarea
-          value={uploadText}
-          onChange={(e) => parse(e.target.value)}
-          rows={8}
-          placeholder="…or paste JSON / CSV questions here"
-          className="mt-3 w-full rounded-xl border border-border bg-chalk px-4 py-3 font-mono text-xs outline-none focus:border-cobalt"
-        />
+        <div className="mt-3 font-mono">
+          <TextArea label="Paste questions JSON or CSV" isLabelHidden value={uploadText}
+            onChange={(v) => parse(v)} rows={8} placeholder="…or paste JSON / CSV questions here" size="lg" />
+        </div>
 
         {parsed && (
           <div className="mt-3 rounded-2xl bg-chalk p-4 ring-1 ring-border">
@@ -442,21 +418,19 @@ function AdminInner() {
         )}
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <button disabled={busy || !parsed?.questions.length || parsed.errors.length > 0} onClick={() => createTest(true)}
-            className="min-h-[48px] rounded-full bg-tealx px-7 font-display font-extrabold text-white hover:brightness-110 disabled:opacity-50">
-            Publish Test
-          </button>
-          <button disabled={busy || !parsed?.questions.length || parsed.errors.length > 0} onClick={() => createTest(false)}
-            className="min-h-[48px] rounded-full bg-white px-7 font-display font-extrabold text-navy ring-1 ring-border disabled:opacity-50">
-            Save as Draft
-          </button>
+          <Button label="Publish Test" variant="primary" size="lg" isLoading={busy}
+            isDisabled={busy || !parsed?.questions.length || parsed.errors.length > 0}
+            className="min-h-[48px] rounded-full px-7" onClick={() => createTest(true)} />
+          <Button label="Save as Draft" variant="secondary" size="lg"
+            isDisabled={busy || !parsed?.questions.length || parsed.errors.length > 0}
+            className="min-h-[48px] rounded-full px-7" onClick={() => createTest(false)} />
         </div>
-      </section>
+      </section></Card>
 
-      <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border">
+      <Card className="mt-6 rounded-3xl p-6"><section>
         <h2 className="font-display text-lg font-extrabold">Your mock tests</h2>
         {tests.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">No tests yet. Create your first one above.</p>
+          <div className="mt-2"><EmptyState isCompact title="No tests yet" description="Create your first one above." /></div>
         ) : (
           <ul className="mt-3 divide-y divide-border">
             {tests.map((t) => (
@@ -465,44 +439,32 @@ function AdminInner() {
                   <p className="truncate font-display font-extrabold">{t.title}</p>
                   <p className="text-sm text-muted">{t.questions.length} questions · {t.durationMin} min · {new Date(t.createdAt).toLocaleDateString()}</p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-xs font-extrabold ${t.status === "published" ? "bg-tealx/10 text-tealx" : "bg-chalk text-graphite ring-1 ring-border"}`}>
-                  {t.status === "published" ? "LIVE" : "DRAFT"}
-                </span>
-                <button onClick={() => setSelectedTest(t.id)} className="min-h-[40px] rounded-full bg-cobalt px-4 text-sm font-extrabold text-white">Results</button>
-                <button onClick={() => togglePublish(t)} className="min-h-[40px] rounded-full bg-white px-4 text-sm font-bold ring-1 ring-border">
-                  {t.status === "published" ? "Unpublish" : "Publish"}
-                </button>
-                <button onClick={() => removeTest(t)} className="min-h-[40px] rounded-full bg-white px-4 text-sm font-bold text-red-600 ring-1 ring-border">Delete</button>
+<Badge variant={t.status === "published" ? "success" : "neutral"} label={t.status === "published" ? "LIVE" : "DRAFT"} />
+                <Button label="Results" variant="primary" size="lg" className="min-h-[44px] rounded-full px-4" onClick={() => setSelectedTest(t.id)} />
+<Button label={t.status === "published" ? "Unpublish" : "Publish"} variant="secondary" size="lg" className="min-h-[44px] rounded-full px-4" onClick={() => togglePublish(t)} />
+                <Button label="Delete" variant="destructive" size="lg" className="min-h-[44px] rounded-full px-4" onClick={() => removeTest(t)} />
               </li>
             ))}
           </ul>
         )}
-      </section>
+      </section></Card>
 
       {selectedTest && (
-        <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-border">
+        <Card className="mt-6 rounded-3xl p-6"><section>
           <div className="flex flex-wrap items-center gap-3">
             <h2 className="font-display text-lg font-extrabold">
               Live results — {tests.find((t) => t.id === selectedTest)?.title ?? ""}
             </h2>
-            <span className="rounded-full bg-tealx/10 px-3 py-1 text-xs font-extrabold text-tealx">
-              {submitted.length} submitted · {displayAttempts.length - submitted.length} in progress
-            </span>
-            <button onClick={() => fetchAttempts(selectedTest).catch(() => {})}
-              className="ml-auto min-h-[40px] rounded-full bg-white px-5 text-sm font-extrabold ring-1 ring-border">
-              Refresh
-            </button>
-            <button onClick={exportResults} disabled={!displayAttempts.length}
-              className="min-h-[40px] rounded-full bg-navy px-5 text-sm font-extrabold text-white disabled:opacity-50">
-              Export CSV
-            </button>
+<Badge variant="success" label={`${submitted.length} submitted · ${displayAttempts.length - submitted.length} in progress`} />
+            <Button label="Refresh" variant="secondary" size="lg" className="ml-auto min-h-[44px] rounded-full px-5" onClick={() => fetchAttempts(selectedTest).catch(() => {})} />
+            <Button label="Export CSV" variant="primary" size="lg" isDisabled={!displayAttempts.length} className="min-h-[44px] rounded-full px-5" onClick={exportResults} />
           </div>
           <p className="mt-2 text-xs text-muted">
             Submitted students appear here live. In-progress counts and subject scores update on Refresh
             (streaming every autosave would waste the free daily quota during the exam).
           </p>
           {displayAttempts.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">No student has started this test yet. Results appear here in realtime.</p>
+            <div className="mt-3"><EmptyState isCompact title="No student has started this test yet" description="Results appear here in realtime." /></div>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left text-sm">
@@ -536,7 +498,7 @@ function AdminInner() {
               </table>
             </div>
           )}
-        </section>
+        </section></Card>
       )}
     </Portal>
   );

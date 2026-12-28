@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import ImageReload from "@/components/ImageReload";
+import Providers from "@/components/Providers";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://eminence-institute.pages.dev"),
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           used" console warnings. React already auto-preloads the
           eager homepage <img> tags (hero has fetchPriority="high"),
           so explicit preload links would only duplicate them. */}
-      <body><ImageReload />{children}</body>
+      <body><Providers><ImageReload />{children}</Providers></body>
     </html>
   );
 }

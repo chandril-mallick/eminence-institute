@@ -7,6 +7,10 @@ import type { Config } from "tailwindcss";
    is intentionally unchanged. */
 const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
+  /* Astryx reset.css replaces Tailwind preflight: unlayered preflight
+     (a/button color:inherit) was overriding Astryx's layered component
+     colours and making primary-button text invisible. */
+  corePlugins: { preflight: false },
   theme: {
     extend: {
       colors: {

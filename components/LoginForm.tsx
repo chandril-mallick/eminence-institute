@@ -9,7 +9,13 @@ import {
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { getFirebase, adminEmails } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthProvider";
-import Portal, { AccountRemoved, BrandLogo, BrandStrip } from "@/components/Portal";
+import Portal, { AccountRemoved, BrandLogo } from "@/components/Portal";
+import { Button } from "@astryxdesign/core/Button";
+import { Badge } from "@astryxdesign/core/Badge";
+import { Banner } from "@astryxdesign/core/Banner";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { Selector } from "@astryxdesign/core/Selector";
+import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
 
 export const CLASS_OPTIONS = ["Class 9", "Class 10", "Class 11", "Class 12", "Dropper / Repeater"];
 export const TARGET_OPTIONS = ["JEE Main", "JEE Advanced", "NEET", "Board Exams", "Foundation / Olympiad"];
@@ -87,6 +93,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
       }
       if (password !== confirmPassword) { setError("Password and confirm password do not match."); return; }
     }
+    if (password.length < 6) { setError("Password is too weak — use at least 6 characters."); return; }
     setBusy(true); setError(""); setNotice("");
     try {
       if (!isAdminPortal && mode === "register") {
@@ -141,8 +148,6 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
     );
   }
 
-  const input = "mt-1 w-full min-h-[48px] text-base rounded-xl border border-border bg-white px-4 py-3 outline-none focus:border-cobalt focus:ring-2 focus:ring-cobalt/20";
-  const label = "block text-sm font-bold text-ink";
   const registering = !isAdminPortal && mode === "register";
 
   return (
@@ -152,9 +157,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
         <aside className="relative bg-navy text-white">
           <div className="p-6 sm:p-8">
             <BrandLogo className="h-12 w-auto max-w-full sm:h-14" />
-            <p className="mt-6 inline-flex rounded-full bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink">
-              {isAdminPortal ? "Admin Portal" : "JEE Main Mock Tests"}
-            </p>
+<div className="mt-6"><Badge label={isAdminPortal ? "Admin Portal" : "JEE Main Mock Tests"} variant="neutral" /></div>
             <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
               {isAdminPortal
                 ? "Upload tests. Manage students. See results live."
@@ -184,19 +187,12 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
         {/* Form panel */}
         <div className="p-6 sm:p-8">
           {!isAdminPortal && (
-            <div className="mb-6 grid grid-cols-2 rounded-full bg-chalk p-1 ring-1 ring-border" role="tablist" aria-label="Login or register">
-              {(["login", "register"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  role="tab"
-                  aria-selected={mode === m}
-                  onClick={() => { setMode(m); setError(""); setNotice(""); }}
-                  className={`min-h-[44px] rounded-full font-display font-extrabold transition ${mode === m ? "bg-navy text-white" : "text-graphite hover:text-navy"}`}
-                >
-                  {m === "login" ? "Login" : "New Student? Register"}
-                </button>
-              ))}
+            <div className="mb-6">
+              <SegmentedControl label="Login or register" value={mode} layout="fill" size="lg"
+                onChange={(v) => { setMode(v as "login" | "register"); setError(""); setNotice(""); }}>
+                <SegmentedControlItem value="login" label="Login" />
+                <SegmentedControlItem value="register" label="Register" />
+              </SegmentedControl>
             </div>
           )}
 
@@ -219,55 +215,28 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
           <form onSubmit={submit} className="mt-6 space-y-4">
             {registering && (
               <>
-                <label className={label}>Full name *
-                  <input className={input} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" placeholder="e.g. Rahul Sharma" />
-                </label>
+                <TextInput label="Full name" isRequired value={name} onChange={(v) => setName(v)} autoComplete="name" placeholder="e.g. Rahul Sharma" size="lg" />
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label className={label}>Your class *
-                    <select className={input} value={classLevel} onChange={(e) => setClassLevel(e.target.value)} required>
-                      <option value="">Select class</option>
-                      {CLASS_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                  </label>
-                  <label className={label}>Target exam *
-                    <select className={input} value={targetExam} onChange={(e) => setTargetExam(e.target.value)} required>
-                      <option value="">Select target</option>
-                      {TARGET_OPTIONS.map((t) => <option key={t} value={t}>{t}</option>)}
-                    </select>
-                  </label>
-                  <label className={label}>Board
-                    <select className={input} value={board} onChange={(e) => setBoard(e.target.value)}>
-                      <option value="">Select board</option>
-                      {BOARD_OPTIONS.map((b) => <option key={b} value={b}>{b}</option>)}
-                    </select>
-                  </label>
-                  <label className={label}>Mobile / WhatsApp number *
-                    <input className={input} type="tel" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value)} required autoComplete="tel" placeholder="10-digit number" />
-                  </label>
+                  <Selector label="Your class" isRequired value={classLevel || undefined} onChange={(v) => setClassLevel(v)} placeholder="Select class" size="lg" options={CLASS_OPTIONS} />
+                  <Selector label="Target exam" isRequired value={targetExam || undefined} onChange={(v) => setTargetExam(v)} placeholder="Select target" size="lg" options={TARGET_OPTIONS} />
+                  <Selector label="Board" value={board || undefined} onChange={(v) => setBoard(v)} placeholder="Select board" size="lg" options={BOARD_OPTIONS} />
+                  <TextInput label="Mobile / WhatsApp number" isRequired type="tel" value={phone} onChange={(v) => setPhone(v)} autoComplete="tel" placeholder="10-digit number" size="lg" />
                 </div>
-                <label className={label}>School / College name
-                  <input className={input} value={school} onChange={(e) => setSchool(e.target.value)} autoComplete="organization" placeholder="e.g. Auxilium Convent School" />
-                </label>
+                <TextInput label="School / College name" isOptional value={school} onChange={(v) => setSchool(v)} autoComplete="organization" placeholder="e.g. Auxilium Convent School" size="lg" />
               </>
             )}
-            <label className={label}>{isAdminPortal ? "Admin email" : "Email address *"}
-              <input className={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" placeholder="you@example.com" />
-            </label>
+            <TextInput label={isAdminPortal ? "Admin email" : "Email address"} isRequired type="email" value={email} onChange={(v) => setEmail(v)} autoComplete="email" placeholder="you@example.com" size="lg" />
             <div className={registering ? "grid gap-4 sm:grid-cols-2" : ""}>
-              <label className={label}>Password *
-                <input className={input} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} autoComplete={registering ? "new-password" : "current-password"} placeholder="Minimum 6 characters" />
-              </label>
+              <TextInput label="Password" isRequired type="password" value={password} onChange={(v) => setPassword(v)} autoComplete={registering ? "new-password" : "current-password"} placeholder="Minimum 6 characters" size="lg" />
               {registering && (
-                <label className={label}>Confirm password *
-                  <input className={input} type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required minLength={6} autoComplete="new-password" placeholder="Type password again" />
-                </label>
+                <TextInput label="Confirm password" isRequired type="password" value={confirmPassword} onChange={(v) => setConfirmPassword(v)} autoComplete="new-password" placeholder="Type password again" size="lg" />
               )}
             </div>
-            {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
-            {notice && <p className="rounded-xl bg-tealx/10 px-4 py-3 text-sm font-semibold text-tealx">{notice}</p>}
-            <button disabled={busy} className="min-h-[52px] w-full rounded-full bg-cobalt font-display text-base font-extrabold text-white hover:brightness-110 disabled:opacity-60">
-              {busy ? "Please wait…" : isAdminPortal ? "Login to Admin Dashboard" : registering ? "Register & Open My Dashboard" : "Login"}
-            </button>
+            {error && <Banner status="error" title={error} />}
+            {notice && <Banner status="success" title={notice} />}
+            <Button label={isAdminPortal ? "Login to Admin Dashboard" : registering ? "Register & Open My Dashboard" : "Login"}
+              type="submit" variant="primary" size="lg" isLoading={busy} isDisabled={busy}
+              className="min-h-[52px] w-full rounded-full text-base" />
           </form>
 
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm font-semibold">
