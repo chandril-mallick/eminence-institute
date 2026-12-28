@@ -88,7 +88,7 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .no-scrollbar::-webkit-scrollbar{display:none}
 .snap-rail{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .snap-rail>*{scroll-snap-align:start}
-.bottom-nav{bottom:0;margin:0;padding-bottom:env(safe-area-inset-bottom);background:#0F172A}
+.bottom-nav{bottom:0;margin:0;padding-bottom:env(safe-area-inset-bottom);background:#FFFFFF}
 .text-balance{text-wrap:balance}
 @media(max-width:640px){
  html{scroll-padding-top:88px}
@@ -127,7 +127,7 @@ h2{font-size:clamp(1.65rem,7vw,2.5rem);line-height:1.15}
 /* 12-section restructure: bottom-nav cutoff, 320-430px audit */
 @media(max-width:1023px){
   /* Nav sits flush at viewport bottom: safe-area inset is inside the
-     navy nav surface (no transparent blank strip below it). Footer
+     white nav surface (no transparent blank strip below it). Footer
      padding alone reserves clearance, so body needs no extra padding. */
   body{padding-bottom:0;margin-bottom:0;background:#0F172A}
   footer{margin-bottom:0}
@@ -155,7 +155,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter
 
 /* Premium design on ALL pages (28 Dec 2026): portal/login/dashboard/
    admin/mock/score/privacy/terms share the home system. Bottom nav
-   (.bottom-nav, fixed colours in Site.tsx) is unchanged. */
+   restyled to this same theme with Astryx Buttons (Site.tsx). */
 body{background:#F5F5F7;color:#111111}
 h1,h2,h3{letter-spacing:-.025em}
 input,select,textarea{font:inherit;color:#111111}
@@ -163,7 +163,7 @@ input::placeholder,textarea::placeholder{color:#86868B}
 @media(max-width:1023px){body{background:#F5F5F7}}
 
 /* Mobile-first optimisation (28 Dec 2026): all devices, mobile focus.
-   Bottom navigation feature/colours unchanged. */
+   Bottom navigation feature unchanged. */
 .min-h-screen{min-height:100dvh}
 input,select,textarea{font-size:max(16px,1em)} /* stops iOS focus zoom */
 @media(max-width:640px){

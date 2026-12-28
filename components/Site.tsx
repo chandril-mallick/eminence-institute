@@ -13,8 +13,11 @@ import { ProjectileLab } from "@/components/physics/PhysicsLabs";
 import CourseRail from "@/components/CourseRail";
 
 /* Eminence premium redesign, implemented live 28 Dec 2026 on user approval.
-   Mobile bottom navigation kept the same as the previous live site
-   (Home / Courses / raised Enroll / Mock Test / WhatsApp), per user direction.
+   Mobile bottom navigation feature kept the same as the previous live site
+   (Home / Courses / raised Enroll / Mock Test / WhatsApp), per user direction;
+   28 Dec evening it was restyled to the same premium theme as the whole
+   website and rebuilt with Astryx Button components (Astryx has no bottom
+   tab-bar component — its MobileNav is a slide-out drawer).
    Presentation only: no backend, auth, mock-test, API or data contract changed.
    Honesty rules from the first redesign prompt still apply:
    - "100+ students" is unverified, so it is NOT shown (see OWNER_QUESTIONS.md).
@@ -425,26 +428,47 @@ export default function Site() {
       </footer>
 
       {/* Mobile / tablet bottom navigation — same feature as previous live site:
-          Home / Courses / raised Enroll / Mock Test / WhatsApp */}
-      <nav aria-label="Bottom" className="bottom-nav fixed inset-x-0 bottom-0 z-50 rounded-t-[1.75rem] border-t border-white/10 bg-[#0F172A] shadow-[0_-12px_36px_rgba(15,23,42,.35)] lg:hidden">
+          Home / Courses / raised Enroll / Mock Test / WhatsApp, scroll-spy
+          active state, safe-area padding, hidden on lg. Restyled 28 Dec to
+          the same premium theme as the whole website (white surface,
+          #D2D2D7 border, #111111 ink, #6E6E73 secondary, #0071E3 accent)
+          and built with Astryx Button components. */}
+      <nav aria-label="Bottom" className="bottom-nav fixed inset-x-0 bottom-0 z-50 rounded-t-[1.75rem] border-t border-[#D2D2D7] bg-white shadow-[0_-8px_30px_rgba(17,17,17,.08)] lg:hidden">
         <div className="mx-auto grid w-full max-w-xl grid-cols-5 items-end gap-1 px-1.5 pb-2 pt-2 min-[380px]:px-2">
           {[
             ["home", "#home", "⌂", "Home"],
             ["courses", "#courses", "∑", "Courses"],
           ].map(([id, href, icon, label]) => (
-            <a key={id} href={href} aria-current={activeSection === id ? "page" : undefined} className={`flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold transition ${activeSection === id ? "bg-white/10 text-[#F59E0B]" : "text-[#F8FAFC]"}`}>
-              <span className="text-xl leading-none" aria-hidden="true">{icon}</span>{label}
-            </a>
+            <Button key={id} label={label} href={href} variant="ghost" size="lg"
+                    aria-current={activeSection === id ? "page" : undefined}
+                    className={`flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold leading-tight ${activeSection === id ? "bg-[#F5F5F7] text-[#0071E3]" : "text-[#6E6E73]"}`}>
+              <span className="flex flex-col items-center justify-center gap-0.5">
+                <span className="text-xl leading-none" aria-hidden="true">{icon}</span>
+                <span>{label}</span>
+              </span>
+            </Button>
           ))}
-          <a href="#enquiry" className="relative -mt-7 flex min-h-[68px] flex-col items-center justify-center gap-0.5 rounded-full bg-[#F59E0B] text-[11px] font-extrabold text-[#0F172A] shadow-xl shadow-[#F59E0B]/30 ring-4 ring-white">
-            <span className="text-2xl leading-none" aria-hidden="true">✎</span>Enroll
-          </a>
-          <a href="/dashboard" className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold text-[#F8FAFC]">
-            <span className="text-xl leading-none" aria-hidden="true">◷</span>Mock Test
-          </a>
-          <a href={WA_TEXT} target="_blank" rel="noreferrer" aria-label="Open WhatsApp enquiry" className="flex min-h-[56px] flex-col items-center justify-center gap-0.5 rounded-2xl text-[11px] font-extrabold text-[#0D9488]">
-            <WhatsAppIcon className="h-6 w-6" />WhatsApp
-          </a>
+          <Button label="Enroll" href="#enquiry" variant="primary" size="lg"
+                  className="relative -mt-7 flex min-h-[68px] w-full flex-col items-center justify-center gap-0.5 rounded-full px-1 py-2 text-[11px] font-bold leading-tight shadow-lg ring-4 ring-white">
+            <span className="flex flex-col items-center justify-center gap-0.5">
+              <span className="text-2xl leading-none" aria-hidden="true">✎</span>
+              <span>Enroll</span>
+            </span>
+          </Button>
+          <Button label="Mock Test" href="/dashboard" variant="ghost" size="lg"
+                  className="flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold leading-tight text-[#6E6E73]">
+            <span className="flex flex-col items-center justify-center gap-0.5">
+              <span className="text-xl leading-none" aria-hidden="true">◷</span>
+              <span>Mock Test</span>
+            </span>
+          </Button>
+          <Button label="Open WhatsApp enquiry" href={WA_TEXT} target="_blank" rel="noreferrer" variant="ghost" size="lg"
+                  className="flex min-h-[56px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-bold leading-tight text-[#6E6E73]">
+            <span className="flex flex-col items-center justify-center gap-0.5">
+              <WhatsAppIcon className="h-6 w-6 text-[#0D9488]" />
+              <span>WhatsApp</span>
+            </span>
+          </Button>
         </div>
       </nav>
     </div>
