@@ -85,7 +85,7 @@ function ScoreInner() {
       <div className="overflow-hidden rounded-3xl bg-navy text-white">
         <div className="p-6 sm:p-8">
         <div className="flex flex-wrap items-center gap-3">
-          <BrandLogo className="h-9 w-auto" />
+          <BrandLogo onDark className="h-9 w-auto" />
           <Badge label="Realtime Scorecard" variant="orange" />
         </div>
         <p className="mt-4 text-sm font-bold uppercase tracking-wider text-cyansoft">{attempt.testTitle}</p>

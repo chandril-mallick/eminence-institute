@@ -18,20 +18,22 @@ export function BrandStrip() {
   );
 }
 
-/** Institute logo (white wordmark — always on the navy surface). */
-export function BrandLogo({ className = "h-10 w-auto" }: { className?: string }) {
-  return (
+/** Institute logo — uploaded horizontal logo with the name in black.
+ *  On dark surfaces it sits on a white pill so the black name stays readable. */
+export function BrandLogo({ className = "h-10 w-auto", onDark = false }: { className?: string; onDark?: boolean }) {
+  const img = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/eminence-logo-horizontal.png?v=20261215-4"
+      src="/eminence-logo-horizontal.png?v=20261228-black"
       alt="The Eminence Institute"
       width={640}
       height={153}
       loading="lazy"
       decoding="async"
-      className={`brand-logo ${className}`}
+      className={`brand-logo max-w-full object-contain ${className}`}
     />
   );
+  return onDark ? <span className="inline-flex max-w-full rounded-2xl bg-white px-3 py-2">{img}</span> : img;
 }
 
 /** Shared shell for login / dashboard / admin / exam / score pages.
@@ -46,11 +48,7 @@ export default function Portal({ title, children, wide, loginHref = "/login" }: 
         <div className={`mx-auto flex ${wrap} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6`}>
           <a href="/" aria-label="The Eminence Institute — home" className="inline-flex min-h-[44px] shrink-0 items-center">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eminence-icon.png" alt="" width={192} height={192} decoding="async" className="h-11 w-11 shrink-0 object-contain" />
-            <span className="ml-3 leading-tight">
-              <span className="block whitespace-nowrap text-[17px] font-bold tracking-tight text-[#111111]">Eminence Institute</span>
-              <span className="block text-[13px] text-muted">Physics · Kumarpara</span>
-            </span>
+            <BrandLogo className="h-11 w-auto max-w-[72vw] sm:h-12" />
           </a>
           <Badge label={title} variant="neutral" />
           <nav className="ml-auto flex flex-wrap items-center gap-2 text-sm font-semibold">
@@ -90,7 +88,7 @@ export default function Portal({ title, children, wide, loginHref = "/login" }: 
       <footer className="bg-navy text-white">
         <BrandStrip />
         <div className={`mx-auto flex ${wrap} flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 sm:px-6`}>
-          <BrandLogo className="h-8 w-auto" />
+          <BrandLogo onDark className="h-8 w-auto" />
           <p className="text-sm text-[#A1A1A6]">
             JEE Main Mock Tests · Physics · Chemistry · Mathematics
           </p>
@@ -105,7 +103,7 @@ export function NeedLogin({ href = "/login", label = "Go to Student Login" }: { 
   return (
     <div className="mx-auto max-w-md overflow-hidden rounded-3xl bg-white text-center shadow-sm ring-1 ring-border">
       <div className="bg-navy px-6 py-5">
-        <BrandLogo className="mx-auto h-10 w-auto" />
+        <span className="flex justify-center"><BrandLogo onDark className="h-10 w-auto" /></span>
       </div>
       <BrandStrip />
       <div className="p-6">
@@ -140,7 +138,7 @@ export function AccountRemoved({ email }: { email?: string | null }) {
   return (
     <div className="mx-auto max-w-md overflow-hidden rounded-3xl bg-white text-center shadow-sm ring-1 ring-border">
       <div className="bg-navy px-6 py-5">
-        <BrandLogo className="mx-auto h-10 w-auto" />
+        <span className="flex justify-center"><BrandLogo onDark className="h-10 w-auto" /></span>
       </div>
       <BrandStrip />
       <div className="p-6">

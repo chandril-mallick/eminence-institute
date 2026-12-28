@@ -159,7 +159,7 @@ export default function LoginForm({ variant }: { variant: "student" | "admin" })
         {/* Brand panel — institute identity, logo + colours, everywhere. */}
         <aside className="relative bg-navy text-white">
           <div className="p-6 sm:p-8">
-            <BrandLogo className="h-12 w-auto max-w-full sm:h-14" />
+            <BrandLogo onDark className="h-12 w-auto max-w-full sm:h-14" />
 <div className="mt-6"><Badge label={isAdminPortal ? "Admin Portal" : "JEE Main Mock Tests"} variant="neutral" /></div>
             <h2 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
               {isAdminPortal
