@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import Copyright from "@/components/Copyright";
 import { useSearchParams } from "next/navigation";
 import { courses } from "@/lib/data";
 
@@ -531,6 +532,7 @@ export default function Checkout() {
             The Eminence Institute · Kumarpara, Kolkata 700028 · <a href="tel:+918240215962" className="text-white underline decoration-amberx decoration-2 underline-offset-4">+91 82402 15962</a>
             {" · "}<Link href="/privacy" className="underline-offset-4 hover:underline">Privacy Policy</Link>{" · "}<Link href="/terms" className="underline-offset-4 hover:underline">Terms</Link>
           </p>
+          <Copyright className="w-full text-xs text-[#A1A1A6]" />
         </div>
       </footer>
     </div>

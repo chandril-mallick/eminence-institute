@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { courses, faqs, googleReviews } from "@/lib/data";
+import Copyright from "@/components/Copyright";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Badge } from "@astryxdesign/core/Badge";
@@ -422,6 +423,9 @@ export default function Site() {
             <Link href="/privacy" className="inline-flex min-h-[44px] items-center font-medium text-white hover:underline">Privacy Policy</Link>
             <Link href="/terms" className="inline-flex min-h-[44px] items-center font-medium text-white hover:underline">Terms</Link>
           </nav>
+        </Wrap>
+        <Wrap className="border-t border-white/10 py-5">
+          <Copyright className="text-sm text-[#A1A1A6]" />
         </Wrap>
       </footer>
 

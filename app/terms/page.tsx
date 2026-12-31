@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Card } from "@astryxdesign/core/Card";
+import Copyright from "@/components/Copyright";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Link as AstryxLink } from "@astryxdesign/core/Link";
 
@@ -44,6 +45,7 @@ export default function TermsPage() {
           <AstryxLink href="/#enquiry">Enquiry</AstryxLink>
         </p>
       </article></Card>
+      <footer className="mt-8 text-center"><Copyright className="text-sm text-slate-500" /></footer>
     </main>
   );
 }

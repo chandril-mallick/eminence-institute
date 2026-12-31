@@ -1,6 +1,7 @@
 "use client";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import Copyright from "@/components/Copyright";
 import { useRouter } from "next/navigation";
 import { signOut } from "firebase/auth";
 import { getFirebase } from "@/lib/firebase";
@@ -97,6 +98,7 @@ export default function Portal({ title, children, wide, loginHref = "/login" }: 
             JEE Main Mock Tests · Physics · Chemistry · Mathematics
           </p>
           <Link href="/" className="ml-auto inline-flex min-h-[44px] items-center text-sm font-semibold text-white hover:underline">Institute Website</Link>
+          <Copyright className="w-full text-sm text-[#A1A1A6]" />
         </div>
       </footer>
     </div>

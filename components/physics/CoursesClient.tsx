@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 const AllLabs = dynamic(() => import("@/components/physics/PhysicsLabs").then((m) => m.AllLabs), { loading: () => <div className="rounded-3xl bg-slate-950 p-8 text-center text-sky-200">Loading Physics Lab…</div> });
 import CourseRail from "@/components/CourseRail";
+import Copyright from "@/components/Copyright";
 
 export default function CoursesClient() {
   return (
@@ -30,6 +31,7 @@ export default function CoursesClient() {
           <div className="mt-8"><AllLabs /></div>
         </section>
       </main>
+      <footer className="border-t border-slate-200 bg-white px-5 py-6 text-center sm:px-8"><Copyright className="text-sm text-slate-500" /></footer>
     </div>
   );
 }

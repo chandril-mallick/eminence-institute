@@ -1,4 +1,5 @@
 "use client";
+import Copyright from "@/components/Copyright";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
@@ -70,6 +71,7 @@ export default function MockTestClient() {
         </Card>
         <p className="mt-6 text-[15px] text-slate-500">New here? <Link className="font-semibold text-[#0071E3] hover:underline" href="/courses">See courses and the Physics Lab</Link>, or ask Abir Sir on WhatsApp first.</p>
       </main>
+      <footer className="border-t border-slate-200 bg-white px-5 py-6 text-center sm:px-8"><Copyright className="text-sm text-slate-500" /></footer>
     </div>
   );
 }
