@@ -11,7 +11,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
-import { Spinner } from "@astryxdesign/core/Spinner";
+import { PortalSkeleton } from "@/components/Skeletons";
 
 function ScoreInner() {
   const attemptId = useSearchParams().get("attempt") ?? "";
@@ -70,11 +70,11 @@ function ScoreInner() {
 
   useEffect(() => { refreshRank(); }, [refreshRank]);
 
-  if (loading) return <Portal title="Scorecard"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading" />Loading…</div></Portal>;
+  if (loading) return <Portal title="Scorecard"><PortalSkeleton label="Loading scorecard…" /></Portal>;
   if (!user) return <Portal title="Scorecard"><NeedLogin /></Portal>;
   if (profile?.role === "admin") return <Portal title="Scorecard"><AdminAccountNotice /></Portal>;
   if (removed || !active) return <Portal title="Scorecard"><AccountRemoved email={user.email} /></Portal>;
-  if (!attempt) return <Portal title="Scorecard">{scoreState === "loading" ? <div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading scorecard" />Loading scorecard…</div> : <Card className="mx-auto max-w-md rounded-3xl p-6 text-center"><EmptyState title={scoreState === "error" ? "Could not load scorecard" : "Scorecard not found"} description="Open your dashboard and tap View scorecard on the submitted test." /><Button label="Go to Dashboard" href="/dashboard" variant="primary" size="lg" className="mt-4 min-h-[48px] rounded-full px-6" /></Card>}</Portal>;
+  if (!attempt) return <Portal title="Scorecard">{scoreState === "loading" ? <PortalSkeleton label="Loading scorecard…" /> : <Card className="mx-auto max-w-md rounded-3xl p-6 text-center"><EmptyState title={scoreState === "error" ? "Could not load scorecard" : "Scorecard not found"} description="Open your dashboard and tap View scorecard on the submitted test." /><Button label="Go to Dashboard" href="/dashboard" variant="primary" size="lg" className="mt-4 min-h-[48px] rounded-full px-6" /></Card>}</Portal>;
 
   const rank = rankInfo?.rank ?? 0;
   const totalSubmitted = rankInfo?.total ?? 0;
@@ -162,7 +162,7 @@ function ScoreInner() {
 export default function ScorePage() {
   return (
     <AuthProvider>
-      <Suspense fallback={<p className="p-6 text-muted">Loading…</p>}>
+      <Suspense fallback={<div className="p-6"><PortalSkeleton label="Loading scorecard…" /></div>}>
         <ScoreInner />
       </Suspense>
     </AuthProvider>

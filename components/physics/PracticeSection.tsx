@@ -4,8 +4,9 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "motion/react";
 import { TAP_FEEDBACK } from "@/lib/physics-ui";
+import { LabSkeleton } from "@/components/Skeletons";
 
-const Loading = () => <div className="flex h-36 items-center justify-center rounded-2xl bg-slate-950 text-sm text-sky-200">Loading simulation…</div>;
+const Loading = () => <LabSkeleton />;
 const ProjectileLab = dynamic(() => import("./PhysicsLabs").then((m) => m.ProjectileLab), { ssr: false, loading: Loading });
 const OpticsLab = dynamic(() => import("./PhysicsLabs").then((m) => m.OpticsLab), { ssr: false, loading: Loading });
 const CircuitsLab = dynamic(() => import("./PhysicsLabs").then((m) => m.CircuitsLab), { ssr: false, loading: Loading });

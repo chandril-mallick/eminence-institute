@@ -2,7 +2,8 @@
 import { Button } from "@astryxdesign/core/Button";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-const AllLabs = dynamic(() => import("@/components/physics/PhysicsLabs").then((m) => m.AllLabs), { loading: () => <div className="rounded-3xl bg-slate-950 p-8 text-center text-sky-200">Loading Physics Lab…</div> });
+const AllLabs = dynamic(() => import("@/components/physics/PhysicsLabs").then((m) => m.AllLabs), { loading: () => <div className="grid gap-5 lg:grid-cols-2"><LabSkeleton label="Loading Physics Lab…" tall /><LabSkeleton label="Loading Physics Lab…" tall /></div> });
+import { LabSkeleton } from "@/components/Skeletons";
 import CourseRail from "@/components/CourseRail";
 import Copyright from "@/components/Copyright";
 

@@ -196,3 +196,13 @@ table{border-collapse:collapse}
 .login-shake{animation:loginShake .2s ease}
 a,button{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.login-shake{animation:none}}
+
+/* Animated lazy-loading skeletons (31 Dec 2026): Astryx Skeleton shapes
+   + immediate shimmer sweep. Transform-only (GPU), no layout/paint cost;
+   reduced-motion users get static placeholders. */
+.eminence-skeleton{display:block;position:relative;overflow:hidden;background:#E8E8ED}
+.eminence-skeleton-dark{background:#1E293B}
+.eminence-skeleton::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:eminenceShimmer 1.4s ease-in-out infinite;will-change:transform}
+.eminence-skeleton-dark::after{background:linear-gradient(90deg,transparent,rgba(125,211,252,.28),transparent)}
+@keyframes eminenceShimmer{to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){.eminence-skeleton::after{animation:none}}

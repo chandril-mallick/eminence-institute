@@ -17,7 +17,7 @@ import { Card } from "@astryxdesign/core/Card";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { NumberInput } from "@astryxdesign/core/NumberInput";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Spinner } from "@astryxdesign/core/Spinner";
+import { PortalSkeleton } from "@/components/Skeletons";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 
@@ -267,7 +267,7 @@ function AdminInner() {
     URL.revokeObjectURL(url);
   }
 
-  if (loading) return <Portal title="Admin Dashboard" loginHref="/admin/login"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading" />Loading…</div></Portal>;
+  if (loading) return <Portal title="Admin Dashboard" loginHref="/admin/login"><PortalSkeleton label="Loading admin dashboard…" /></Portal>;
   if (!user) return <Portal title="Admin Dashboard" loginHref="/admin/login"><NeedLogin href="/admin/login" label="Go to Admin Login" /></Portal>;
   if (!isAdmin)
     return (

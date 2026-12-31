@@ -13,7 +13,7 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { SegmentedControl, SegmentedControlItem } from "@astryxdesign/core/SegmentedControl";
-import { Spinner } from "@astryxdesign/core/Spinner";
+import { PortalSkeleton } from "@/components/Skeletons";
 
 /** Isolated countdown: ticking every second re-renders ONLY this pill,
  *  not the question card + 75-button palette. Deadline is derived from the
@@ -364,12 +364,12 @@ function ExamInner() {
     }
   }
 
-  if (loading) return <Portal title="Mock Test"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading" />Loading…</div></Portal>;
+  if (loading) return <Portal title="Mock Test"><PortalSkeleton label="Loading mock test…" /></Portal>;
   if (!user) return <Portal title="Mock Test"><NeedLogin /></Portal>;
   if (profile?.role === "admin") return <Portal title="Mock Test"><AdminAccountNotice /></Portal>;
   if (removed || !active) return <Portal title="Mock Test"><AccountRemoved email={user.email} /></Portal>;
   if (error && !test) return <Portal title="Mock Test"><Banner status="error" title={error} /></Portal>;
-  if (!test || !question) return <Portal title="Mock Test"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading test paper" />Loading test paper…</div></Portal>;
+  if (!test || !question) return <Portal title="Mock Test"><PortalSkeleton label="Loading test paper…" /></Portal>;
 
 
   return (
@@ -495,7 +495,7 @@ function ExamInner() {
 export default function MockPage() {
   return (
     <AuthProvider>
-      <Suspense fallback={<div className="flex items-center gap-3 p-6 text-muted"><Spinner size="md" label="Loading" />Loading…</div>}>
+      <Suspense fallback={<div className="p-6"><PortalSkeleton label="Loading mock test…" /></div>}>
         <ExamInner />
       </Suspense>
     </AuthProvider>

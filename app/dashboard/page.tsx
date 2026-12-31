@@ -6,7 +6,7 @@ import type { Attempt, TestMeta } from "@/lib/mocktest";
 import AuthProvider, { useAuth } from "@/components/AuthProvider";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-const PracticeSection = dynamic(() => import("@/components/physics/PracticeSection"), { loading: () => <div className="mt-8 rounded-3xl bg-white p-6 text-muted ring-1 ring-border">Loading practice…</div> });
+const PracticeSection = dynamic(() => import("@/components/physics/PracticeSection"), { loading: () => <CardListSkeleton label="Loading practice…" count={1} className="mt-8" /> });
 import Portal, { NeedLogin, AccountRemoved, AdminAccountNotice, BrandStrip } from "@/components/Portal";
 import { CLASS_OPTIONS, TARGET_OPTIONS } from "@/lib/profile-options";
 import { Button } from "@astryxdesign/core/Button";
@@ -14,7 +14,7 @@ import { Badge } from "@astryxdesign/core/Badge";
 import { Card } from "@astryxdesign/core/Card";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
 import { Selector } from "@astryxdesign/core/Selector";
-import { Spinner } from "@astryxdesign/core/Spinner";
+import { CardListSkeleton, PortalSkeleton } from "@/components/Skeletons";
 import { TextInput } from "@astryxdesign/core/TextInput";
 
 function DashboardInner() {
@@ -84,7 +84,7 @@ function DashboardInner() {
     setSavedProfile(true);
   }
 
-  if (loading) return <Portal title="JEE Main Mock Tests"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading" />Loading…</div></Portal>;
+  if (loading) return <Portal title="JEE Main Mock Tests"><PortalSkeleton label="Loading your dashboard…" /></Portal>;
   if (!user) return <Portal title="JEE Main Mock Tests"><NeedLogin /></Portal>;
   if (profile?.role === "admin") return <Portal title="JEE Main Mock Tests"><AdminAccountNotice /></Portal>;
   if (removed || !active) return <Portal title="JEE Main Mock Tests"><AccountRemoved email={user.email} /></Portal>;
@@ -144,7 +144,7 @@ function DashboardInner() {
       )}
 
       {testsLoading ? (
-        <Card className="mt-8 rounded-3xl p-8"><div className="flex items-center gap-3 text-muted"><Spinner size="md" label="Loading tests" />Loading your tests…</div></Card>
+        <CardListSkeleton label="Loading your tests…" count={2} className="mt-8" />
       ) : tests.length === 0 ? (
         <Card className="mt-8 rounded-3xl p-8">
           <EmptyState title="No mock test is live right now" description="When your teacher publishes a test, it will appear here automatically." />

@@ -5,12 +5,13 @@ import { motion } from "motion/react";
 import { TAP_FEEDBACK } from "@/lib/physics-ui";
 import { Readout, Slider } from "./ui";
 import { ProjectileLab } from "./ProjectileLab";
+import { LabSkeleton } from "@/components/Skeletons";
 export { ProjectileLab };
 export { Readout, Slider };
 
 const NewtonLab = dynamic(() => import("./MatterLabs").then((m) => m.NewtonLab), { ssr: false, loading: () => <LabLoading /> });
 const PendulumLab = dynamic(() => import("./MatterLabs").then((m) => m.PendulumLab), { ssr: false, loading: () => <LabLoading /> });
-function LabLoading() { return <div className="flex h-44 items-center justify-center rounded-2xl bg-slate-950 text-sm text-sky-200">Loading simulation…</div>; }
+function LabLoading() { return <LabSkeleton />; }
 
 export function LabCard({ title, formula, children }: { title: string; formula: string; children: React.ReactNode }) {
   return (
